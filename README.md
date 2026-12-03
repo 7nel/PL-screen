@@ -4,9 +4,18 @@
 
 Pensé pour un·e enseignant·e qui anime une séance au beamer. Chaque étape de la séance a son écran, composé de widgets posés sur une grille : consigne, minuteur, horloge, mode de travail, feu, groupes, tirage au sort, autocollant, planche de dessin, vidéo. Les étapes peuvent s'enchaîner seules (déroulé minuté) ou pas à pas. Les screens sont rangés par classe, avec la liste des élèves et des modèles réutilisables.
 
-**État : en construction.** L’accueil fonctionne : classes et listes d’élèves, screens créés depuis des modèles, dupliquer, copier vers une autre classe, archiver, rechercher, trier. Les réglages d’un screen aussi : widgets posés sur une grille aimantée (souris ou clavier), aspect, fond, étapes, présents du jour. La projection fonctionne : plein écran, pastille de commandes qui se cache, flèches et télécommande (PageUp/PageDown), passage automatique d’une étape à la suivante en déroulé minuté, annotation au crayon. Les widgets n’y montrent encore qu’un aperçu (seuls le minuteur et l’horloge tournent) ; leur fonctionnement complet arrive ensuite.
+**État : en construction.** L’accueil fonctionne : classes et listes d’élèves, screens créés depuis des modèles, dupliquer, copier vers une autre classe, archiver, rechercher, trier. Les réglages d’un screen aussi : widgets posés sur une grille aimantée (souris ou clavier), contenu de chaque widget, aspect, fond, étapes, présents du jour. La projection fonctionne : plein écran, pastille de commandes qui se cache, flèches et télécommande (PageUp/PageDown), passage automatique d’une étape à la suivante en déroulé minuté, annotation au crayon. Les dix widgets fonctionnent. Restent à venir : images de fond importées et fond animé, sauvegarde dans un fichier, aide intégrée.
 
 En projection : flèches ou télécommande pour changer d’étape, Échap pour quitter le plein écran puis revenir aux réglages.
+
+## Les widgets en projection
+
+- **Consigne**, **mode de travail**, **horloge** et **autocollant** s’affichent ; le texte prend la plus grande taille qui tient dans le widget.
+- **Minuteur** : il suit le temps de l’étape, ou compte sa propre durée (bouton Lecture de la pastille). « Recommencer » le remet au début. Pas de sonnerie.
+- **Feu** : un clic (ou Entrée) passe de vert à orange puis à rouge. Le texte dit l’état : « On peut parler », « Voix basse », « Silence ».
+- **Groupes** et **tirage au sort** : avec les élèves présents du jour (prénoms ou initiales). « Nouveaux groupes » mélange à nouveau. Le tirage ne répète personne avant que tout le monde soit passé.
+- **Planche de dessin** : on dessine au doigt ou à la souris. Le dessin n’est pas enregistré.
+- **Vidéo** : collez un lien YouTube dans les réglages. En projection, la vidéo se charge seulement quand vous appuyez sur « Lire la vidéo ». Il faut internet et le site en ligne ou un petit serveur local.
 
 ## Utiliser l'application
 
