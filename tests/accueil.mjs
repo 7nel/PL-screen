@@ -108,7 +108,7 @@ await withChrome(async (p) => {
   // cibles tactiles
   await p.goto(U + "?t", { w: 500, h: 900, wait: 700 });
   await p.ev(`document.querySelector('button[data-a="plus"]').click()`); await p.ev(`document.querySelector('button[data-a="ouvrir-eleves"]').click()`); await p.ev(`document.querySelector('button[data-a="ouvrir-modeles"]').click()`);
-  r = await p.ev(`[...document.querySelectorAll("button, select, input, textarea, .radio")].filter(e=>e.getClientRects().length && !(e.matches("input[type=radio]"))).map(e=>[e.textContent.trim().slice(0,20)||e.id,Math.round(e.getBoundingClientRect().height)]).filter(x=>x[1]<44)`);
+  r = await p.ev(`[...document.querySelectorAll("button, select, input, textarea, .radio, label.file")].filter(e=>e.getClientRects().length && !(e.matches("input[type=radio], label.file input"))).map(e=>[e.textContent.trim().slice(0,20)||e.id,Math.round(e.getBoundingClientRect().height)]).filter(x=>x[1]<44)`);
   T.ok("cibles ≥ 44 px", r.length === 0, JSON.stringify(r));
 });
 // file://
