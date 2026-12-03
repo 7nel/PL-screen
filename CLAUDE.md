@@ -15,7 +15,21 @@ Ce fichier guide Claude Code pour travailler sur ce dépôt. Il complète la cha
 
 ## État
 
-Phase 0 (socle du dépôt) faite le 2026-12-03 : `index.html` n'affiche que le bloc d'identité et « En construction ». Les phases suivantes (données, accueil, réglages, projection, widgets, fonds, sauvegarde, finitions) sont décrites dans le plan et attendent chacune l'accord de Pauline.
+- Phase 0 (socle du dépôt) faite le 2026-12-03 : `index.html` n'affiche que le bloc d'identité et « En construction ».
+- Phase 1 (données) faite le 2026-12-03 : module `Donnees` dans `index.html` (format versionné, lecture et écriture protégées, présents du jour), sans interface. Tests : `tests/donnees.mjs`.
+- Les phases suivantes (accueil, réglages, projection, widgets, fonds, sauvegarde, finitions) sont décrites dans le plan et attendent chacune l'accord de Pauline.
+
+## Modèle de données (format 1)
+
+Décrit en tête du module `Donnees` dans `index.html` ; c'est la référence. En bref :
+
+- `pl-screen-data-v1` : `{ version, modifie, classes, modeles }`. Classe → prénoms, affichage (prénoms ou initiales), screens. Screen → `minute` (passage automatique), `gardes` (widgets gardés sur toutes les étapes), `etapes`. Étape → nom, durée, fond, style et couleur de widget, widgets. Widget → `type`, `x`, `y`, `w`, `h` (grille 12 × 8), `z` (plan), `reglages`.
+- `pl-screen-presents-v1` : présents du jour par classe, oubliés quand la date change.
+- `pl-screen-data-v1-secours` : copie d'une donnée illisible, faite avant de repartir à vide.
+- Toute lecture passe par la normalisation (valeurs par défaut, bornes de la grille, ids uniques, prénoms nettoyés et dédoublonnés). Les champs inconnus de `reglages` sont gardés.
+- Une donnée d'une version plus récente de l'outil met le module en lecture seule : elle n'est jamais écrasée.
+- Changer le format : incrémenter `FORMAT` et ajouter une fonction dans `MIGRATIONS` (passage v → v + 1). Ne jamais changer le sens d'un champ existant.
+- `window.PLScreenDonnees` expose le module pour les tests et la console.
 
 ## Structure du dépôt
 
@@ -26,10 +40,11 @@ sw.js            # cache hors ligne des seuls fichiers du dépôt
 icon-32.png, icon-180.png, icon-512.png, icon-maskable-512.png
 fonts/           # Atkinson Hyperlegible (400, 400 italique, 700), Lexend
 stickers/        # s01.png à s11.png : autocollants de Pauline (512 × 512, PNG transparents)
+tests/           # tests Chrome sans fenêtre (node), hors cache du service worker
 README.md, LICENSE, CLAUDE.md
 ```
 
-Pas de `package.json`, pas de bundler, pas de tests automatisés, pas de linter. Le `.gitignore` écarte `.DS_Store`, `.claude/`, `.codex/`, `.impeccable/` et `impeccable-report.json`.
+Pas de `package.json`, pas de bundler, pas de linter. Les tests de `tests/` utilisent `node` et l'outil commun `../direction-artistique/cdp.mjs` (hors dépôt). Le `.gitignore` écarte `.DS_Store`, `.claude/`, `.codex/`, `.impeccable/` et `impeccable-report.json`.
 
 Si le contenu devient volumineux (modèles fournis, par exemple), il peut passer dans `data/*.json` chargé par `fetch` (charte) ; à décider au moment voulu, en tenant compte du fonctionnement en `file://`.
 
@@ -52,6 +67,10 @@ python3 -m http.server 8000        # pour le service worker, le manifest et YouT
 python3 -c "import json;s=open('index.html',encoding='utf8').read();print('new Function('+json.dumps(s[s.index('<script>')+8:s.rindex('</script>')])+');print(\"OK\");')" > check.js \
   && /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc check.js
 # (dans une session Claude Code, écrire check.js dans le scratchpad)
+
+# Tests du format de données (serveur local lancé sur le port 8790)
+python3 -m http.server 8790 &
+node tests/donnees.mjs
 
 git status && git log --oneline
 ```
