@@ -97,7 +97,7 @@ await withChrome(async (p) => {
   await p.click('[data-p="lecture"]'); await sleep(1100);
   T.ok("pause : le minuteur s’arrête", (await p.ev(`document.querySelector('#grille-p [data-temps]').textContent`)) === "0:59");
   // clavier dans la pastille
-  await p.ev(`document.querySelector('[data-p="lecture"]').focus()`); await p.tab(); await sleep(50);
+  await p.ev(`document.querySelector('[data-p="reglages"]').focus()`); await p.tab(); await sleep(50);
   T.ok("Tab : focus visible dans la pastille, qui reste affichée", await p.ev(`document.getElementById("pastille").contains(document.activeElement)`));
   T.ok("0 erreur console", p.errors.length === 0, JSON.stringify(p.errors));
   for (const [w, h] of [[1440, 900], [500, 900]]) for (const scheme of ["light", "dark"]) {

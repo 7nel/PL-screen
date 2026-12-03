@@ -31,6 +31,9 @@
   --danger-soft:color-mix(in srgb,var(--danger) 14%,var(--surface));
   --ok:var(--accent);
   --deep:color-mix(in srgb,var(--accent) 62%,var(--ink));--on-deep:var(--bg);
+  /* feu de classe : teintes propres au projet (écart déclaré), mêmes valeurs en clair et en sombre ;
+     le sens est toujours porté aussi par la position de la lampe et par le texte */
+  --feu-rouge:#d2452f;--feu-orange:#f09a1f;--feu-vert:#2f9a57;
   --r-card:24px;--r-panel:16px;--r-ctl:14px;
   --shadow:0 1px 2px rgba(37,52,51,.06),0 10px 24px rgba(37,52,51,.08);
   --ui:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
@@ -175,14 +178,18 @@ legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
 .guides{pointer-events:none}
 .guides i{border:1px dashed color-mix(in srgb,var(--tink) 22%,transparent);border-radius:6px}
 
-.w{position:relative;border-radius:1.2cqw;padding:1.3cqw 1.6cqw;display:flex;flex-direction:column;justify-content:center;gap:.6cqw;min-width:0;min-height:0;overflow:hidden;
-  font-size:1.9cqw;line-height:1.35;touch-action:none;cursor:grab}
+.w{position:relative;border-radius:1.2cqw;padding:1.3cqw 1.6cqw;display:flex;flex-direction:column;justify-content:center;gap:.35em;min-width:0;min-height:0;overflow:hidden;
+  font-size:calc(1.9cqw * var(--k,1));line-height:1.35;touch-action:none;cursor:grab}
+/* --k : facteur posé par ajuster() pour que le texte remplisse le widget sans déborder ; toutes les tailles internes sont en em */
 .w.drag{cursor:grabbing;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .w.sel{outline:3px solid var(--accent);outline-offset:3px}
 .w:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.w .kind{font-size:1.25cqw;opacity:.85}
-.w .big{font-family:var(--num);font-weight:600;font-size:4cqw;line-height:1.1;overflow-wrap:anywhere}
+.w .kind{font-size:.65em;opacity:.85;line-height:1.2}
+.w .big{font-family:var(--num);font-weight:600;font-size:2.1em;line-height:1.1;font-variant-numeric:tabular-nums}
+.w .titre{font-family:var(--num);font-weight:600;font-size:1.45em;line-height:1.15}
 .w ol{margin:0;padding-left:1.4em}
+.w ol li+li{margin-top:.2em}
+.w p{margin:0}
 .w .handle{position:absolute;right:.3cqw;bottom:.3cqw;width:2.2cqw;height:2.2cqw;min-width:22px;min-height:22px;cursor:nwse-resize;
   background:linear-gradient(135deg,transparent 50%,var(--accent) 50%);border-radius:0 0 1cqw 0}
 .badge{position:absolute;top:.4cqw;left:.5cqw;font-size:12px;line-height:1;padding:3px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);text-shadow:none;z-index:2}
@@ -192,17 +199,64 @@ legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
   -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
   border:1px solid color-mix(in srgb,#fff 55%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 60%,transparent),0 8px 24px rgba(0,0,0,.12)}
 .stage[data-style="flou"] .w{background:color-mix(in srgb,var(--surface) 18%,transparent);color:var(--tink);text-shadow:0 1px 2px var(--halo);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+/* flou sur fond sombre : voile profond plutôt que clair (texte clair ≥ 4,5:1 ; avec --surface : 4,42:1 en thème clair) */
+.stage[data-ton="sombre"][data-style="flou"] .w{background:color-mix(in srgb,var(--deep) 35%,transparent)}
 .stage[data-style="transparent"] .w{background:transparent;color:var(--tink);text-shadow:0 1px 2px var(--halo),0 0 14px var(--halo)}
 /* l'autocollant garde son image, quel que soit l'aspect */
 .stage .w.autocollant{background:transparent;box-shadow:none;border:none;padding:0;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .w.autocollant img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;transform:rotate(-4deg);filter:drop-shadow(0 .3cqw .5cqw rgba(0,0,0,.18))}
-.feu{display:flex;gap:1cqw;justify-content:center}
-.feu span{width:4cqw;aspect-ratio:1;border-radius:50%;border:.25cqw solid currentColor;opacity:.3}
-.feu span.on{opacity:1;background:#3a9a5b}
-.w.tirage,.w.horloge{align-items:center;text-align:center}
+.w.tirage,.w.horloge,.w.mode,.w.feu{align-items:center;text-align:center}
+.w .date{font-size:1.1em;font-weight:700}
+/* minuteur : anneau (SVG, s'adapte seul à la place) ou chiffres */
+.w.minuteur{align-items:center;text-align:center}
+.anneau{flex:1;min-height:0;width:100%;overflow:visible}
+.anneau circle{fill:none;stroke:currentColor;stroke-width:7}
+.anneau .piste{opacity:.18}
+.anneau .prog{stroke-linecap:round}
+.anneau text{fill:currentColor;text-anchor:middle;dominant-baseline:central;font-family:var(--num)}
+.anneau .chiffre{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.anneau .fin{font-size:8px;font-family:var(--ui);font-weight:700}
+.w .fin{font-weight:700}
+.w:not(.fini) [data-fin]{display:none}
+/* feu : trois lampes (rouge, orange, vert, toujours dans cet ordre) et le texte de l'état */
+.lampes{display:flex;gap:.5em;justify-content:center}
+.lampes span{width:2.2em;aspect-ratio:1;border-radius:50%;border:.14em solid currentColor;opacity:.3}
+.lampes span.on{opacity:1;border-color:transparent}
+.lampes .rouge.on{background:var(--feu-rouge)}
+.lampes .orange.on{background:var(--feu-orange)}
+.lampes .vert.on{background:var(--feu-vert)}
+.w .etat-feu{display:grid;font-weight:700;font-size:1.2em}
+.etat-feu span{grid-area:1/1}
+.etat-feu span:not(.on){visibility:hidden}
+.w .kind-p{font-size:.7em;min-height:1.2em}
+.w.fini .prog{opacity:0}
+/* groupes : une carte par groupe, lettre puis noms */
+.groupes-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5em,1fr));gap:.4em .8em;margin:0;padding:0;list-style:none}
+.groupes-l li{margin:0;line-height:1.25}
+.groupes-l b{font-family:var(--num)}
+.w.groupes{justify-content:flex-start}
+.w.tirage .big{overflow-wrap:anywhere}
 .w.planche{justify-content:flex-start}
-.w.planche .surface{flex:1;min-height:0;border-radius:.8cqw;background:color-mix(in srgb,var(--surface) 88%,transparent)}
-.net{display:inline-block;font-size:1.15cqw;padding:.15cqw .7cqw;border-radius:999px;border:1px solid currentColor;opacity:.9}
+.w.planche .surface{position:relative;flex:1;min-height:0;border-radius:.8cqw;background:color-mix(in srgb,var(--surface) 88%,transparent)}
+.w.planche canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.w.planche .titre-p{font-size:1.5cqw;font-weight:700;line-height:1.2}
+.net{display:inline-block;align-self:flex-start;font-size:1.15cqw;padding:.15cqw .7cqw;border-radius:999px;border:1px solid currentColor;opacity:.9}
+.w.video{justify-content:center;gap:.35em;container-type:size}
+/* dans le widget vidéo (conteneur), les tailles internes sont en em : cqw s'y rapporterait au widget, pas à l'écran */
+.w.video .net{font-size:.6em;padding:.1em .6em}
+/* petit widget vidéo : on garde le bouton de lecture, on retire d'abord la mention puis le titre */
+@container (max-height:110px){.w.video .net{display:none}}
+@container (max-height:75px){.w.video .titre-v{display:none}}
+.w.video .titre-v{font-weight:700;line-height:1.25}
+.w.video .msg{font-size:.75em}
+.w.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;background:#000}
+.w.video.lecture{padding:0}
+/* boutons dans un widget (projection seulement) : discrets, cachés avec la pastille */
+.w .act{align-self:flex-start;font-size:16px;min-height:44px;padding:4px 14px;text-shadow:none;background:var(--surface);color:var(--ink);border-color:var(--line-ctl)}
+.w .act:hover{background:var(--surface-2)}
+.w.video .act.lire{font-size:18px;padding:0 16px;box-sizing:border-box;font-weight:700;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.w.minuteur .act,.w.planche .act{position:absolute;right:.6cqw;bottom:.6cqw;z-index:2}
+.w.groupes .act{margin-top:auto}
 
 .panel{background:var(--surface);border-top:3px solid var(--ink);border-radius:0 0 12px 12px;padding:14px;display:flex;flex-direction:column;gap:12px;font-size:16px}
 .panel h3{font-family:var(--num);font-weight:600;font-size:20px;margin:0}
@@ -213,6 +267,13 @@ legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
 .panel legend{padding:0;color:var(--ink-2);font-size:16px}
 .panel .liste-w{display:flex;flex-direction:column;gap:6px}
 .panel .liste-w button{text-align:left;border-radius:12px;width:100%}
+.panel select{border-radius:10px;width:100%}
+.panel input[type=number]{font-size:18px;width:100%;background:var(--surface);border:1.5px solid var(--line-ctl);border-radius:10px;padding:8px 12px;min-height:44px}
+.panel textarea{min-height:120px}
+.panel .stickers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.panel .stickers button{padding:4px;border-radius:12px;aspect-ratio:1;min-height:44px}
+.panel .stickers button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
+.panel .stickers img{width:100%;height:100%;object-fit:contain;display:block}
 .aide-clavier{margin-top:10px}
 kbd{font-family:var(--num);font-size:16px;border:1px solid var(--line-ctl);border-radius:6px;padding:0 5px}
 /* ---------- projection (phase 4) ----------
@@ -224,6 +285,10 @@ body[data-vue="projection"] header,body[data-vue="projection"] footer,body[data-
 #projection{position:fixed;inset:0;display:grid;place-items:center;background:#000}
 #projection .stage{width:min(100vw,calc(100vh * 16 / 9));border-radius:0}
 #projection .w{cursor:default}
+#projection .w .kind{display:none}
+#projection .w[role="button"]{cursor:pointer}
+#projection.repos .w .act:not(.lire){opacity:0}
+@media (prefers-reduced-motion:no-preference){#projection .w .act{transition:opacity .15s ease}}
 #scene-p:focus{outline:none}
 #projection.repos:not(.dessin),#projection.repos:not(.dessin) *{cursor:none}
 .toile{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;touch-action:none}
@@ -1004,8 +1069,9 @@ var Reglages = (function () {
     tirage: "Tirage au sort", autocollant: "Autocollant", planche: "Planche de dessin", video: "Vidéo" };
   var TAILLES = { consigne: [6, 4], minuteur: [5, 3], horloge: [3, 2], mode: [4, 2], feu: [4, 3], groupes: [5, 3], tirage: [4, 3],
     autocollant: [3, 3], planche: [6, 5], video: [4, 2] };
-  var DEFAUTS = { consigne: { titre: "Nouvelle consigne", lignes: ["Une action par ligne."] }, minuteur: { source: "etape" },
-    mode: { texte: "Seul·e" }, autocollant: { image: "s06" }, groupes: { taille: 2 } };
+  var DEFAUTS = { consigne: { titre: "Nouvelle consigne", lignes: ["Une action par ligne."] }, minuteur: { source: "etape", affichage: "anneau" },
+    horloge: { format: "heure" }, mode: { texte: "Seul·e" }, feu: { depart: "vert" }, autocollant: { image: "s06" }, groupes: { taille: 2 },
+    tirage: { sansRepetition: true }, planche: { titre: "" }, video: { url: "", titre: "", boucle: false } };
   var FONDS = [{ id: "sable", nom: "Sable", ton: "" }, { id: "sauge", nom: "Sauge", ton: "" }, { id: "profond", nom: "Profond", ton: "sombre" }, { id: "anime", nom: "Animé doux", ton: "" }];
   var STYLES = [{ id: "opaque", nom: "Opaque" }, { id: "verre", nom: "Verre" }, { id: "flou", nom: "Flou" }, { id: "transparent", nom: "Transparent" }];
   var COULEURS = [{ id: "clair", nom: "Clair", fond: "var(--surface)", encre: "var(--ink)" }, { id: "sauge", nom: "Sauge", fond: "var(--accent-soft)", encre: "var(--ink)" },
@@ -1046,6 +1112,8 @@ var Reglages = (function () {
     if (w.type === "consigne" && r.titre) return NOMS.consigne + " · " + r.titre;
     if (w.type === "mode" && r.texte) return NOMS.mode + " · " + r.texte;
     if (w.type === "autocollant" && AUTOCOLLANTS[r.image]) return NOMS.autocollant + " · " + AUTOCOLLANTS[r.image];
+    if ((w.type === "planche" || w.type === "video") && r.titre) return NOMS[w.type] + " · " + r.titre;
+    if (w.type === "groupes") return "Groupes de " + taille(w);
     return NOMS[w.type];
   }
 
@@ -1081,27 +1149,105 @@ var Reglages = (function () {
   }
 
   /* ----- scène ----- */
-  /* aperçu d'un widget : partagé avec la projection (s : screen, e : étape affichée).
-     Les éléments data-temps (minuteur) et data-heure (horloge) sont mis à jour en projection. */
-  function apercu(w, s, e) {
+  /* ----- contenu des widgets (phase 5) : partagé par l'aperçu des réglages et la projection -----
+     s : screen, e : étape affichée, c : classe (groupes, tirage), proj : vrai en projection (boutons d'action).
+     En projection, les éléments data-temps / data-anneau (minuteur), data-heure / data-date (horloge) sont mis
+     à jour à chaque tic sans reconstruire le widget. */
+  var MODES = ["Silence", "Chuchoter", "Seul·e", "À deux", "En groupe", "Lever la main"];
+  /* ordre des lampes, de gauche à droite ; le sens est aussi porté par la position et le texte */
+  var FEUX = [{ id: "rouge", nom: "Rouge", texte: "Silence" }, { id: "orange", nom: "Orange", texte: "Voix basse" }, { id: "vert", nom: "Vert", texte: "On peut parler" }];
+  function feuDepart(w) { var i = FEUX.map(function (f) { return f.id; }).indexOf((w.reglages || {}).depart); return i < 0 ? 2 : i; }
+  function lampes(i) {
+    return '<div class="lampes" aria-hidden="true">' + FEUX.map(function (f, k) { return '<span class="' + f.id + (k === i ? " on" : "") + '"></span>'; }).join("") + "</div>" +
+      /* les trois textes occupent la même place : la taille du widget ne change pas d'un état à l'autre */
+      '<div class="etat-feu">' + FEUX.map(function (f, k) { return "<span" + (k === i ? ' class="on"' : "") + ">" + f.texte + "</span>"; }).join("") + "</div>";
+  }
+  function fmt(ms) { var s = Math.ceil(Math.max(0, ms) / 1000); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+  function lettre(i) { return i < 26 ? String.fromCharCode(65 + i) : String(i + 1); }
+  function taille(w) { var t = Math.round(Number((w.reglages || {}).taille)); return t >= 2 && t <= 6 ? t : 2; }
+  /* élèves présents aujourd'hui, dans l'ordre de la liste de la classe */
+  function presents(c) {
+    if (!c) return [];
+    var l = Donnees.chargerPresents().classes[c.id];
+    return Array.isArray(l) ? c.eleves.filter(function (n) { return l.indexOf(n) >= 0; }) : c.eleves.slice();
+  }
+  function nomAffiche(c, n) { return c && c.affichage === "initiales" ? Donnees.initiales(n) : n; }
+  /* mélange reproductible : la « graine » est enregistrée, pas l'ordre des prénoms (aucun prénom dans les
+     réglages du widget, donc aucun prénom dans un modèle ou une copie vers une autre classe) */
+  function melange(liste, graine) {
+    var a = liste.slice(), x = (Number(graine) >>> 0) || 1;
+    function hasard() {
+      x = (x + 0x6D2B79F5) | 0;
+      var t = Math.imul(x ^ (x >>> 15), 1 | x);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(hasard() * (i + 1)), v = a[i]; a[i] = a[j]; a[j] = v; }
+    return a;
+  }
+  /* groupes : la classe mélangée, puis les absents retirés (un absent ne bouleverse pas les autres groupes) ;
+     un élève resté seul rejoint le groupe précédent */
+  function groupes(w, c) {
+    var t = taille(w), pres = presents(c), g = [];
+    var l = melange(c ? c.eleves : [], (w.reglages || {}).graine).filter(function (n) { return pres.indexOf(n) >= 0; });
+    for (var i = 0; i < l.length; i += t) g.push(l.slice(i, i + t));
+    if (g.length > 1 && g[g.length - 1].length === 1) g[g.length - 2].push(g.pop()[0]);
+    return g;
+  }
+  /* identifiant d'une vidéo YouTube : lien watch, youtu.be, embed, shorts, live, ou identifiant seul */
+  function idYoutube(u) {
+    u = String(u || "").trim();
+    if (/^[\w-]{11}$/.test(u)) return u;
+    var m = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([\w-]{11})(?![\w-])/.exec(u);
+    return m ? m[1] : "";
+  }
+  function apercu(w, s, e, c, proj) {
     var r = w.reglages || {};
     switch (w.type) {
       case "consigne":
-        return '<div class="kind">Consigne</div><div class="big" style="font-size:3cqw">' + esc(r.titre || "Consigne") + "</div>" +
-          (Array.isArray(r.lignes) && r.lignes.length ? "<ol>" + r.lignes.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ol>" : "");
+        var lignes = Array.isArray(r.lignes) ? r.lignes.filter(Boolean) : [];
+        return '<div class="kind">Consigne</div>' + (r.titre ? '<div class="titre">' + esc(r.titre) + "</div>" : "") +
+          (lignes.length > 1 ? "<ol>" + lignes.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ol>" : lignes.length ? "<p>" + esc(lignes[0]) + "</p>" : "") +
+          (!r.titre && !lignes.length && !proj ? '<p class="kind">Consigne vide' + NBSP + ": écris-la dans le panneau.</p>" : "");
       case "minuteur":
-        var propre = minuteurPropre(w, s), min = propre ? dureePropre(w) / 60 : Math.round(e.duree / 60);
-        return '<div class="kind">Minuteur · ' + (propre ? "durée propre" : "durée de l’étape") + '</div><div class="big" data-temps>' + min + ":00</div>";
-      case "horloge": return '<div class="kind">Horloge</div><div class="big" data-heure>' + heure() + "</div>";
+        var propre = minuteurPropre(w, s), t = fmt((propre ? dureePropre(w) : e.duree) * 1000);
+        return '<div class="kind">Minuteur · ' + (propre ? "durée propre" : "durée de l’étape") + "</div>" +
+          (r.affichage === "chiffres"
+            ? '<div class="big" data-temps>' + t + '</div><div class="fin" data-fin>Temps écoulé</div>'
+            : '<svg class="anneau" viewBox="0 0 100 100" aria-hidden="true"><circle class="piste" cx="50" cy="50" r="44"/>' +
+              '<circle class="prog" data-anneau cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 50 50)"/>' +
+              '<text class="chiffre" x="50" y="50" data-temps>' + t + '</text><text class="fin" x="50" y="71" data-fin>Temps écoulé</text></svg>') +
+          (proj && propre ? '<button type="button" class="act" data-act="recommencer">Recommencer</button>' : "");
+      case "horloge":
+        var f = r.format === "date" || r.format === "les-deux" ? r.format : "heure";
+        return '<div class="kind">Horloge</div>' + (f !== "date" ? '<div class="big" data-heure>' + heure() + "</div>" : "") +
+          (f !== "heure" ? '<div class="' + (f === "date" ? "big" : "date") + '" data-date>' + dateJour() + "</div>" : "");
       case "mode": return '<div class="kind">Mode de travail</div><div class="big">' + esc(r.texte || "Seul·e") + "</div>";
-      case "feu": return '<div class="kind">Feu</div><div class="feu" aria-hidden="true"><span></span><span></span><span class="on"></span></div>';
-      case "groupes": return '<div class="kind">Groupes de ' + (Number(r.taille) || 2) + '</div><div>Élèves présents de la classe</div>';
-      case "tirage": return '<div class="kind">Tirage au sort</div><div class="big">?</div>';
+      case "feu": return '<div class="kind">Feu</div>' + lampes(feuDepart(w));
+      case "groupes":
+        var g = groupes(w, c);
+        return '<div class="kind">Groupes de ' + taille(w) + "</div>" +
+          (g.length ? '<ul class="groupes-l">' + g.map(function (m, i) {
+            return "<li><b>" + lettre(i) + "</b>" + NBSP + " " + m.map(function (n) { return esc(nomAffiche(c, n)); }).join(", ") + "</li>";
+          }).join("") + "</ul>" : "<p>Aucun élève présent.</p>") +
+          (proj && g.length ? '<button type="button" class="act" data-act="melanger">Nouveaux groupes</button>' : "");
+      case "tirage":
+        var n = presents(c).length;
+        return '<div class="kind">Tirage au sort · ' + (n ? n + (n > 1 ? " élèves présents" : " élève présent") : "aucun élève présent") + '</div><div class="big" data-tire>?</div>' +
+          (proj ? '<div class="kind-p" data-reste>' + (n ? "" : "Aucun élève présent.") + "</div>" : "");
       case "autocollant":
         var img = AUTOCOLLANTS[r.image] ? r.image : "s06";
         return '<img src="stickers/' + img + '.png" alt="' + esc(AUTOCOLLANTS[img]) + '" draggable="false">';
-      case "planche": return '<div class="kind">' + esc(r.titre || "Planche de dessin") + '</div><div class="surface"></div>';
-      case "video": return '<div class="kind">Vidéo</div><div>' + esc(r.titre || "Vidéo YouTube") + '</div><span class="net">nécessite internet</span>';
+      case "planche":
+        return (r.titre ? '<div class="titre-p">' + esc(r.titre) + "</div>" : '<div class="kind">Planche de dessin</div>') +
+          '<div class="surface">' + (proj ? '<canvas aria-label="Planche de dessin"></canvas>' : "") + "</div>" +
+          (proj ? '<button type="button" class="act" data-act="effacer">Effacer</button>' : "");
+      case "video":
+        var id = idYoutube(r.url);
+        return '<div class="kind">Vidéo</div><div class="titre-v">' + esc(r.titre || (id ? "Vidéo YouTube" : "Aucune vidéo choisie")) + "</div>" +
+          (proj && id ? '<button type="button" class="act lire" data-act="lire"><span aria-hidden="true">▶ </span>Lire la vidéo</button>' : "") +
+          '<span class="net">nécessite internet</span>' +
+          (proj ? '<p class="msg" data-msg hidden></p>' : (id ? "" : '<p class="msg">Colle le lien dans le panneau.</p>'));
     }
     return "";
   }
@@ -1109,6 +1255,31 @@ var Reglages = (function () {
   function minuteurPropre(w, s) { return (w.reglages || {}).source === "propre" || !s.minute; }
   function dureePropre(w) { var m = Math.round(Number((w.reglages || {}).minutes)); return (isFinite(m) && m >= 1 ? Math.min(m, 180) : 5) * 60; }
   function heure() { var d = new Date(); return d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2); }
+  function dateJour() {
+    var t;
+    try { t = new Date().toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long" }); }
+    catch (er) { t = new Date().toLocaleDateString(); }
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  /* taille du texte : on cherche (par dichotomie) le plus grand facteur --k pour lequel rien ne déborde.
+     Plafond par type : une consigne courte ne devient pas géante. L'anneau du minuteur s'adapte seul (SVG). */
+  var AJUSTE_MAX = { consigne: 1.8, minuteur: 3, horloge: 3, mode: 3, feu: 3, groupes: 2, tirage: 3 };
+  function deborde(el) { return el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1; }
+  function ajuster(el) {
+    var max = AJUSTE_MAX[el.dataset.type];
+    if (!max || !el.clientWidth) return;
+    if (el.querySelector(".anneau")) { el.style.setProperty("--k", "1"); return; }
+    var bas = .3, haut = max;
+    el.style.setProperty("--k", String(max));
+    if (!deborde(el)) return;
+    for (var i = 0; i < 9; i++) {
+      var m = (bas + haut) / 2;
+      el.style.setProperty("--k", m.toFixed(3));
+      if (deborde(el)) haut = m; else bas = m;
+    }
+    el.style.setProperty("--k", bas.toFixed(3));
+  }
+  function toutAjuster(conteneur) { Array.prototype.forEach.call(conteneur.querySelectorAll(".w"), ajuster); }
   /* fond, ton et aspect d'une étape, posés sur un élément .stage (réglages ou projection) */
   function habiller(sc, fondEl, e) {
     var f = parId(FONDS, e.fond) || FONDS[0], c = parId(COULEURS, e.couleur) || COULEURS[0];
@@ -1131,15 +1302,31 @@ var Reglages = (function () {
       var el = document.createElement("div");
       el.className = "w " + x.w.type + (x.w.id === etat.sel ? " sel" : "");
       el.dataset.id = x.w.id;
+      el.dataset.type = x.w.type;
       el.tabIndex = 0;
       el.style.zIndex = rang + 1;
       el.setAttribute("aria-describedby", "aide-grille");
-      el.innerHTML = apercu(x.w, etat.screen, etape()) + (x.garde ? '<span class="badge" aria-hidden="true">gardé</span>' : "") + '<span class="handle" aria-hidden="true"></span>';
+      el.innerHTML = contenuW(x);
       grille.appendChild(el);
       placer(el, x.w);
     });
+    toutAjuster(grille);
     if (focusId) focusW(focusId);
   }
+  function contenuW(x) {
+    return apercu(x.w, etat.screen, etape(), etat.classe, false) + (x.garde ? '<span class="badge" aria-hidden="true">gardé</span>' : "") + '<span class="handle" aria-hidden="true"></span>';
+  }
+  /* un seul widget redessiné (saisie dans le panneau) : la scène et le focus du panneau ne bougent pas */
+  function majWidget(id) {
+    var el = grille.querySelector('[data-id="' + id + '"]'), t = trouverW(id);
+    if (!el || !t) return;
+    el.innerHTML = contenuW(t);
+    placer(el, t.w);
+    ajuster(el);
+  }
+  /* la scène change de taille (fenêtre, panneau) : on réajuste les textes */
+  if (window.ResizeObserver) new ResizeObserver(function () { if (etat.screen) toutAjuster(grille); }).observe(scene);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { toutAjuster(grille); toutAjuster($("grille-p")); });
   function focusW(id) { var el = grille.querySelector('[data-id="' + id + '"]'); if (el) el.focus(); }
 
   /* ----- sélection, déplacement ----- */
@@ -1259,6 +1446,99 @@ var Reglages = (function () {
   }
 
   /* ----- panneau ----- */
+  /* champs du contenu, selon le type de widget ; data-champ nomme le réglage modifié */
+  function champsContenu(t) {
+    var w = t.w, r = w.reglages, s = etat.screen, h = "";
+    function texte(id, champ, lib, val, max, plus) {
+      return '<label class="f" for="' + id + '">' + lib + '<input type="text" id="' + id + '" data-champ="' + champ + '" maxlength="' + max + '" value="' + esc(val || "") + '"' + (plus || "") + "></label>";
+    }
+    function choix(id, champ, lib, val, options) {
+      return '<label class="f" for="' + id + '">' + lib + '<select id="' + id + '" data-champ="' + champ + '">' + options.map(function (o) {
+        return '<option value="' + o[0] + '"' + (o[0] === val ? " selected" : "") + ">" + o[1] + "</option>";
+      }).join("") + "</select></label>";
+    }
+    function caseC(id, champ, lib, oui) { return '<label class="chk"><input type="checkbox" id="' + id + '" data-champ="' + champ + '"' + (oui ? " checked" : "") + "> " + lib + "</label>"; }
+    function note(x) { return '<p class="note">' + x + "</p>"; }
+    switch (w.type) {
+      case "consigne":
+        h = texte("p-titre", "titre", "Titre", r.titre, 80) +
+          '<label class="f" for="p-lignes">Étapes, une par ligne<textarea id="p-lignes" data-champ="lignes" rows="5">' + esc((r.lignes || []).join("\n")) + "</textarea></label>" +
+          note("Une action par ligne. Les lignes vides sont ignorées.");
+        break;
+      case "minuteur":
+        var propre = minuteurPropre(w, s);
+        h = (s.minute ? choix("p-source", "source", "Durée", r.source === "propre" ? "propre" : "etape",
+              [["etape", "Celle de l’étape"], ["propre", "Durée propre"]]) : note("Déroulé pas à pas" + NBSP + ": le minuteur a sa propre durée.")) +
+          (propre ? '<label class="f" for="p-minutes">Minutes<input type="number" id="p-minutes" data-champ="minutes" min="1" max="180" value="' + dureePropre(w) / 60 + '"></label>' : "") +
+          choix("p-affichage", "affichage", "Affichage", r.affichage === "chiffres" ? "chiffres" : "anneau", [["anneau", "Anneau et chiffres"], ["chiffres", "Chiffres seuls"]]) +
+          note((propre ? "En projection, il tourne avec le bouton Lecture de la pastille. « Recommencer » le remet au début." : "Il montre le temps qui reste dans l’étape.") + " Pas de sonnerie à la fin.");
+        break;
+      case "horloge":
+        h = choix("p-format", "format", "Afficher", r.format === "date" || r.format === "les-deux" ? r.format : "heure", [["heure", "L’heure"], ["date", "La date"], ["les-deux", "L’heure et la date"]]);
+        break;
+      case "mode":
+        h = texte("p-texte", "texte", "Texte affiché", r.texte, 40) + '<div class="row">' + MODES.map(function (m) {
+          return '<button type="button" data-mode="' + esc(m) + '" aria-pressed="' + (r.texte === m) + '">' + esc(m) + "</button>";
+        }).join("") + "</div>";
+        break;
+      case "feu":
+        h = choix("p-depart", "depart", "Au début de l’étape", FEUX[feuDepart(w)].id, FEUX.slice().reverse().map(function (f) { return [f.id, f.nom + " · " + f.texte]; })) +
+          note("En projection, un clic (ou Entrée) passe au feu suivant" + NBSP + ": vert, orange, rouge. Ce changement n’est pas enregistré.");
+        break;
+      case "groupes":
+        h = choix("p-taille", "taille", "Taille des groupes", String(taille(w)), [2, 3, 4, 5, 6].map(function (n) { return [String(n), "Groupes de " + n]; })) +
+          '<button type="button" data-p="tirer-groupes">Tirer de nouveaux groupes</button>' +
+          note("Avec les élèves présents aujourd’hui (menu Élèves). Un élève resté seul rejoint le groupe précédent. En projection" + NBSP + ": bouton « Nouveaux groupes ».");
+        break;
+      case "tirage":
+        h = caseC("p-sans", "sansRepetition", "Sans répétition" + NBSP + ": chacun passe une fois avant de recommencer", r.sansRepetition !== false) +
+          note("Avec les élèves présents aujourd’hui (menu Élèves). En projection, un clic (ou Entrée) tire un nom.");
+        break;
+      case "autocollant":
+        var img = AUTOCOLLANTS[r.image] ? r.image : "s06";
+        h = '<div class="stickers">' + Object.keys(AUTOCOLLANTS).map(function (k) {
+          return '<button type="button" data-image="' + k + '" aria-pressed="' + (img === k) + '" title="' + esc(AUTOCOLLANTS[k]) + '"><img src="stickers/' + k + '.png" alt="' + esc(AUTOCOLLANTS[k]) + '"></button>';
+        }).join("") + "</div>";
+        break;
+      case "planche":
+        h = texte("p-titre", "titre", "Titre (facultatif)", r.titre, 80) +
+          note("En projection, on dessine au doigt ou à la souris. Le dessin n’est pas enregistré" + NBSP + ": il disparaît au changement d’étape (sauf planche gardée) et en quittant la projection.");
+        break;
+      case "video":
+        h = texte("p-url", "url", "Lien de la vidéo YouTube", r.url, 300, ' inputmode="url" spellcheck="false" aria-describedby="p-url-etat"') +
+          '<p class="note" id="p-url-etat">' + etatUrl(r.url) + "</p>" +
+          texte("p-titre", "titre", "Titre affiché (facultatif)", r.titre, 80) +
+          caseC("p-boucle", "boucle", "Lire en boucle", !!r.boucle) +
+          note("Nécessite internet et le site en ligne ou un petit serveur local (pas en ouvrant le fichier directement). La vidéo se charge seulement quand on appuie sur « Lire la vidéo » en projection" + NBSP + ": YouTube reçoit alors la demande (adresse IP, vidéo choisie).");
+        break;
+    }
+    return h ? "<fieldset><legend>Contenu</legend>" + h + "</fieldset>" : "";
+  }
+  function etatUrl(u) {
+    if (!String(u || "").trim()) return "Colle le lien d’une vidéo YouTube.";
+    return idYoutube(u) ? "Vidéo reconnue." : "Lien non reconnu" + NBSP + ": il faut un lien YouTube (youtube.com ou youtu.be).";
+  }
+  /* un champ du panneau a changé : on met à jour le réglage, on enregistre, on redessine ce seul widget */
+  function majChamp(t, f) {
+    var r = t.w.reglages, k = f.dataset.champ, v = f.type === "checkbox" ? f.checked : f.value, refaire = false;
+    switch (k) {
+      case "titre": r.titre = v.slice(0, 80); break;
+      case "lignes": r.lignes = v.split("\n").map(function (l) { return l.trim().slice(0, 160); }).filter(Boolean).slice(0, 12); break;
+      case "texte": r.texte = v.trim().slice(0, 40); break;
+      case "minutes": var m = Math.round(Number(v)); if (!isFinite(m) || m < 1) return; r.minutes = Math.min(180, m); break;
+      case "source": r.source = v === "propre" ? "propre" : "etape"; if (r.source === "propre" && !r.minutes) r.minutes = 5; refaire = true; break;
+      case "affichage": r.affichage = v === "chiffres" ? "chiffres" : "anneau"; break;
+      case "format": r.format = v === "date" || v === "les-deux" ? v : "heure"; break;
+      case "depart": r.depart = FEUX.some(function (x) { return x.id === v; }) ? v : "vert"; break;
+      case "taille": r.taille = Math.max(2, Math.min(6, Number(v) || 2)); break;
+      case "sansRepetition": r.sansRepetition = !!v; break;
+      case "url": r.url = v.trim().slice(0, 300); var p = $("p-url-etat"); if (p) p.textContent = etatUrl(r.url); break;
+      case "boucle": r.boucle = !!v; break;
+      default: return;
+    }
+    sauver(); majWidget(t.w.id);
+    if (refaire) { rendrePanneau(); var n = $(f.id); if (n) n.focus(); }
+  }
   function rendrePanneau() {
     var e = etape(), t = etat.sel && trouverW(etat.sel), h;
     if (!t) {
@@ -1275,6 +1555,7 @@ var Reglages = (function () {
     var w = t.w;
     h = '<h3 id="panneau-titre" tabindex="-1">' + NOMS[w.type] + "</h3>" +
       '<p class="sub">' + (t.garde ? "Gardé sur toutes les étapes" : "Étape" + NBSP + ": " + esc(e.nom)) + "</p>" +
+      champsContenu(t) +
       '<label class="chk"><input type="checkbox" id="p-garder"' + (t.garde ? " checked" : "") + "> Garder sur toutes les étapes</label>" +
       '<p class="note" id="pos-w">Position' + NBSP + ": " + libellePos(w) + ".</p>" +
       '<fieldset><legend>Plan</legend><div class="row">' +
@@ -1282,7 +1563,6 @@ var Reglages = (function () {
       '<button type="button" data-plan="reculer">Reculer</button><button type="button" data-plan="arriere">Arrière-plan</button></div></fieldset>' +
       '<fieldset><legend>Widget</legend><div class="row"><button type="button" data-p="dupliquer">Dupliquer</button>' +
       '<button type="button" class="danger" data-p="retirer">' + (etat.arme === "retirer" ? "Confirmer" : "Retirer") + "</button></div></fieldset>" +
-      '<p class="note">Le contenu de ce widget se règlera ici à la phase 5.</p>' +
       '<button type="button" data-p="deselect">Fermer · voir tous les widgets</button>';
     panneau.innerHTML = h;
   }
@@ -1294,14 +1574,40 @@ var Reglages = (function () {
     if (!t) return;
     if (b.dataset.plan) { plan(t, b.dataset.plan); var nb = panneau.querySelector('[data-plan="' + b.dataset.plan + '"]'); if (nb) nb.focus(); return; }
     if (b.dataset.p === "dupliquer") { dupliquerW(t); return; }
+    if (b.dataset.mode) {
+      t.w.reglages.texte = b.dataset.mode; sauver(); majWidget(t.w.id);
+      var champ = $("p-texte"); if (champ) champ.value = b.dataset.mode;
+      Array.prototype.forEach.call(panneau.querySelectorAll("[data-mode]"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      return;
+    }
+    if (b.dataset.image) {
+      t.w.reglages.image = b.dataset.image; sauver(); majWidget(t.w.id);
+      Array.prototype.forEach.call(panneau.querySelectorAll("[data-image]"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      return;
+    }
+    if (b.dataset.p === "tirer-groupes") {
+      t.w.reglages.graine = Math.floor(Math.random() * 4294967296); sauver(); majWidget(t.w.id);
+      dire("Nouveaux groupes tirés.");
+      return;
+    }
     if (b.dataset.p === "retirer") {
       if (etat.arme !== "retirer") { etat.arme = "retirer"; rendrePanneau(); panneau.querySelector('[data-p="retirer"]').focus(); return; }
       etat.arme = ""; retirer(t);
     }
   });
+  panneau.addEventListener("input", function (e) {
+    var f = e.target, t = etat.sel && trouverW(etat.sel);
+    if (!t || !f.dataset.champ || f.type === "checkbox" || f.tagName === "SELECT") return;
+    majChamp(t, f);
+  });
   panneau.addEventListener("change", function (e) {
-    if (e.target.id !== "p-garder") return;
-    var t = etat.sel && trouverW(etat.sel); if (!t) return;
+    var f = e.target, t = etat.sel && trouverW(etat.sel); if (!t) return;
+    if (f.dataset.champ) {
+      if (f.type === "checkbox" || f.tagName === "SELECT") majChamp(t, f);
+      else if (f.type === "number") f.value = dureePropre(t.w) / 60;
+      return;
+    }
+    if (f.id !== "p-garder") return;
     garder(t, e.target.checked); $("p-garder").focus();
   });
   panneau.addEventListener("keydown", function (e) {
@@ -1394,7 +1700,7 @@ var Reglages = (function () {
       dire("Modèle " + guil(s.titre) + " enregistré. Il apparaît dans + Nouveau screen, sous Mes modèles.");
     } else if (o === "tous-presents") {
       var p = Donnees.chargerPresents(); delete p.classes[etat.classe.id]; Donnees.enregistrerPresents(p);
-      apresOnglet('[data-o="tous-presents"]'); dire("Tous les élèves sont présents.");
+      apresOnglet('[data-o="tous-presents"]'); rendreScene(); dire("Tous les élèves sont présents.");
     } else {
       rendreOnglet();
     }
@@ -1421,7 +1727,7 @@ var Reglages = (function () {
     } else if (t.id === "d-duree") {
       t.value = Math.max(1, Math.round(etape().duree / 60));
     } else if (t.id === "e-affichage") {
-      etat.classe.affichage = t.value === "initiales" ? "initiales" : "prenoms"; sauver();
+      etat.classe.affichage = t.value === "initiales" ? "initiales" : "prenoms"; sauver(); rendreScene();
       dire("Au beamer" + NBSP + ": " + (etat.classe.affichage === "initiales" ? "initiales." : "prénoms."));
     } else if (t.dataset.present != null) {
       var pr = presentsClasse(), nom = etat.classe.eleves[Number(t.dataset.present)];
@@ -1429,6 +1735,7 @@ var Reglages = (function () {
       if (t.checked) liste.push(nom);
       pr.donnees.classes[etat.classe.id] = liste;
       if (!Donnees.enregistrerPresents(pr.donnees)) dire("Les présents n’ont pas pu être enregistrés.");
+      rendreScene();
     }
   });
   var menu = document.querySelector("#reglages .menu");
@@ -1473,7 +1780,9 @@ var Reglages = (function () {
   });
 
   return { ouvrir: ouvrir, idOuvert: idOuvert, apercu: apercu, habiller: habiller, resume: resumeW,
-    minuteurPropre: minuteurPropre, dureePropre: dureePropre, heure: heure };
+    minuteurPropre: minuteurPropre, dureePropre: dureePropre, heure: heure, dateJour: dateJour,
+    ajuster: ajuster, toutAjuster: toutAjuster, presents: presents, nomAffiche: nomAffiche, idYoutube: idYoutube,
+    FEUX: FEUX, feuDepart: feuDepart };
 })();
 
 /* ---------- projection (phase 4) ----------
@@ -1497,7 +1806,10 @@ var Projection = (function () {
   var ICONE_PAUSE = '<svg class="plein" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>';
 
   /* ecoule : millisecondes écoulées dans l'étape ; propres : minuteurs à durée propre (id → ms écoulées) */
-  var etat = { ouvert: false, classe: null, screen: null, cur: 0, marche: false, ecoule: 0, propres: {}, dessin: false, stylo: "ink" };
+  /* feux : état des feux (id → rang dans FEUX) ; tires : noms déjà tirés par widget de tirage ; finis : minuteurs arrivés à zéro.
+     Rien de cela n'est enregistré. */
+  var etat = { ouvert: false, classe: null, screen: null, cur: 0, marche: false, ecoule: 0, propres: {}, dessin: false, stylo: "ink",
+    feux: {}, tires: {}, finis: {} };
   var tic = null, dernier = 0, cache = null, trace = null;
 
   function etape() { return etat.screen.etapes[etat.cur]; }
@@ -1517,7 +1829,7 @@ var Projection = (function () {
     if (etat.ouvert && etat.screen === t.screen) return true;
     etat.ouvert = true; etat.classe = t.classe; etat.screen = t.screen;
     etat.cur = typeof depart === "number" && depart >= 0 && depart < t.screen.etapes.length ? depart : 0;
-    etat.marche = false; etat.ecoule = 0; etat.propres = {}; etat.dessin = false;
+    etat.marche = false; etat.ecoule = 0; etat.propres = {}; etat.dessin = false; etat.feux = {}; etat.tires = {}; etat.finis = {};
     C.marquerUsage(t.classe, t.screen); C.sauver();
     grille.innerHTML = "";
     C.montrer("projection", t.screen.titre);
@@ -1563,36 +1875,124 @@ var Projection = (function () {
     var e = etape(), vis = affiches(), voulus = {};
     Reglages.habiller(scene, $("fond-p"), e);
     vis.forEach(function (x) { voulus[x.w.id] = true; });
-    Array.prototype.slice.call(grille.children).forEach(function (el) { if (!voulus[el.dataset.id]) grille.removeChild(el); });
+    Array.prototype.slice.call(grille.children).forEach(function (el) {
+      if (voulus[el.dataset.id]) return;
+      Array.prototype.forEach.call(el.querySelectorAll("canvas"), function (cv) { if (obs) obs.unobserve(cv); });
+      grille.removeChild(el);
+    });
+    var nouveaux = [];
     vis.forEach(function (x, rang) {
       var el = grille.querySelector('[data-id="' + x.w.id + '"]');
       if (!el) {
         el = document.createElement("div");
         el.className = "w " + x.w.type;
         el.dataset.id = x.w.id;
-        el.innerHTML = Reglages.apercu(x.w, etat.screen, e);
+        el.dataset.type = x.w.type;
+        /* feu et tirage : tout le widget est un bouton (clic, Entrée, Espace) */
+        if (x.w.type === "feu" || x.w.type === "tirage") { el.setAttribute("role", "button"); el.tabIndex = 0; }
+        el.innerHTML = Reglages.apercu(x.w, etat.screen, e, etat.classe, true);
+        if (x.w.type === "feu" && etat.feux[x.w.id] != null) majFeu(el, etat.feux[x.w.id]);
         grille.appendChild(el);
+        nouveaux.push(el);
       }
       el.style.zIndex = rang + 1;
       el.style.gridColumn = (x.w.x + 1) + " / span " + x.w.w;
       el.style.gridRow = (x.w.y + 1) + " / span " + x.w.h;
-      el.setAttribute("aria-label", Reglages.resume(x.w));
+      libeller(el, x.w);
     });
+    /* une fois placés : taille du texte, planches de dessin */
+    nouveaux.forEach(function (el) { Reglages.ajuster(el); var cv = el.querySelector("canvas"); if (cv) initPlanche(cv); });
     scene.setAttribute("aria-label", "Écran projeté, " + libelleEtape());
     majTemps();
   }
   function trouverAffiche(id) {
     return etape().widgets.filter(function (w) { return w.id === id; })[0] || etat.screen.gardes.filter(function (w) { return w.id === id; })[0];
   }
+  function libeller(el, w) {
+    var l = Reglages.resume(w);
+    if (w.type === "feu") { var i = etat.feux[w.id] != null ? etat.feux[w.id] : Reglages.feuDepart(w); l = "Feu " + Reglages.FEUX[i].nom.toLowerCase() + NBSP + ": " + Reglages.FEUX[i].texte + ". Appuyer pour changer."; }
+    else if (w.type === "tirage") l = "Tirage au sort. Appuyer pour tirer un nom.";
+    el.setAttribute("aria-label", l);
+  }
+  function majFeu(el, i) {
+    Array.prototype.forEach.call(el.querySelectorAll(".lampes span, .etat-feu span"), function (n, k) { n.classList.toggle("on", k % 3 === i); });
+  }
+
+  /* ----- actions dans les widgets ----- */
+  function agir(el, act) {
+    var w = trouverAffiche(el.dataset.id); if (!w) return;
+    var r = w.reglages || {};
+    if (act === "widget" && w.type === "feu") {
+      var i = etat.feux[w.id] != null ? etat.feux[w.id] : Reglages.feuDepart(w);
+      i = (i + 2) % 3;                                   /* vert → orange → rouge → vert */
+      etat.feux[w.id] = i; majFeu(el, i); libeller(el, w);
+      annoncer("Feu " + Reglages.FEUX[i].nom.toLowerCase() + NBSP + ": " + Reglages.FEUX[i].texte + ".");
+    } else if (act === "widget" && w.type === "tirage") {
+      tirer(w, r, el);
+    } else if (act === "melanger") {
+      r.graine = Math.floor(Math.random() * 4294967296); C.sauver();
+      el.innerHTML = Reglages.apercu(w, etat.screen, etape(), etat.classe, true);
+      Reglages.ajuster(el);
+      var b = el.querySelector('[data-act="melanger"]'); if (b) b.focus({ preventScroll: true });
+      annoncer("Nouveaux groupes.");
+    } else if (act === "recommencer") {
+      etat.propres[w.id] = 0; delete etat.finis[w.id]; majTemps();
+      annoncer("Minuteur remis au début.");
+    } else if (act === "effacer") {
+      var cv = el.querySelector("canvas"); if (cv) { effacer(cv); annoncer("Planche effacée."); }
+    } else if (act === "lire") {
+      lireVideo(w, r, el);
+    }
+  }
+  /* sans répétition : on tire parmi ceux qui ne sont pas encore passés ; quand tout le monde est passé, on recommence */
+  function tirer(w, r, el) {
+    var c = etat.classe, pres = Reglages.presents(c), info = el.querySelector("[data-reste]");
+    if (!pres.length) { annoncer("Aucun élève présent."); return; }
+    var deja = (etat.tires[w.id] || []).filter(function (n) { return pres.indexOf(n) >= 0; }), dispo = pres, tour = false;
+    if (r.sansRepetition !== false) {
+      dispo = pres.filter(function (n) { return deja.indexOf(n) < 0; });
+      if (!dispo.length) { deja = []; dispo = pres; tour = true; }
+    } else if (pres.length > 1 && deja.length) {
+      var dernierNom = deja[deja.length - 1];
+      dispo = pres.filter(function (n) { return n !== dernierNom; });   /* pas deux fois de suite le même nom */
+    }
+    var n = dispo[Math.floor(Math.random() * dispo.length)], nom = Reglages.nomAffiche(c, n);
+    deja.push(n); etat.tires[w.id] = deja;
+    el.querySelector("[data-tire]").textContent = nom;
+    if (info) info.textContent = r.sansRepetition !== false ? (pres.length - deja.length ? "Encore " + (pres.length - deja.length) + " à passer" : "Tout le monde est passé") : "";
+    Reglages.ajuster(el);
+    annoncer(nom + (tour ? ". Tout le monde était passé" + NBSP + ": on recommence." : "."));
+  }
+  grille.addEventListener("click", function (e) {
+    var el = e.target.closest(".w"); if (!el) return;
+    var b = e.target.closest("[data-act]");
+    if (b) agir(el, b.dataset.act);
+    else if (el.getAttribute("role") === "button") agir(el, "widget");
+  });
+  grille.addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("w") && e.target.getAttribute("role") === "button") {
+      e.preventDefault(); agir(e.target, "widget");
+    }
+  });
+
   function restePropre(w) { return Reglages.dureePropre(w) * 1000 - (etat.propres[w.id] || 0); }
   function resteEtape() { return etape().duree * 1000 - etat.ecoule; }
   function majTemps() {
     Array.prototype.forEach.call(grille.querySelectorAll("[data-temps]"), function (n) {
-      var w = trouverAffiche(n.closest(".w").dataset.id); if (!w) return;
-      n.textContent = fmt(Reglages.minuteurPropre(w, etat.screen) ? restePropre(w) : resteEtape());
+      var el = n.closest(".w"), w = trouverAffiche(el.dataset.id); if (!w) return;
+      var propre = Reglages.minuteurPropre(w, etat.screen), reste = propre ? restePropre(w) : resteEtape();
+      var total = (propre ? Reglages.dureePropre(w) : etape().duree) * 1000, t = fmt(reste), a = el.querySelector("[data-anneau]");
+      if (n.textContent !== t) n.textContent = t;
+      if (a) a.setAttribute("stroke-dasharray", (Math.max(0, Math.min(1, reste / total)) * 100).toFixed(2) + " 100");
+      var fini = reste <= 0;
+      el.classList.toggle("fini", fini);
+      /* annonce une seule fois, et seulement pour un minuteur à durée propre (la fin d'étape a sa propre annonce) */
+      if (fini && propre && !etat.finis[w.id]) { etat.finis[w.id] = true; annoncer("Temps écoulé."); }
+      else if (!fini) delete etat.finis[w.id];
     });
-    var h = Reglages.heure();
+    var h = Reglages.heure(), d = Reglages.dateJour();
     Array.prototype.forEach.call(grille.querySelectorAll("[data-heure]"), function (n) { if (n.textContent !== h) n.textContent = h; });
+    Array.prototype.forEach.call(grille.querySelectorAll("[data-date]"), function (n) { if (n.textContent !== d) n.textContent = d; });
   }
 
   /* ----- minutage : chaque tic ajoute le temps réellement écoulé (juste même si le navigateur ralentit les tics) ----- */
@@ -1685,19 +2085,28 @@ var Projection = (function () {
     else if (e.key === "Escape" && !document.fullscreenElement) { e.preventDefault(); versReglages(); }
   });
   document.addEventListener("fullscreenchange", function () { if (etat.ouvert) { rendrePastille(); redimensionnerToile(false); } });
-  window.addEventListener("resize", function () { if (etat.ouvert) redimensionnerToile(false); });
+  window.addEventListener("resize", function () {
+    if (!etat.ouvert) return;
+    redimensionnerToile(false);
+    if (!obs) { Reglages.toutAjuster(grille); Array.prototype.forEach.call(grille.querySelectorAll("canvas"), function (cv) { retailler(cv, false); }); }
+  });
 
   /* ----- annotation : calque libre, non enregistré, effacé au changement d'étape ----- */
   function couleurStylo() { return getComputedStyle(document.documentElement).getPropertyValue("--" + etat.stylo).trim() || "#253433"; }
-  function redimensionnerToile(vider) {
-    var r = toile.getBoundingClientRect(), d = window.devicePixelRatio || 1, ancien = null;
-    if (!vider && toile.width > 1) { ancien = document.createElement("canvas"); ancien.width = toile.width; ancien.height = toile.height; ancien.getContext("2d").drawImage(toile, 0, 0); }
-    toile.width = Math.max(1, Math.round(r.width * d)); toile.height = Math.max(1, Math.round(r.height * d));
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    if (ancien) ctx.drawImage(ancien, 0, 0, toile.width, toile.height);
-    ctx.setTransform(d, 0, 0, d, 0, 0);
+  /* toile (annotation) ou planche : la surface suit la taille affichée ; le dessin déjà fait est gardé, étiré */
+  function retailler(cv, vider) {
+    var r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1, ancien = null, c2 = cv.getContext("2d");
+    var lw = Math.max(1, Math.round(r.width * d)), lh = Math.max(1, Math.round(r.height * d));
+    if (cv.width === lw && cv.height === lh && !vider) return;
+    if (!vider && cv.width > 1) { ancien = document.createElement("canvas"); ancien.width = cv.width; ancien.height = cv.height; ancien.getContext("2d").drawImage(cv, 0, 0); }
+    cv.width = lw; cv.height = lh;
+    c2.setTransform(1, 0, 0, 1, 0, 0);
+    if (ancien) c2.drawImage(ancien, 0, 0, cv.width, cv.height);
+    c2.setTransform(d, 0, 0, d, 0, 0);
   }
-  function effacerToile() { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, toile.width, toile.height); ctx.restore(); }
+  function redimensionnerToile(vider) { retailler(toile, vider); }
+  function effacer(cv) { var c2 = cv.getContext("2d"); c2.save(); c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, cv.width, cv.height); c2.restore(); }
+  function effacerToile() { effacer(toile); }
   function point(e) { var r = toile.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   toile.addEventListener("pointerdown", function (e) {
     if (!etat.dessin) return;
@@ -1712,6 +2121,52 @@ var Projection = (function () {
   function finTrace() { trace = null; }
   toile.addEventListener("pointerup", finTrace);
   toile.addEventListener("pointercancel", finTrace);
+
+  /* ----- planche de dessin : un canevas dans le widget, crayon à l'encre, non enregistré ----- */
+  function initPlanche(cv) {
+    var c2 = cv.getContext("2d"), enCours = false;
+    retailler(cv, true);
+    if (obs) obs.observe(cv);
+    function pt(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    cv.addEventListener("pointerdown", function (e) {
+      var p = pt(e), r = cv.getBoundingClientRect();
+      enCours = true;
+      try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+      c2.strokeStyle = getComputedStyle(cv).getPropertyValue("--ink").trim() || "#253433";
+      c2.lineWidth = Math.max(2.5, Math.min(r.width, r.height) / 120); c2.lineCap = "round"; c2.lineJoin = "round";
+      c2.beginPath(); c2.moveTo(p[0], p[1]); c2.lineTo(p[0] + .01, p[1] + .01); c2.stroke();
+      e.preventDefault();
+    });
+    cv.addEventListener("pointermove", function (e) { if (!enCours) return; var p = pt(e); c2.lineTo(p[0], p[1]); c2.stroke(); });
+    cv.addEventListener("pointerup", function () { enCours = false; });
+    cv.addEventListener("pointercancel", function () { enCours = false; });
+  }
+
+  /* ----- vidéo YouTube : le lecteur n'est chargé qu'au clic sur « Lire la vidéo » (seule ressource externe).
+     youtube-nocookie.com, sans vidéos proposées d'autres chaînes à la fin (rel=0). Jamais en file:// ni hors ligne. */
+  function lireVideo(w, r, el) {
+    var id = Reglages.idYoutube(r.url), msg = el.querySelector("[data-msg]");
+    function dire(t) { if (msg) { msg.textContent = t; msg.hidden = false; } annoncer(t); }
+    if (!id) return;
+    if (!/^https?:$/.test(location.protocol)) { dire("La vidéo ne se lit pas en ouvrant le fichier directement. Utilise le site en ligne ou un petit serveur local (voir le README)."); return; }
+    if (navigator.onLine === false) { dire("Pas de connexion internet" + NBSP + ": la vidéo ne peut pas se charger."); return; }
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1" + (r.boucle ? "&loop=1&playlist=" + id : "");
+    f.title = "Vidéo YouTube" + (r.titre ? NBSP + ": " + r.titre : "");
+    f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+    f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    f.setAttribute("allowfullscreen", "");
+    el.classList.add("lecture");
+    el.appendChild(f);
+    annoncer("Vidéo lancée.");
+  }
+
+  /* l'écran change de taille (plein écran, fenêtre) : textes réajustés, planches redimensionnées */
+  var obs = window.ResizeObserver ? new ResizeObserver(function (entrees) {
+    if (!etat.ouvert) return;
+    entrees.forEach(function (en) { if (en.target.tagName === "CANVAS") retailler(en.target, false); else Reglages.toutAjuster(grille); });
+  }) : null;
+  if (obs) obs.observe(scene);
 
   return { ouvrir: ouvrir, lancer: lancer, fermer: fermer, estOuvert: function () { return etat.ouvert; } };
 })();
