@@ -30,6 +30,7 @@
   --danger:#a03a2a;
   --danger-soft:color-mix(in srgb,var(--danger) 14%,var(--surface));
   --ok:var(--accent);
+  --deep:color-mix(in srgb,var(--accent) 62%,var(--ink));--on-deep:var(--bg);
   --r-card:24px;--r-panel:16px;--r-ctl:14px;
   --shadow:0 1px 2px rgba(37,52,51,.06),0 10px 24px rgba(37,52,51,.08);
   --ui:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
@@ -42,6 +43,7 @@
     --bg:#1e2220;--surface:#282d2a;--surface-2:#2d332f;--line:#3b423d;--line-strong:#505a53;--line-ctl:#778179;
     --ink:#f0ede6;--ink-2:#b3b6ab;--accent:#6fbfae;--accent-ink:#1e2220;
     --warn:#e6b366;--danger:#eb9b8b;
+    --deep:color-mix(in srgb,var(--accent) 45%,var(--bg));--on-deep:var(--ink);
     --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.35);
     color-scheme:dark;
   }
@@ -50,6 +52,7 @@
   --bg:#1e2220;--surface:#282d2a;--surface-2:#2d332f;--line:#3b423d;--line-strong:#505a53;--line-ctl:#778179;
   --ink:#f0ede6;--ink-2:#b3b6ab;--accent:#6fbfae;--accent-ink:#1e2220;
   --warn:#e6b366;--danger:#eb9b8b;
+  --deep:color-mix(in srgb,var(--accent) 45%,var(--bg));--on-deep:var(--ink);
   --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.35);
   color-scheme:dark;
 }
@@ -128,6 +131,90 @@ legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
 .vide-accueil{background:var(--surface);border-top:3px solid var(--ink);border-radius:0 0 12px 12px;padding:24px;max-width:60ch}
 .vide-accueil h3{font-family:var(--num);font-weight:600;font-size:22px;margin:0 0 6px}
 .vide-accueil p{margin:0 0 14px;color:var(--ink-2)}
+/* ---------- réglages d'un screen (phase 3) ---------- */
+.topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:24px}
+.topbar .where{flex:1 1 220px;min-width:0}
+.topbar .where h2{font-family:var(--num);font-weight:600;font-size:24px;margin:0;line-height:1.2;overflow-wrap:anywhere}
+.topbar .where h2:focus{outline:none}
+.topbar .where span{color:var(--ink-2);font-size:16px}
+.topbar .note{min-width:8ch}
+.menu{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line-strong);margin-top:16px}
+.menu button{border:none;border-radius:0;background:none;border-bottom:3px solid transparent;padding:8px 18px;font-weight:700;color:var(--ink-2)}
+.menu button[aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink)}
+.menu button:hover{background:var(--surface-2)}
+.menu button:focus-visible{outline-offset:-3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);padding:10px 12px;border-radius:0 0 12px 12px}
+.bar .lbl{font-size:16px;color:var(--ink-2)}
+.bar .sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
+.bar input[type=text]{max-width:280px}
+.bar input[type=number]{font-size:18px;width:90px;background:var(--surface);border:1.5px solid var(--line-ctl);border-radius:10px;padding:8px 10px;min-height:44px}
+.bar select{border-radius:10px}
+.bar .groupe{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.puce{display:inline-block;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1.5px var(--line-ctl);vertical-align:-3px;margin-right:6px}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;border-radius:10px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+@media (max-width:640px){.bar .sep{display:none}.bar .lbl{width:100%}}
+.etapes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.etapes button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.etapes small{font-family:var(--num);font-size:16px;opacity:.85;margin-left:6px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start;margin-top:12px}
+@media (max-width:1000px){.work{grid-template-columns:minmax(0,1fr)}}
+
+/* écran projeté : 16:9, grille 12 × 8 ; les tailles suivent la largeur de l'écran (unités cqw) */
+.stage{position:relative;aspect-ratio:16/9;width:100%;border-radius:12px;overflow:hidden;container-type:inline-size;isolation:isolate;
+  --tink:var(--ink);--halo:color-mix(in srgb,var(--bg) 85%,transparent)}
+.stage[data-ton="sombre"]{--tink:var(--on-deep);--halo:rgba(0,0,0,.55)}
+.fond{position:absolute;inset:0;z-index:0;background:var(--bg)}
+.fond[data-fond="sauge"]{background:color-mix(in srgb,var(--accent) 28%,var(--bg))}
+.fond[data-fond="profond"]{background:var(--deep)}
+/* fond animé : aperçu fixe ici ; l'animation lente et « Figer » arrivent en phase 6 */
+.fond[data-fond="anime"]::before,.fond[data-fond="anime"]::after{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;filter:blur(60px);opacity:.75}
+.fond[data-fond="anime"]::before{background:color-mix(in srgb,var(--accent) 55%,transparent);left:-15%;top:-30%}
+.fond[data-fond="anime"]::after{background:color-mix(in srgb,var(--warn) 45%,transparent);right:-20%;bottom:-40%}
+.guides,.grille{position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(8,1fr);gap:1.1cqw;padding:1.6cqw}
+.guides{pointer-events:none}
+.guides i{border:1px dashed color-mix(in srgb,var(--tink) 22%,transparent);border-radius:6px}
+
+.w{position:relative;border-radius:1.2cqw;padding:1.3cqw 1.6cqw;display:flex;flex-direction:column;justify-content:center;gap:.6cqw;min-width:0;min-height:0;overflow:hidden;
+  font-size:1.9cqw;line-height:1.35;touch-action:none;cursor:grab}
+.w.drag{cursor:grabbing;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.w.sel{outline:3px solid var(--accent);outline-offset:3px}
+.w:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.w .kind{font-size:1.25cqw;opacity:.85}
+.w .big{font-family:var(--num);font-weight:600;font-size:4cqw;line-height:1.1;overflow-wrap:anywhere}
+.w ol{margin:0;padding-left:1.4em}
+.w .handle{position:absolute;right:.3cqw;bottom:.3cqw;width:2.2cqw;height:2.2cqw;min-width:22px;min-height:22px;cursor:nwse-resize;
+  background:linear-gradient(135deg,transparent 50%,var(--accent) 50%);border-radius:0 0 1cqw 0}
+.badge{position:absolute;top:.4cqw;left:.5cqw;font-size:12px;line-height:1;padding:3px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);text-shadow:none;z-index:2}
+/* aspect des widgets d'une étape */
+.stage[data-style="opaque"] .w{background:var(--wbg);color:var(--wink)}
+.stage[data-style="verre"] .w{background:color-mix(in srgb,var(--surface) 52%,transparent);color:var(--ink);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+  border:1px solid color-mix(in srgb,#fff 55%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 60%,transparent),0 8px 24px rgba(0,0,0,.12)}
+.stage[data-style="flou"] .w{background:color-mix(in srgb,var(--surface) 18%,transparent);color:var(--tink);text-shadow:0 1px 2px var(--halo);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+.stage[data-style="transparent"] .w{background:transparent;color:var(--tink);text-shadow:0 1px 2px var(--halo),0 0 14px var(--halo)}
+/* l'autocollant garde son image, quel que soit l'aspect */
+.stage .w.autocollant{background:transparent;box-shadow:none;border:none;padding:0;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.w.autocollant img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;transform:rotate(-4deg);filter:drop-shadow(0 .3cqw .5cqw rgba(0,0,0,.18))}
+.feu{display:flex;gap:1cqw;justify-content:center}
+.feu span{width:4cqw;aspect-ratio:1;border-radius:50%;border:.25cqw solid currentColor;opacity:.3}
+.feu span.on{opacity:1;background:#3a9a5b}
+.w.tirage,.w.horloge{align-items:center;text-align:center}
+.w.planche{justify-content:flex-start}
+.w.planche .surface{flex:1;min-height:0;border-radius:.8cqw;background:color-mix(in srgb,var(--surface) 88%,transparent)}
+.net{display:inline-block;font-size:1.15cqw;padding:.15cqw .7cqw;border-radius:999px;border:1px solid currentColor;opacity:.9}
+
+.panel{background:var(--surface);border-top:3px solid var(--ink);border-radius:0 0 12px 12px;padding:14px;display:flex;flex-direction:column;gap:12px;font-size:16px}
+.panel h3{font-family:var(--num);font-weight:600;font-size:20px;margin:0}
+.panel h3:focus{outline:none}
+.panel .sub{color:var(--ink-2);margin:-6px 0 0}
+.panel .row button{flex:1 1 auto}
+.panel fieldset{border:none;border-top:1px solid var(--line);margin:0;padding:10px 0 0;display:flex;flex-direction:column;gap:8px}
+.panel legend{padding:0;color:var(--ink-2);font-size:16px}
+.panel .liste-w{display:flex;flex-direction:column;gap:6px}
+.panel .liste-w button{text-align:left;border-radius:12px;width:100%}
+.aide-clavier{margin-top:10px}
+kbd{font-family:var(--num);font-size:16px;border:1px solid var(--line-ctl);border-radius:6px;padding:0 5px}
 footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
 @media (prefers-reduced-motion:reduce){.pl-mark{transition:none}.pl-logo:hover .pl-mark{transform:none}}
 </style>
@@ -140,12 +227,12 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       <h1 class="pl-name">PL-screen’</h1>
     </div>
   </header>
+  <div id="alerte" class="alerte" role="alert" hidden></div>
   <main id="accueil" aria-labelledby="titre-accueil">
     <div class="home-head">
       <div><h2 id="titre-accueil">Mes classes</h2><p id="sous-titre-accueil">Choisis un screen pour le régler ou le projeter.</p></div>
       <button class="primary" type="button" data-a="nouvelle-classe">+ Nouvelle classe</button>
     </div>
-    <div id="alerte" class="alerte" role="alert" hidden></div>
     <div class="outils" role="search">
       <label class="f">Rechercher une classe ou un screen<input type="search" id="recherche" autocomplete="off" maxlength="80"></label>
       <label class="f" style="flex:0 1 auto">Trier<select id="tri"><option value="usage">Utilisés récemment</option><option value="nom">Par nom</option></select></label>
@@ -154,6 +241,34 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
     <p id="statut" class="note statut" role="status" aria-live="polite"></p>
     <div id="liste"></div>
   </main>
+  <section id="reglages" aria-labelledby="titre-screen" hidden>
+    <div class="topbar">
+      <button type="button" data-r="accueil">← Accueil</button>
+      <div class="where"><h2 id="titre-screen" tabindex="-1"></h2><span id="classe-screen"></span></div>
+      <span id="statut-reglages" class="note" role="status" aria-live="polite"></span>
+      <button type="button" class="primary" data-r="projeter">Projeter</button>
+    </div>
+    <div class="menu" role="tablist" aria-label="Réglages du screen">
+      <button type="button" role="tab" id="onglet-widgets" data-onglet="widgets" aria-controls="onglet" aria-selected="true">Widgets</button>
+      <button type="button" role="tab" id="onglet-fond" data-onglet="fond" aria-controls="onglet" aria-selected="false" tabindex="-1">Fond</button>
+      <button type="button" role="tab" id="onglet-deroule" data-onglet="deroule" aria-controls="onglet" aria-selected="false" tabindex="-1">Déroulé</button>
+      <button type="button" role="tab" id="onglet-eleves" data-onglet="eleves" aria-controls="onglet" aria-selected="false" tabindex="-1">Élèves</button>
+    </div>
+    <div class="bar" role="tabpanel" id="onglet" aria-labelledby="onglet-widgets"></div>
+    <div class="etapes" role="group" aria-label="Étapes">
+      <span class="note">Étape réglée&#8239;:</span><span id="liste-etapes" style="display:contents"></span>
+      <button type="button" data-r="ajouter-etape">+ Étape</button>
+    </div>
+    <div class="work">
+      <div class="stage" id="scene" aria-label="Écran projeté de l’étape (aperçu)" role="region">
+        <div class="fond" id="fond"></div>
+        <div class="guides" id="guides" aria-hidden="true"></div>
+        <div class="grille" id="grille"></div>
+      </div>
+      <aside class="panel" id="panneau" aria-label="Réglages du widget"></aside>
+    </div>
+    <p class="note aide-clavier" id="aide-grille">Clique sur un widget pour le choisir, glisse-le pour le déplacer, tire le coin pour l’agrandir. Au clavier&#8239;: <kbd>Tab</kbd> pour choisir, flèches pour déplacer, <kbd>Maj</kbd> + flèches pour redimensionner, <kbd>Suppr</kbd> pour retirer, <kbd>Échap</kbd> pour désélectionner.</p>
+  </section>
   <footer>© 2026 Pauline Lentes · CC BY-NC 4.0</footer>
 </div>
 <script>
@@ -384,6 +499,12 @@ var Donnees = (function () {
     idsVus = {};
     return normScreen(c);
   }
+  /* « Enregistrer comme modèle » : copie du screen avec de nouveaux ids */
+  function nouveauModele(nom, description, s) {
+    var copie = copieScreen(s);
+    idsVus = {};
+    return normModele({ nom: nom, description: description, screen: copie });
+  }
   function initiales(prenom) {
     return texte(prenom, "", 60).split(/[\s-]+/).filter(Boolean).map(function (m) { return m.charAt(0).toUpperCase() + "."; }).join("");
   }
@@ -395,7 +516,7 @@ var Donnees = (function () {
     charger: charger, enregistrer: enregistrer, vide: vide, normaliser: normDonnees,
     chargerPresents: chargerPresents, enregistrerPresents: enregistrerPresents, aujourdhui: aujourdhui,
     nouvelleClasse: nouvelleClasse, nouveauScreen: nouveauScreen, nouvelleEtape: nouvelleEtape,
-    nouveauWidget: nouveauWidget, copieScreen: copieScreen, initiales: initiales
+    nouveauWidget: nouveauWidget, copieScreen: copieScreen, nouveauModele: nouveauModele, initiales: initiales
   };
 })();
 /* accès pour les tests et le débogage dans la console : window.PLScreenDonnees */
@@ -430,18 +551,12 @@ var MODELES_FOURNIS = (function () {
   ];
 })();
 
-/* ---------- accueil (phase 2) ----------
-   Rendu par innerHTML (textes saisis toujours passés par esc) et délégation d'événements sur #accueil.
-   Les champs de saisie (nom de classe, prénoms) ne reconstruisent pas la liste pendant la frappe :
-   on met à jour l'en-tête de la carte sur place, pour ne pas perdre le focus. */
-(function () {
-  var NBSP = " ";                       /* espace fine insécable avant : ? ! ; et dans « » */
-  var CLE_TRI = "pl-screen-tri";
+/* ---------- commun : données en mémoire, enregistrement, outils partagés par l'accueil et les réglages ---------- */
+var Commun = (function () {
+  var NBSP = " ";                     /* espace fine insécable avant : ? ! ; et dans « » */
   var donnees = Donnees.charger();
-  var vue = { recherche: "", tri: lirePref(CLE_TRI, "usage"), archives: false, ouvert: {}, plus: {}, arme: "" };
+  var minuterie = null, apres = null;
   var $ = function (id) { return document.getElementById(id); };
-  var liste = $("liste");
-  var minuterie = null;
 
   function lirePref(cle, defaut) { try { var v = localStorage.getItem(cle); return v === null ? defaut : v; } catch (e) { return defaut; } }
   function ecrirePref(cle, v) { try { localStorage.setItem(cle, v); } catch (e) {} }
@@ -459,16 +574,18 @@ var MODELES_FOURNIS = (function () {
   }
   function sauverMaintenant() {
     clearTimeout(minuterie); minuterie = null;
-    if (!Donnees.enregistrer(donnees) && !Donnees.etat.lectureSeule) {
+    var ok = Donnees.enregistrer(donnees);
+    if (!ok && !Donnees.etat.lectureSeule) {
       afficherAlerte("L’enregistrement a échoué" + NBSP + ": le navigateur refuse ou n’a plus de place. Les derniers changements seront perdus en fermant la page.");
     }
+    if (apres) apres(ok);
   }
   window.addEventListener("pagehide", function () { if (minuterie) sauverMaintenant(); });
 
   function afficherAlerte(texte) { var a = $("alerte"); a.textContent = texte; a.hidden = !texte; }
-  function dire(texte) { var s = $("statut"); s.textContent = ""; setTimeout(function () { s.textContent = texte; }, 30); }
+  /* annonce dans une zone role="status" : vidée puis remplie, pour que la même phrase soit relue */
+  function dire(texte, id) { var s = $(id); if (!s) return; s.textContent = ""; setTimeout(function () { s.textContent = texte; }, 30); }
 
-  /* ----- recherche ----- */
   function trouverClasse(id) { return donnees.classes.filter(function (c) { return c.id === id; })[0]; }
   function trouverScreen(id) {
     for (var i = 0; i < donnees.classes.length; i++) {
@@ -477,6 +594,48 @@ var MODELES_FOURNIS = (function () {
     }
     return null;
   }
+  function marquerUsage(c, s) { var t = Date.now(); c.utilisee = t; if (s) s.utilise = t; }
+  function metaScreen(s) { return (s.minute ? "Minuté" : "Pas à pas") + " · " + pluriel(s.etapes.length, "étape"); }
+
+  /* une seule vue visible : l'accueil ou les réglages d'un screen */
+  function montrer(vue, titre) {
+    $("accueil").hidden = vue !== "accueil";
+    $("reglages").hidden = vue !== "reglages";
+    document.body.dataset.vue = vue;
+    document.title = titre ? titre + " · PL-screen’" : "PL-screen’";
+    window.scrollTo(0, 0);
+  }
+
+  if (Donnees.etat.lectureSeule) {
+    afficherAlerte(/version/.test(Donnees.etat.raison)
+      ? "Ces données viennent d’une version plus récente de PL-screen’. Rien ne sera enregistré ici pour ne pas les abîmer."
+      : "Les données enregistrées sont illisibles et n’ont pas pu être mises de côté. Rien ne sera enregistré pour ne pas les effacer.");
+  } else if (!Donnees.etat.stockage) {
+    afficherAlerte("Ce navigateur n’enregistre pas les données (navigation privée ou stockage bloqué). Tout sera perdu en fermant la page.");
+  }
+
+  return {
+    NBSP: NBSP, donnees: donnees, lirePref: lirePref, ecrirePref: ecrirePref, esc: esc, plat: plat, pluriel: pluriel, guil: guil,
+    sauver: sauver, sauverMaintenant: sauverMaintenant, apresSauvegarde: function (f) { apres = f; },
+    afficherAlerte: afficherAlerte, dire: dire, trouverClasse: trouverClasse, trouverScreen: trouverScreen,
+    marquerUsage: marquerUsage, metaScreen: metaScreen, montrer: montrer
+  };
+})();
+
+/* ---------- accueil (phase 2) ----------
+   Rendu par innerHTML (textes saisis toujours passés par esc) et délégation d'événements sur #accueil.
+   Les champs de saisie (nom de classe, prénoms) ne reconstruisent pas la liste pendant la frappe :
+   on met à jour l'en-tête de la carte sur place, pour ne pas perdre le focus. */
+var Accueil = (function () {
+  var C = Commun, NBSP = C.NBSP, esc = C.esc, plat = C.plat, pluriel = C.pluriel, guil = C.guil, sauver = C.sauver;
+  var trouverClasse = C.trouverClasse, trouverScreen = C.trouverScreen, marquerUsage = C.marquerUsage, metaScreen = C.metaScreen;
+  var CLE_TRI = "pl-screen-tri";
+  var donnees = C.donnees;
+  var vue = { recherche: "", tri: C.lirePref(CLE_TRI, "usage"), archives: false, ouvert: {}, plus: {}, arme: "" };
+  var $ = function (id) { return document.getElementById(id); };
+  var liste = $("liste");
+  function dire(texte) { C.dire(texte, "statut"); }
+
   function trier(tab, champNom, champUsage) {
     return tab.slice().sort(function (a, b) {
       if (vue.tri === "nom") return a[champNom].localeCompare(b[champNom], "fr", { sensitivity: "base", numeric: true });
@@ -511,7 +670,6 @@ var MODELES_FOURNIS = (function () {
     var actifs = c.screens.filter(function (s) { return !s.archive; }).length;
     return pluriel(c.eleves.length, "élève") + " · " + pluriel(actifs, "screen");
   }
-  function metaScreen(s) { return (s.minute ? "Minuté" : "Pas à pas") + " · " + pluriel(s.etapes.length, "étape"); }
 
   function boutonDanger(action, id, texte, texteConfirmer, etiquette) {
     var arme = vue.arme === action + ":" + id;
@@ -645,7 +803,6 @@ var MODELES_FOURNIS = (function () {
   }
 
   /* ----- actions ----- */
-  function marquerUsage(c, s) { var t = Date.now(); c.utilisee = t; if (s) s.utilise = t; }
   function sel(a, id) { return '[data-a="' + a + '"][data-id="' + id + '"]'; }
 
   function agir(a, id, bouton) {
@@ -686,11 +843,13 @@ var MODELES_FOURNIS = (function () {
         rendre(); dire("Modèle retiré.");
         break;
       case "regler":
+        location.hash = "#reglages/" + id;      /* le routage (fin du script) ouvre les réglages */
+        break;
       case "projeter":
         trouve = trouverScreen(id); if (!trouve) return;
         marquerUsage(trouve.classe, trouve.screen); sauver();
         rendre(sel(a, id));
-        dire(a === "regler" ? "Les réglages d’un screen arrivent à la prochaine étape de construction (phase 3)." : "La projection arrive à la phase 4.");
+        dire("La projection arrive à la phase 4.");
         break;
       case "plus":
         vue.plus[id] = !vue.plus[id]; rendre(sel(vue.plus[id] ? "dupliquer" : "plus", id)); break;
@@ -766,7 +925,7 @@ var MODELES_FOURNIS = (function () {
   });
   accueil.addEventListener("change", function (e) {
     var t = e.target, c;
-    if (t.id === "tri") { vue.tri = t.value === "nom" ? "nom" : "usage"; ecrirePref(CLE_TRI, vue.tri); rendre("#tri"); return; }
+    if (t.id === "tri") { vue.tri = t.value === "nom" ? "nom" : "usage"; C.ecrirePref(CLE_TRI, vue.tri); rendre("#tri"); return; }
     if (t.dataset.champ === "affichage" && (c = trouverClasse(t.dataset.id))) {
       c.affichage = t.value === "initiales" ? "initiales" : "prenoms"; sauver();
       dire(c.affichage === "initiales" ? "Au beamer, " + c.nom + " sera affichée avec les initiales." : "Au beamer, " + c.nom + " sera affichée avec les prénoms.");
@@ -783,14 +942,497 @@ var MODELES_FOURNIS = (function () {
     }
   });
 
-  if (Donnees.etat.lectureSeule) {
-    afficherAlerte(/version/.test(Donnees.etat.raison)
-      ? "Ces données viennent d’une version plus récente de PL-screen’. Rien ne sera enregistré ici pour ne pas les abîmer."
-      : "Les données enregistrées sont illisibles et n’ont pas pu être mises de côté. Rien ne sera enregistré pour ne pas les effacer.");
-  } else if (!Donnees.etat.stockage) {
-    afficherAlerte("Ce navigateur n’enregistre pas les données (navigation privée ou stockage bloqué). Tout sera perdu en fermant la page.");
+  return { rendre: rendre, sel: sel };
+})();
+
+/* ---------- réglages d'un screen (phase 3) ----------
+   En haut : ← Accueil, titre, Projeter. Menus Widgets / Fond / Déroulé / Élèves (onglets ARIA, flèches gauche-droite).
+   Rangée d'étapes toujours visible. Scène 16:9 avec grille aimantée 12 × 8 : glisser pour déplacer, coin pour
+   redimensionner, superposition permise ; au clavier : flèches, Maj + flèches, Suppr, Échap.
+   Panneau à droite : réglages du widget choisi ou, sans choix, liste des widgets de l'écran.
+   Les widgets ne montrent ici qu'un aperçu fixe : leur fonctionnement et leurs réglages propres arrivent en phase 5.
+   Plans : le champ z ; « gardés » (screen.gardes) : affichés à toutes les étapes, au-dessus ou dessous selon z. */
+var Reglages = (function () {
+  var C = Commun, esc = C.esc, NBSP = C.NBSP, guil = C.guil, pluriel = C.pluriel, sauver = C.sauver;
+  var $ = function (id) { return document.getElementById(id); };
+  var COL = Donnees.COLONNES, LIG = Donnees.LIGNES;
+  var NOMS = { consigne: "Consigne", minuteur: "Minuteur", horloge: "Horloge", mode: "Mode de travail", feu: "Feu", groupes: "Groupes",
+    tirage: "Tirage au sort", autocollant: "Autocollant", planche: "Planche de dessin", video: "Vidéo" };
+  var TAILLES = { consigne: [6, 4], minuteur: [5, 3], horloge: [3, 2], mode: [4, 2], feu: [4, 3], groupes: [5, 3], tirage: [4, 3],
+    autocollant: [3, 3], planche: [6, 5], video: [4, 2] };
+  var DEFAUTS = { consigne: { titre: "Nouvelle consigne", lignes: ["Une action par ligne."] }, minuteur: { source: "etape" },
+    mode: { texte: "Seul·e" }, autocollant: { image: "s06" }, groupes: { taille: 2 } };
+  var FONDS = [{ id: "sable", nom: "Sable", ton: "" }, { id: "sauge", nom: "Sauge", ton: "" }, { id: "profond", nom: "Profond", ton: "sombre" }, { id: "anime", nom: "Animé doux", ton: "" }];
+  var STYLES = [{ id: "opaque", nom: "Opaque" }, { id: "verre", nom: "Verre" }, { id: "flou", nom: "Flou" }, { id: "transparent", nom: "Transparent" }];
+  var COULEURS = [{ id: "clair", nom: "Clair", fond: "var(--surface)", encre: "var(--ink)" }, { id: "sauge", nom: "Sauge", fond: "var(--accent-soft)", encre: "var(--ink)" },
+    { id: "profond", nom: "Profond", fond: "var(--deep)", encre: "var(--on-deep)" }, { id: "encre", nom: "Encre", fond: "var(--ink)", encre: "var(--bg)" }];
+  var AUTOCOLLANTS = { s01: "Mode concentration activé", s02: "Une ambiance de travail au top", s03: "On ne lâche rien", s04: "Chaque essai compte",
+    s05: "Vous gérez", s06: "Bonne chance", s07: "Good luck", s08: "Viel Glück", s09: "Mission travail", s10: "Ensemble on est meilleurs", s11: "Fiers de vous" };
+  var ONGLETS = ["widgets", "fond", "deroule", "eleves"];
+
+  var etat = { classe: null, screen: null, cur: 0, onglet: "widgets", sel: null, arme: "" };
+  var scene = $("scene"), grille = $("grille"), onglet = $("onglet"), panneau = $("panneau");
+  var glisse = null;
+
+  (function () { var h = ""; for (var i = 0; i < COL * LIG; i++) h += "<i></i>"; $("guides").innerHTML = h; })();
+
+  function dire(t) { C.dire(t, "statut-reglages"); }
+  function etape() { return etat.screen.etapes[etat.cur]; }
+  function copie(o) { return JSON.parse(JSON.stringify(o)); }
+  function parId(liste, id) { return liste.filter(function (x) { return x.id === id; })[0]; }
+
+  /* widgets visibles à l'étape réglée, du plus bas au plus haut plan */
+  function affiches() {
+    var l = etape().widgets.map(function (w) { return { w: w, garde: false }; })
+      .concat(etat.screen.gardes.map(function (w) { return { w: w, garde: true }; }));
+    return l.map(function (x, i) { x.i = i; return x; }).sort(function (a, b) { return a.w.z - b.w.z || a.i - b.i; });
   }
-  rendre();
+  function trouverW(id) {
+    var w = parId(etape().widgets, id);
+    if (w) return { w: w, liste: etape().widgets, garde: false };
+    w = parId(etat.screen.gardes, id);
+    return w ? { w: w, liste: etat.screen.gardes, garde: true } : null;
+  }
+  function zMax() { return affiches().reduce(function (m, x) { return Math.max(m, x.w.z); }, -1); }
+  function libellePos(w) {
+    return "colonne " + (w.x + 1) + ", ligne " + (w.y + 1) + ", " + w.w + " × " + w.h + " cases";
+  }
+  function resumeW(w) {
+    var r = w.reglages || {};
+    if (w.type === "consigne" && r.titre) return NOMS.consigne + " · " + r.titre;
+    if (w.type === "mode" && r.texte) return NOMS.mode + " · " + r.texte;
+    if (w.type === "autocollant" && AUTOCOLLANTS[r.image]) return NOMS.autocollant + " · " + AUTOCOLLANTS[r.image];
+    return NOMS[w.type];
+  }
+
+  /* ----- ouverture et sortie ----- */
+  function ouvrir(id) {
+    var t = C.trouverScreen(id);
+    if (!t) return false;
+    if (etat.screen !== t.screen) { etat.cur = 0; etat.sel = null; etat.arme = ""; }
+    etat.classe = t.classe; etat.screen = t.screen;
+    if (etat.cur >= etat.screen.etapes.length) etat.cur = 0;
+    C.marquerUsage(t.classe, t.screen); sauver();
+    C.montrer("reglages", t.screen.titre);
+    tout();
+    $("titre-screen").focus();
+    return true;
+  }
+  function idOuvert() { return etat.screen ? etat.screen.id : ""; }
+
+  function tout() { rendreEntete(); rendreEtapes(); rendreOnglet(); rendreScene(); rendrePanneau(); }
+  function rendreEntete() {
+    $("titre-screen").textContent = etat.screen.titre;
+    $("classe-screen").textContent = etat.classe.nom + " · " + (etat.screen.minute ? "minuté (passage automatique)" : "pas à pas");
+    document.title = etat.screen.titre + " · PL-screen’";
+  }
+  function rendreEtapes() {
+    var s = etat.screen;
+    $("liste-etapes").innerHTML = s.etapes.map(function (e, i) {
+      return '<button type="button" data-etape="' + i + '" aria-pressed="' + (i === etat.cur) + '">' + esc(e.nom) +
+        (s.minute ? "<small>" + Math.round(e.duree / 60) + NBSP + "min</small>" : "") + "</button>";
+    }).join("");
+  }
+
+  /* ----- scène ----- */
+  function apercu(w) {
+    var r = w.reglages || {};
+    switch (w.type) {
+      case "consigne":
+        return '<div class="kind">Consigne</div><div class="big" style="font-size:3cqw">' + esc(r.titre || "Consigne") + "</div>" +
+          (Array.isArray(r.lignes) && r.lignes.length ? "<ol>" + r.lignes.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ol>" : "");
+      case "minuteur":
+        var min = r.source === "propre" || !etat.screen.minute ? (Number(r.minutes) || 5) : Math.round(etape().duree / 60);
+        return '<div class="kind">Minuteur · ' + (r.source === "propre" || !etat.screen.minute ? "durée propre" : "durée de l’étape") + '</div><div class="big">' + min + ":00</div>";
+      case "horloge": return '<div class="kind">Horloge</div><div class="big">8:15</div>';
+      case "mode": return '<div class="kind">Mode de travail</div><div class="big">' + esc(r.texte || "Seul·e") + "</div>";
+      case "feu": return '<div class="kind">Feu</div><div class="feu" aria-hidden="true"><span></span><span></span><span class="on"></span></div>';
+      case "groupes": return '<div class="kind">Groupes de ' + (Number(r.taille) || 2) + '</div><div>Élèves présents de la classe</div>';
+      case "tirage": return '<div class="kind">Tirage au sort</div><div class="big">?</div>';
+      case "autocollant":
+        var img = AUTOCOLLANTS[r.image] ? r.image : "s06";
+        return '<img src="stickers/' + img + '.png" alt="' + esc(AUTOCOLLANTS[img]) + '" draggable="false">';
+      case "planche": return '<div class="kind">' + esc(r.titre || "Planche de dessin") + '</div><div class="surface"></div>';
+      case "video": return '<div class="kind">Vidéo</div><div>' + esc(r.titre || "Vidéo YouTube") + '</div><span class="net">nécessite internet</span>';
+    }
+    return "";
+  }
+  function placer(el, w) {
+    el.style.gridColumn = (w.x + 1) + " / span " + w.w;
+    el.style.gridRow = (w.y + 1) + " / span " + w.h;
+    el.setAttribute("aria-label", resumeW(w) + (trouverW(w.id) && trouverW(w.id).garde ? ", gardé sur toutes les étapes" : "") + ", " + libellePos(w));
+  }
+  function rendreScene() {
+    var e = etape(), f = parId(FONDS, e.fond) || FONDS[0], c = parId(COULEURS, e.couleur) || COULEURS[0];
+    scene.dataset.style = e.style;
+    scene.dataset.ton = f.ton;
+    scene.style.setProperty("--wbg", c.fond);
+    scene.style.setProperty("--wink", c.encre);
+    $("fond").dataset.fond = f.id;
+    var focusId = document.activeElement && document.activeElement.classList.contains("w") ? document.activeElement.dataset.id : null;
+    grille.innerHTML = "";
+    affiches().forEach(function (x, rang) {
+      var el = document.createElement("div");
+      el.className = "w " + x.w.type + (x.w.id === etat.sel ? " sel" : "");
+      el.dataset.id = x.w.id;
+      el.tabIndex = 0;
+      el.style.zIndex = rang + 1;
+      el.setAttribute("aria-describedby", "aide-grille");
+      el.innerHTML = apercu(x.w) + (x.garde ? '<span class="badge" aria-hidden="true">gardé</span>' : "") + '<span class="handle" aria-hidden="true"></span>';
+      grille.appendChild(el);
+      placer(el, x.w);
+    });
+    if (focusId) focusW(focusId);
+  }
+  function focusW(id) { var el = grille.querySelector('[data-id="' + id + '"]'); if (el) el.focus(); }
+
+  /* ----- sélection, déplacement ----- */
+  function choisir(id) {
+    etat.sel = id; etat.arme = "";
+    Array.prototype.forEach.call(grille.children, function (n) { n.classList.toggle("sel", n.dataset.id === id); });
+    rendrePanneau();
+  }
+  function borner(w, c) {
+    c.w = Math.max(1, Math.min(COL, c.w)); c.h = Math.max(1, Math.min(LIG, c.h));
+    c.x = Math.max(0, Math.min(COL - c.w, c.x)); c.y = Math.max(0, Math.min(LIG - c.h, c.y));
+    return c;
+  }
+  function deplacer(w, c, el) {
+    c = borner(w, c);
+    if (c.x === w.x && c.y === w.y && c.w === w.w && c.h === w.h) return false;
+    w.x = c.x; w.y = c.y; w.w = c.w; w.h = c.h;
+    if (el) placer(el, w);
+    return true;
+  }
+  function majPosPanneau(w) { var p = $("pos-w"); if (p) p.textContent = "Position" + NBSP + ": " + libellePos(w) + "."; }
+
+  grille.addEventListener("pointerdown", function (e) {
+    var el = e.target.closest(".w");
+    if (!el) { if (etat.sel) { etat.sel = null; rendreScene(); rendrePanneau(); } return; }
+    var t = trouverW(el.dataset.id); if (!t) return;
+    var r = grille.getBoundingClientRect();
+    glisse = { w: t.w, el: el, sx: e.clientX, sy: e.clientY, o: { x: t.w.x, y: t.w.y, w: t.w.w, h: t.w.h },
+      cw: r.width / COL, ch: r.height / LIG, taille: !!e.target.closest(".handle"), bouge: false };
+    if (etat.sel !== t.w.id) choisir(t.w.id);
+    el.classList.add("drag");
+    try { el.setPointerCapture(e.pointerId); } catch (er) {}
+    e.preventDefault();
+    el.focus({ preventScroll: true });
+  });
+  grille.addEventListener("pointermove", function (e) {
+    if (!glisse) return;
+    var dx = Math.round((e.clientX - glisse.sx) / glisse.cw), dy = Math.round((e.clientY - glisse.sy) / glisse.ch), o = glisse.o;
+    if (deplacer(glisse.w, glisse.taille ? { x: o.x, y: o.y, w: o.w + dx, h: o.h + dy } : { x: o.x + dx, y: o.y + dy, w: o.w, h: o.h }, glisse.el)) glisse.bouge = true;
+  });
+  function finGlisse() {
+    if (!glisse) return;
+    glisse.el.classList.remove("drag");
+    if (glisse.bouge) { sauver(); majPosPanneau(glisse.w); }
+    glisse = null;
+  }
+  grille.addEventListener("pointerup", finGlisse);
+  grille.addEventListener("pointercancel", finGlisse);
+  grille.addEventListener("focusin", function (e) {
+    var el = e.target;
+    if (el.classList.contains("w") && etat.sel !== el.dataset.id) choisir(el.dataset.id);
+  });
+  grille.addEventListener("keydown", function (e) {
+    var el = e.target; if (!el.classList.contains("w")) return;
+    var t = trouverW(el.dataset.id); if (!t) return;
+    var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (d) {
+      e.preventDefault();
+      var w = t.w;
+      if (deplacer(w, e.shiftKey ? { x: w.x, y: w.y, w: w.w + d[0], h: w.h + d[1] } : { x: w.x + d[0], y: w.y + d[1], w: w.w, h: w.h }, el)) {
+        sauver(); majPosPanneau(w); dire(libellePos(w));
+      }
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault(); retirer(t);
+    } else if (e.key === "Escape") {
+      e.preventDefault(); etat.sel = null; rendreScene(); rendrePanneau(); $("panneau-titre").focus();
+    }
+  });
+
+  /* ----- actions sur un widget ----- */
+  function placeLibre(w) {
+    var autres = affiches().map(function (x) { return x.w; }).filter(function (o) { return o !== w; });
+    function libre(x, y) { return !autres.some(function (o) { return x < o.x + o.w && o.x < x + w.w && y < o.y + o.h && o.y < y + w.h; }); }
+    for (var y = 0; y <= LIG - w.h; y++) for (var x = 0; x <= COL - w.w; x++) if (libre(x, y)) { w.x = x; w.y = y; return true; }
+    return false;
+  }
+  function ajouter(type) {
+    var t = TAILLES[type], r = copie(DEFAUTS[type] || {});
+    if (type === "minuteur" && !etat.screen.minute) { r.source = "propre"; r.minutes = 5; }
+    var w = Donnees.nouveauWidget(type, 0, 0, t[0], t[1], r);
+    w.z = zMax() + 1;
+    var libre = placeLibre(w);
+    etape().widgets.push(w); etat.sel = w.id; sauver();
+    rendreScene(); rendrePanneau(); focusW(w.id);
+    dire("Widget " + guil(NOMS[type]) + " ajouté" + (libre ? "." : ", posé par-dessus les autres widgets."));
+  }
+  function retirer(t) {
+    t.liste.splice(t.liste.indexOf(t.w), 1);
+    if (etat.sel === t.w.id) etat.sel = null;
+    sauver(); rendreScene(); rendrePanneau();
+    $("panneau-titre").focus();
+    dire("Widget " + guil(NOMS[t.w.type]) + " retiré de l’écran.");
+  }
+  function dupliquerW(t) {
+    var d = Donnees.nouveauWidget(t.w.type, Math.min(COL - t.w.w, t.w.x + 1), Math.min(LIG - t.w.h, t.w.y + 1), t.w.w, t.w.h, copie(t.w.reglages));
+    d.z = zMax() + 1;
+    t.liste.push(d); etat.sel = d.id; sauver();
+    rendreScene(); rendrePanneau(); focusW(d.id);
+    dire("Copie ajoutée, décalée d’une case.");
+  }
+  /* plans : on remet tous les z de l'écran en ordre (0, 1, 2…) après le déplacement */
+  function plan(t, comment) {
+    var l = affiches().map(function (x) { return x.w; }), i = l.indexOf(t.w);
+    l.splice(i, 1);
+    var j = { premier: l.length, avancer: Math.min(l.length, i + 1), reculer: Math.max(0, i - 1), arriere: 0 }[comment];
+    l.splice(j, 0, t.w);
+    l.forEach(function (w, k) { w.z = k; });
+    sauver(); rendreScene(); rendrePanneau();
+    dire({ premier: "Au premier plan.", avancer: "Avancé d’un plan.", reculer: "Reculé d’un plan.", arriere: "À l’arrière-plan." }[comment]);
+  }
+  function garder(t, oui) {
+    if (t.garde === oui) return;
+    t.liste.splice(t.liste.indexOf(t.w), 1);
+    (oui ? etat.screen.gardes : etape().widgets).push(t.w);
+    sauver(); rendreScene(); rendrePanneau();
+    dire(oui ? "Ce widget s’affiche maintenant à toutes les étapes." : "Ce widget n’est plus que sur l’étape " + guil(etape().nom) + ".");
+  }
+
+  /* ----- panneau ----- */
+  function rendrePanneau() {
+    var e = etape(), t = etat.sel && trouverW(etat.sel), h;
+    if (!t) {
+      var l = affiches().slice().reverse();
+      h = '<h3 id="panneau-titre" tabindex="-1">Étape ' + (etat.cur + 1) + NBSP + ": " + esc(e.nom) + "</h3>" +
+        '<p class="sub">Choisis un widget pour le régler.</p>' +
+        '<fieldset><legend>Sur cet écran (du premier plan à l’arrière-plan)</legend>' +
+        (l.length ? '<div class="liste-w">' + l.map(function (x) {
+          return '<button type="button" data-choisir="' + x.w.id + '">' + esc(resumeW(x.w)) + (x.garde ? " · gardé" : "") + "</button>";
+        }).join("") + "</div>" : '<p class="note">Aucun widget. Ajoute-en un depuis le menu Widgets.</p>') + "</fieldset>";
+      panneau.innerHTML = h;
+      return;
+    }
+    var w = t.w;
+    h = '<h3 id="panneau-titre" tabindex="-1">' + NOMS[w.type] + "</h3>" +
+      '<p class="sub">' + (t.garde ? "Gardé sur toutes les étapes" : "Étape" + NBSP + ": " + esc(e.nom)) + "</p>" +
+      '<label class="chk"><input type="checkbox" id="p-garder"' + (t.garde ? " checked" : "") + "> Garder sur toutes les étapes</label>" +
+      '<p class="note" id="pos-w">Position' + NBSP + ": " + libellePos(w) + ".</p>" +
+      '<fieldset><legend>Plan</legend><div class="row">' +
+      '<button type="button" data-plan="premier">Premier plan</button><button type="button" data-plan="avancer">Avancer</button>' +
+      '<button type="button" data-plan="reculer">Reculer</button><button type="button" data-plan="arriere">Arrière-plan</button></div></fieldset>' +
+      '<fieldset><legend>Widget</legend><div class="row"><button type="button" data-p="dupliquer">Dupliquer</button>' +
+      '<button type="button" class="danger" data-p="retirer">' + (etat.arme === "retirer" ? "Confirmer" : "Retirer") + "</button></div></fieldset>" +
+      '<p class="note">Le contenu de ce widget se règlera ici à la phase 5.</p>' +
+      '<button type="button" data-p="deselect">Fermer · voir tous les widgets</button>';
+    panneau.innerHTML = h;
+  }
+  panneau.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.choisir) { choisir(b.dataset.choisir); focusW(b.dataset.choisir); return; }
+    var t = etat.sel && trouverW(etat.sel);
+    if (b.dataset.p === "deselect") { etat.sel = null; rendreScene(); rendrePanneau(); $("panneau-titre").focus(); return; }
+    if (!t) return;
+    if (b.dataset.plan) { plan(t, b.dataset.plan); var nb = panneau.querySelector('[data-plan="' + b.dataset.plan + '"]'); if (nb) nb.focus(); return; }
+    if (b.dataset.p === "dupliquer") { dupliquerW(t); return; }
+    if (b.dataset.p === "retirer") {
+      if (etat.arme !== "retirer") { etat.arme = "retirer"; rendrePanneau(); panneau.querySelector('[data-p="retirer"]').focus(); return; }
+      etat.arme = ""; retirer(t);
+    }
+  });
+  panneau.addEventListener("change", function (e) {
+    if (e.target.id !== "p-garder") return;
+    var t = etat.sel && trouverW(etat.sel); if (!t) return;
+    garder(t, e.target.checked); $("p-garder").focus();
+  });
+  panneau.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && etat.arme) { etat.arme = ""; rendrePanneau(); panneau.querySelector('[data-p="retirer"]').focus(); }
+  });
+
+  /* ----- menus (onglets) ----- */
+  function choisirOnglet(o, focus) {
+    etat.onglet = o; etat.arme = "";
+    ONGLETS.forEach(function (x) {
+      var b = $("onglet-" + x);
+      b.setAttribute("aria-selected", String(x === o));
+      b.tabIndex = x === o ? 0 : -1;
+    });
+    onglet.setAttribute("aria-labelledby", "onglet-" + o);
+    rendreOnglet();
+    if (focus) $("onglet-" + o).focus();
+  }
+  function presentsClasse() {
+    var p = Donnees.chargerPresents(), l = p.classes[etat.classe.id];
+    return { tous: !Array.isArray(l), liste: Array.isArray(l) ? l : etat.classe.eleves.slice(), donnees: p };
+  }
+  function rendreOnglet() {
+    var e = etape(), s = etat.screen, h = "";
+    if (etat.onglet === "widgets") {
+      h = '<span class="lbl">Ajouter' + NBSP + ":</span><span class=\"groupe\">" + Object.keys(NOMS).map(function (k) {
+        return '<button type="button" data-ajouter="' + k + '">' + NOMS[k] + "</button>";
+      }).join("") + '</span><span class="sep"></span><span class="lbl">Aspect des widgets de l’étape' + NBSP + ":</span><span class=\"groupe\">" +
+        STYLES.map(function (x) { return '<button type="button" data-style="' + x.id + '" aria-pressed="' + (e.style === x.id) + '">' + x.nom + "</button>"; }).join("") + "</span>";
+      if (e.style === "opaque") {
+        h += '<span class="lbl">Couleur' + NBSP + ":</span><span class=\"groupe\">" + COULEURS.map(function (x) {
+          return '<button type="button" data-couleur="' + x.id + '" aria-pressed="' + (e.couleur === x.id) + '"><span class="puce" style="background:' + x.fond + '" aria-hidden="true"></span>' + x.nom + "</button>";
+        }).join("") + "</span>";
+      }
+    } else if (etat.onglet === "fond") {
+      h = '<span class="lbl">Fond de l’étape' + NBSP + ":</span><span class=\"groupe\">" + FONDS.map(function (x) {
+        return '<button type="button" data-fond="' + x.id + '" aria-pressed="' + (e.fond === x.id) + '">' + x.nom + "</button>";
+      }).join("") + '</span><span class="sep"></span><button type="button" data-o="fond-partout">Appliquer à toutes les étapes</button>' +
+        '<span class="note">Images importées et animation du fond arrivent à la phase 6.</span>';
+    } else if (etat.onglet === "deroule") {
+      h = '<label class="lbl" for="d-titre">Titre</label><input type="text" id="d-titre" maxlength="80" value="' + esc(s.titre) + '">' +
+        '<label class="lbl" for="d-mode">Déroulé</label><select id="d-mode"><option value="minute"' + (s.minute ? " selected" : "") + '>Minuté (passage automatique)</option><option value="pas"' + (s.minute ? "" : " selected") + ">Pas à pas</option></select>" +
+        '<span class="sep"></span><span class="lbl">Étape ' + (etat.cur + 1) + NBSP + ":</span>" +
+        '<input type="text" id="d-etape" aria-label="Nom de l’étape" maxlength="80" value="' + esc(e.nom) + '">' +
+        (s.minute ? '<input type="number" id="d-duree" aria-label="Durée de l’étape en minutes" min="1" max="180" value="' + Math.max(1, Math.round(e.duree / 60)) + '"><span class="note">min</span>' : "") +
+        '<button type="button" data-o="avant"' + (etat.cur === 0 ? " disabled" : "") + '>↑ Avant</button>' +
+        '<button type="button" data-o="apres"' + (etat.cur === s.etapes.length - 1 ? " disabled" : "") + ">↓ Après</button>" +
+        '<button type="button" data-o="dupliquer-etape">Dupliquer l’étape</button>' +
+        (s.etapes.length > 1 ? '<button type="button" class="danger" data-o="retirer-etape">' + (etat.arme === "retirer-etape" ? "Confirmer" + NBSP + ": retirer l’étape" : "Retirer l’étape") + "</button>" : "") +
+        '<span class="sep"></span><button type="button" data-o="modele">Enregistrer comme modèle</button>';
+    } else {
+      var pr = presentsClasse(), el = etat.classe.eleves;
+      h = '<span class="lbl">Présents aujourd’hui' + NBSP + ":</span>" + (el.length ? el.map(function (n, i) {
+        return '<label class="chk"><input type="checkbox" data-present="' + i + '"' + (pr.liste.indexOf(n) >= 0 ? " checked" : "") + "> " + esc(n) + "</label>";
+      }).join("") + '<button type="button" data-o="tous-presents">Tous présents</button>'
+        : '<span class="note">Pas encore d’élèves dans ' + guil(esc(etat.classe.nom)) + NBSP + ": ajoute-les depuis l’accueil (Classe et élèves).</span>") +
+        '<span class="sep"></span><label class="lbl" for="e-affichage">Au beamer</label><select id="e-affichage"><option value="prenoms"' + (etat.classe.affichage === "prenoms" ? " selected" : "") + '>Prénoms</option><option value="initiales"' + (etat.classe.affichage === "initiales" ? " selected" : "") + ">Initiales</option></select>" +
+        '<span class="note">Les absents sont oubliés le lendemain. Ces réglages valent pour toute la classe.</span>';
+    }
+    onglet.innerHTML = h;
+  }
+  function apresOnglet(sel) { rendreOnglet(); var b = onglet.querySelector(sel); if (b) b.focus(); }
+
+  onglet.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var s = etat.screen, en = etape(), n = s.etapes.length, o = b.dataset.o;
+    if (b.dataset.ajouter) { ajouter(b.dataset.ajouter); return; }
+    if (b.dataset.style) { en.style = b.dataset.style; sauver(); rendreScene(); apresOnglet('[data-style="' + en.style + '"]'); return; }
+    if (b.dataset.couleur) { en.couleur = b.dataset.couleur; sauver(); rendreScene(); apresOnglet('[data-couleur="' + en.couleur + '"]'); return; }
+    if (b.dataset.fond) { en.fond = b.dataset.fond; sauver(); rendreScene(); apresOnglet('[data-fond="' + en.fond + '"]'); return; }
+    if (b.classList.contains("danger") && etat.arme !== o) { etat.arme = o; apresOnglet('[data-o="' + o + '"]'); return; }
+    etat.arme = "";
+    if (o === "fond-partout") {
+      s.etapes.forEach(function (x) { x.fond = en.fond; }); sauver();
+      dire("Fond " + guil((parId(FONDS, en.fond) || FONDS[0]).nom) + " appliqué aux " + pluriel(n, "étape") + ".");
+    } else if (o === "avant" && etat.cur > 0) {
+      s.etapes.splice(etat.cur - 1, 0, s.etapes.splice(etat.cur, 1)[0]); sauver(); allerA(etat.cur - 1, '[data-o="avant"]');
+    } else if (o === "apres" && etat.cur < n - 1) {
+      s.etapes.splice(etat.cur + 1, 0, s.etapes.splice(etat.cur, 1)[0]); sauver(); allerA(etat.cur + 1, '[data-o="apres"]');
+    } else if (o === "dupliquer-etape") {
+      var c = copieEtape(en); c.nom = (en.nom + " (copie)").slice(0, 80);
+      s.etapes.splice(etat.cur + 1, 0, c); sauver(); allerA(etat.cur + 1, '[data-o="dupliquer-etape"]');
+      dire("Étape dupliquée" + NBSP + ": " + guil(c.nom) + ".");
+    } else if (o === "retirer-etape" && n > 1) {
+      var nom = en.nom;
+      s.etapes.splice(etat.cur, 1); sauver(); allerA(Math.min(etat.cur, n - 2), "#d-etape");
+      dire("Étape " + guil(nom) + " retirée.");
+    } else if (o === "modele") {
+      C.donnees.modeles.push(Donnees.nouveauModele(s.titre, C.metaScreen(s), s)); sauver();
+      dire("Modèle " + guil(s.titre) + " enregistré. Il apparaît dans + Nouveau screen, sous Mes modèles.");
+    } else if (o === "tous-presents") {
+      var p = Donnees.chargerPresents(); delete p.classes[etat.classe.id]; Donnees.enregistrerPresents(p);
+      apresOnglet('[data-o="tous-presents"]'); dire("Tous les élèves sont présents.");
+    } else {
+      rendreOnglet();
+    }
+  });
+  /* copie d'une étape : nouveaux ids pour l'étape et ses widgets */
+  function copieEtape(e) {
+    var tmp = Donnees.copieScreen({ titre: "x", etapes: [e], gardes: [] });
+    return tmp.etapes[0];
+  }
+  onglet.addEventListener("input", function (e) {
+    var t = e.target, s = etat.screen, en = etape();
+    if (t.id === "d-titre") { s.titre = t.value.slice(0, 80) || "Screen sans titre"; rendreEntete(); sauver(); }
+    else if (t.id === "d-etape") { en.nom = t.value.slice(0, 80) || "Étape " + (etat.cur + 1); rendreEtapes(); sauver(); }
+    else if (t.id === "d-duree") {
+      var m = Math.round(Number(t.value));
+      if (isFinite(m) && m >= 1) { en.duree = Math.min(180, m) * 60; rendreEtapes(); rendreScene(); sauver(); }
+    }
+  });
+  onglet.addEventListener("change", function (e) {
+    var t = e.target, s = etat.screen;
+    if (t.id === "d-mode") {
+      s.minute = t.value === "minute"; sauver(); rendreEntete(); rendreEtapes(); rendreScene(); apresOnglet("#d-mode");
+      dire(s.minute ? "Déroulé minuté" + NBSP + ": chaque étape passe à la suivante à la fin de sa durée." : "Déroulé pas à pas" + NBSP + ": on passe à l’étape suivante à la main.");
+    } else if (t.id === "d-duree") {
+      t.value = Math.max(1, Math.round(etape().duree / 60));
+    } else if (t.id === "e-affichage") {
+      etat.classe.affichage = t.value === "initiales" ? "initiales" : "prenoms"; sauver();
+      dire("Au beamer" + NBSP + ": " + (etat.classe.affichage === "initiales" ? "initiales." : "prénoms."));
+    } else if (t.dataset.present != null) {
+      var pr = presentsClasse(), nom = etat.classe.eleves[Number(t.dataset.present)];
+      var liste = pr.liste.filter(function (x) { return x !== nom; });
+      if (t.checked) liste.push(nom);
+      pr.donnees.classes[etat.classe.id] = liste;
+      if (!Donnees.enregistrerPresents(pr.donnees)) dire("Les présents n’ont pas pu être enregistrés.");
+    }
+  });
+  var menu = document.querySelector("#reglages .menu");
+  menu.addEventListener("click", function (e) { var b = e.target.closest("[data-onglet]"); if (b) choisirOnglet(b.dataset.onglet, false); });
+  menu.addEventListener("keydown", function (e) {
+    var i = ONGLETS.indexOf(etat.onglet), j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: ONGLETS.length - 1 }[e.key];
+    if (j === undefined) return;
+    e.preventDefault(); choisirOnglet(ONGLETS[(j + ONGLETS.length) % ONGLETS.length], true);
+  });
+
+  /* ----- étapes ----- */
+  function allerA(i, focusSel) {
+    if (i < 0 || i >= etat.screen.etapes.length) return;
+    etat.cur = i; etat.sel = null; etat.arme = "";
+    rendreEtapes(); rendreOnglet(); rendreScene(); rendrePanneau();
+    if (focusSel) { var el = document.querySelector("#reglages " + focusSel); if (el) el.focus(); }
+  }
+  $("liste-etapes").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-etape]"); if (!b) return;
+    allerA(Number(b.dataset.etape), '[data-etape="' + b.dataset.etape + '"]');
+    dire("Étape " + (etat.cur + 1) + NBSP + ": " + etape().nom + ".");
+  });
+
+  $("reglages").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-r]"); if (!b) return;
+    var r = b.dataset.r;
+    if (r === "accueil") { C.sauverMaintenant(); location.hash = ""; }
+    else if (r === "projeter") dire("La projection arrive à la phase 4.");
+    else if (r === "ajouter-etape") {
+      var en = etape(), n = Donnees.nouvelleEtape("Étape " + (etat.screen.etapes.length + 1), 600);
+      n.fond = en.fond; n.style = en.style; n.couleur = en.couleur;
+      etat.screen.etapes.splice(etat.cur + 1, 0, n); sauver();
+      choisirOnglet("deroule", false);
+      allerA(etat.cur + 1, "#d-etape");
+      var champ = $("d-etape"); if (champ) champ.select();
+      dire("Étape ajoutée. Donne-lui un nom.");
+    }
+  });
+
+  C.apresSauvegarde(function (ok) {
+    if (document.body.dataset.vue === "reglages") $("statut-reglages").textContent = ok ? "Enregistré" : (Donnees.etat.lectureSeule ? "Non enregistré (lecture seule)" : "Non enregistré");
+  });
+
+  return { ouvrir: ouvrir, idOuvert: idOuvert };
+})();
+
+/* ---------- routage : #reglages/<id> ouvre les réglages d'un screen ; sinon l'accueil ----------
+   L'adresse garde l'écran ouvert au rechargement, et le bouton Retour du navigateur revient à l'accueil. */
+(function () {
+  var precedent = "";
+  function route() {
+    var m = /^#reglages\/([\w-]+)$/.exec(location.hash);
+    if (m && Reglages.ouvrir(m[1])) { precedent = m[1]; return; }
+    if (m) history.replaceState(null, "", location.pathname + location.search);
+    Commun.montrer("accueil");
+    Accueil.rendre(precedent ? Accueil.sel("regler", precedent) : null);
+    precedent = "";
+  }
+  window.addEventListener("hashchange", route);
+  route();
 })();
 
 /* Manifest et service worker : seulement servis en http(s) (pas en file://). Un échec ne doit jamais bloquer la page. */
