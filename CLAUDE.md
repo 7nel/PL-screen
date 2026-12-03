@@ -18,7 +18,8 @@ Ce fichier guide Claude Code pour travailler sur ce dépôt. Il complète la cha
 - Phase 0 (socle du dépôt) faite le 2026-12-03 : `index.html` n'affiche que le bloc d'identité et « En construction ».
 - Phase 1 (données) faite le 2026-12-03 : module `Donnees` dans `index.html` (format versionné, lecture et écriture protégées, présents du jour), sans interface. Tests : `tests/donnees.mjs`.
 - Phase 2 (accueil) faite le 2026-12-03 : classes et élèves (doublons signalés, affichage prénoms ou initiales), screens (Régler et Projeter affichent un message en attendant les phases 3 et 4 ; Dupliquer, Copier vers, Archiver, Supprimer sous « Plus »), cinq modèles fournis (`MODELES_FOURNIS`) et « Mes modèles », tri (usage ou nom, mémorisé dans `pl-screen-tri`), archives, recherche sans accents. Suppression en deux clics, Échap annule ou ferme. Tests : `tests/accueil.mjs`.
-- Les phases suivantes (réglages, projection, widgets, fonds, sauvegarde, finitions) sont décrites dans le plan et attendent chacune l'accord de Pauline.
+- Phase 3 (réglages) faite le 2026-12-03 : vue `#reglages/<id>` (l'adresse garde l'écran ouvert au rechargement ; Retour du navigateur → accueil). Menus Widgets (ajouter, aspect et couleur de l'étape), Fond (sable, sauge, profond, animé en aperçu fixe ; appliquer à toutes les étapes), Déroulé (titre, minuté ou pas à pas, nom et durée d'étape, déplacer, dupliquer, retirer, enregistrer comme modèle), Élèves (présents du jour, prénoms ou initiales). Grille aimantée 12 × 8 (glisser, coin, flèches, Maj + flèches, Suppr, Échap), plans par `z`, « Garder sur toutes les étapes ». Les widgets n'affichent qu'un aperçu fixe : contenu et fonctionnement en phase 5. Tests : `tests/reglages.mjs`.
+- Les phases suivantes (projection, projection, widgets, fonds, sauvegarde, finitions) sont décrites dans le plan et attendent chacune l'accord de Pauline.
 
 ## Modèle de données (format 1)
 
@@ -31,6 +32,10 @@ Décrit en tête du module `Donnees` dans `index.html` ; c'est la référence. E
 - Une donnée d'une version plus récente de l'outil met le module en lecture seule : elle n'est jamais écrasée.
 - Changer le format : incrémenter `FORMAT` et ajouter une fonction dans `MIGRATIONS` (passage v → v + 1). Ne jamais changer le sens d'un champ existant.
 - `window.PLScreenDonnees` expose le module pour les tests et la console.
+
+## Organisation du script de `index.html`
+
+Modules dans l'ordre : `Donnees` (format, stockage), `MODELES_FOURNIS`, `Commun` (données en mémoire, `sauver()` différé de 300 ms, `esc`, annonces `dire`, `montrer(vue)`), `Accueil`, `Reglages`, puis le routage par `location.hash` et le service worker. Les deux vues partagent l'objet `Commun.donnees` : ne jamais le réaffecter, seulement le modifier.
 
 ## Structure du dépôt
 
@@ -73,6 +78,7 @@ python3 -c "import json;s=open('index.html',encoding='utf8').read();print('new F
 python3 -m http.server 8790 &
 node tests/donnees.mjs
 node tests/accueil.mjs              # option : un dossier où écrire des captures
+node tests/reglages.mjs             # idem
 
 git status && git log --oneline
 ```
