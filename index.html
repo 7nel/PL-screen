@@ -71,9 +71,64 @@ body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:18px;
 .pl-name{font-family:var(--num);font-weight:600;font-size:1em;margin:0;line-height:1.2}
 a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
 
-.wip{margin-top:48px;max-width:60ch;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-panel);padding:24px 28px}
-.wip h2{font-family:var(--num);font-weight:600;font-size:24px;margin:0 0 8px}
-.wip p{margin:0;color:var(--ink-2)}
+/* ---------- contrôles communs ---------- */
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button,select{font-size:16px;min-height:44px;padding:6px 16px;border-radius:999px;border:1.5px solid var(--line-ctl);background:var(--surface);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.primary:hover{background:var(--accent);filter:brightness(1.08)}
+.danger{border-color:var(--danger);color:var(--danger)}
+.danger:hover{background:var(--danger-soft)}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+input[type=text],input[type=search],textarea{font-size:18px;background:var(--surface);border:1.5px solid var(--line-ctl);border-radius:10px;padding:8px 12px;min-height:44px;width:100%}
+textarea{min-height:160px;resize:vertical;line-height:1.5}
+label.f{display:flex;flex-direction:column;gap:4px;color:var(--ink-2);font-size:16px}
+.note{font-size:16px;color:var(--ink-2);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[hidden]{display:none!important}
+
+/* ---------- accueil ---------- */
+.home-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-top:28px}
+.home-head h2{font-family:var(--num);font-weight:600;font-size:26px;margin:0}
+.home-head p{margin:4px 0 0;color:var(--ink-2)}
+.outils{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:16px}
+.outils .f{flex:1 1 240px;max-width:420px}
+.outils select{border-radius:10px}
+.alerte{margin:16px 0 0;padding:12px 16px;border-radius:12px;background:var(--warn-soft);color:var(--ink);border-left:4px solid var(--warn)}
+.statut{min-height:1.5em;margin-top:10px}
+.classes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:16px;align-items:start;margin-top:8px}
+.cls{background:var(--surface);border-top:3px solid var(--ink);border-radius:0 0 12px 12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.cls-head{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.cls-head h3{font-family:var(--num);font-weight:600;font-size:22px;margin:0;overflow-wrap:anywhere}
+.meta{color:var(--ink-2);font-size:16px}
+.tag{font-size:16px;color:var(--ink-2);border:1px solid var(--line-strong);border-radius:999px;padding:0 10px}
+.screens{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.screens li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.screens .t{flex:1 1 180px;min-width:0}
+.screens .t b{display:block;font-weight:700;overflow-wrap:anywhere}
+.screens .t span{font-size:16px;color:var(--ink-2)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.screens .vide{color:var(--ink-2);font-size:16px}
+.plus{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:var(--surface-2);border-radius:12px}
+.plus .copie{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.plus label{font-size:16px;color:var(--ink-2)}
+.more{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:12px}
+.more h4{font-size:16px;font-weight:700;margin:0;color:var(--ink-2)}
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.models .m{display:flex;flex-direction:column;gap:4px}
+.models .m > button:first-child{border-radius:12px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;flex:1}
+.models small{font-size:16px;color:var(--ink-2)}
+.models button:hover small{color:var(--ink)}
+fieldset{border:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
+.radio{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.radio input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+.doublons{color:var(--warn);font-size:16px;margin:0}
+.vide-accueil{background:var(--surface);border-top:3px solid var(--ink);border-radius:0 0 12px 12px;padding:24px;max-width:60ch}
+.vide-accueil h3{font-family:var(--num);font-weight:600;font-size:22px;margin:0 0 6px}
+.vide-accueil p{margin:0 0 14px;color:var(--ink-2)}
+footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
 @media (prefers-reduced-motion:reduce){.pl-mark{transition:none}.pl-logo:hover .pl-mark{transform:none}}
 </style>
 </head>
@@ -85,10 +140,21 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius
       <h1 class="pl-name">PL-screen’</h1>
     </div>
   </header>
-  <main class="wip">
-    <h2>En construction</h2>
-    <p>Le socle de l’outil est en place. Les écrans arrivent étape par étape.</p>
+  <main id="accueil" aria-labelledby="titre-accueil">
+    <div class="home-head">
+      <div><h2 id="titre-accueil">Mes classes</h2><p id="sous-titre-accueil">Choisis un screen pour le régler ou le projeter.</p></div>
+      <button class="primary" type="button" data-a="nouvelle-classe">+ Nouvelle classe</button>
+    </div>
+    <div id="alerte" class="alerte" role="alert" hidden></div>
+    <div class="outils" role="search">
+      <label class="f">Rechercher une classe ou un screen<input type="search" id="recherche" autocomplete="off" maxlength="80"></label>
+      <label class="f" style="flex:0 1 auto">Trier<select id="tri"><option value="usage">Utilisés récemment</option><option value="nom">Par nom</option></select></label>
+      <button type="button" id="btn-archives" data-a="archives" aria-pressed="false">Archives</button>
+    </div>
+    <p id="statut" class="note statut" role="status" aria-live="polite"></p>
+    <div id="liste"></div>
   </main>
+  <footer>© 2026 Pauline Lentes · CC BY-NC 4.0</footer>
 </div>
 <script>
 "use strict";
@@ -334,6 +400,398 @@ var Donnees = (function () {
 })();
 /* accès pour les tests et le débogage dans la console : window.PLScreenDonnees */
 window.PLScreenDonnees = Donnees;
+
+/* ---------- modèles fournis (phase 2) ----------
+   Écrits dans le format des données ; les réglages de widget (titre, lignes, minutes…) seront lus par les
+   widgets en phase 5. Créer un screen depuis un modèle passe par Donnees.copieScreen (nouveaux ids). */
+var MODELES_FOURNIS = (function () {
+  function W(type, x, y, w, h, r) { return { type: type, x: x, y: y, w: w, h: h, reglages: r || {} }; }
+  function E(nom, duree, fond, style, widgets) { return { nom: nom, duree: duree, fond: fond, style: style, couleur: "clair", widgets: widgets || [] }; }
+  return [
+    { id: "vide", nom: "Écran vide", description: "Une étape, pas à pas",
+      screen: { titre: "Nouveau screen", minute: false, gardes: [], etapes: [E("Étape 1", 600, "sable", "opaque")] } },
+    { id: "unique", nom: "Cours en une étape", description: "Consigne, planche, minuteur",
+      screen: { titre: "Cours", minute: false, gardes: [], etapes: [
+        E("Cours", 1800, "sable", "opaque", [W("consigne", 0, 0, 5, 4, { titre: "Aujourd’hui", lignes: ["Lis la consigne.", "Travaille seul·e."] }), W("planche", 5, 0, 7, 7), W("minuteur", 0, 4, 5, 3, { source: "propre", minutes: 10 })])] } },
+    { id: "minutee", nom: "Séance minutée", description: "Accueil, travail, bilan",
+      screen: { titre: "Séance minutée", minute: true, gardes: [], etapes: [
+        E("Accueil", 300, "sauge", "opaque", [W("consigne", 0, 0, 7, 5, { titre: "En arrivant", lignes: ["Installe-toi.", "Sors ton matériel."] }), W("horloge", 7, 0, 5, 2)]),
+        E("Travail", 1200, "sable", "opaque", [W("consigne", 0, 0, 6, 5, { titre: "Exercice", lignes: ["Lis l’énoncé.", "Réponds seul·e."] }), W("minuteur", 6, 0, 6, 3, { source: "etape" }), W("mode", 6, 3, 6, 2, { texte: "Seul·e" })]),
+        E("Bilan", 300, "anime", "verre", [W("consigne", 0, 0, 8, 4, { titre: "Ce que je retiens", lignes: ["Une chose apprise."] }), W("autocollant", 8, 4, 3, 3, { image: "s04" })])] } },
+    { id: "groupes", nom: "Travail en groupes", description: "Groupes, minuteur, mise en commun",
+      screen: { titre: "Travail en groupes", minute: true, gardes: [], etapes: [
+        E("En groupes", 900, "sable", "opaque", [W("consigne", 0, 0, 6, 4, { titre: "En groupe", lignes: ["Lisez la situation.", "Répondez ensemble."] }), W("groupes", 6, 0, 6, 4), W("minuteur", 0, 4, 6, 4, { source: "etape" }), W("mode", 6, 4, 6, 2, { texte: "En groupe" })]),
+        E("Mise en commun", 600, "profond", "verre", [W("consigne", 0, 0, 8, 4, { titre: "On partage", lignes: ["Une idée par groupe."] }), W("feu", 8, 0, 4, 4), W("tirage", 0, 4, 5, 4)])] } },
+    { id: "appui", nom: "Accueil · activité · bilan", description: "Pas à pas, horloge gardée",
+      screen: { titre: "Groupe d’appui", minute: false, gardes: [W("horloge", 9, 0, 3, 2)], etapes: [
+        E("Météo du jour", 300, "sauge", "opaque", [W("consigne", 0, 0, 9, 4, { titre: "Comment je me sens", lignes: ["Choisis une couleur.", "Dis un mot, si tu veux."] })]),
+        E("Activité", 1200, "sable", "opaque", [W("consigne", 0, 0, 6, 5, { titre: "Activité", lignes: ["Lis la situation.", "Joue la scène à deux."] }), W("groupes", 6, 2, 6, 4, { taille: 2 })]),
+        E("Bilan", 300, "anime", "verre", [W("consigne", 0, 0, 9, 4, { titre: "Ce que je retiens", lignes: ["Une chose apprise.", "Une chose à essayer."] }), W("autocollant", 4, 4, 3, 3, { image: "s05" })])] } }
+  ];
+})();
+
+/* ---------- accueil (phase 2) ----------
+   Rendu par innerHTML (textes saisis toujours passés par esc) et délégation d'événements sur #accueil.
+   Les champs de saisie (nom de classe, prénoms) ne reconstruisent pas la liste pendant la frappe :
+   on met à jour l'en-tête de la carte sur place, pour ne pas perdre le focus. */
+(function () {
+  var NBSP = " ";                       /* espace fine insécable avant : ? ! ; et dans « » */
+  var CLE_TRI = "pl-screen-tri";
+  var donnees = Donnees.charger();
+  var vue = { recherche: "", tri: lirePref(CLE_TRI, "usage"), archives: false, ouvert: {}, plus: {}, arme: "" };
+  var $ = function (id) { return document.getElementById(id); };
+  var liste = $("liste");
+  var minuterie = null;
+
+  function lirePref(cle, defaut) { try { var v = localStorage.getItem(cle); return v === null ? defaut : v; } catch (e) { return defaut; } }
+  function ecrirePref(cle, v) { try { localStorage.setItem(cle, v); } catch (e) {} }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  function plat(s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function pluriel(n, mot) { return n + " " + mot + (n > 1 ? "s" : ""); }
+  function guil(s) { return "«" + NBSP + s + NBSP + "»"; }
+
+  /* ----- enregistrement : différé de 300 ms, forcé quand la page se ferme ----- */
+  function sauver() {
+    clearTimeout(minuterie);
+    minuterie = setTimeout(sauverMaintenant, 300);
+  }
+  function sauverMaintenant() {
+    clearTimeout(minuterie); minuterie = null;
+    if (!Donnees.enregistrer(donnees) && !Donnees.etat.lectureSeule) {
+      afficherAlerte("L’enregistrement a échoué" + NBSP + ": le navigateur refuse ou n’a plus de place. Les derniers changements seront perdus en fermant la page.");
+    }
+  }
+  window.addEventListener("pagehide", function () { if (minuterie) sauverMaintenant(); });
+
+  function afficherAlerte(texte) { var a = $("alerte"); a.textContent = texte; a.hidden = !texte; }
+  function dire(texte) { var s = $("statut"); s.textContent = ""; setTimeout(function () { s.textContent = texte; }, 30); }
+
+  /* ----- recherche ----- */
+  function trouverClasse(id) { return donnees.classes.filter(function (c) { return c.id === id; })[0]; }
+  function trouverScreen(id) {
+    for (var i = 0; i < donnees.classes.length; i++) {
+      var c = donnees.classes[i];
+      for (var j = 0; j < c.screens.length; j++) if (c.screens[j].id === id) return { classe: c, screen: c.screens[j], index: j };
+    }
+    return null;
+  }
+  function trier(tab, champNom, champUsage) {
+    return tab.slice().sort(function (a, b) {
+      if (vue.tri === "nom") return a[champNom].localeCompare(b[champNom], "fr", { sensitivity: "base", numeric: true });
+      return b[champUsage] - a[champUsage];
+    });
+  }
+  function nbArchives() {
+    var n = 0;
+    donnees.classes.forEach(function (c) { if (c.archivee) n++; c.screens.forEach(function (s) { if (s.archive) n++; }); });
+    return n;
+  }
+
+  /* ----- prénoms ----- */
+  function lirePrenoms(texte) {
+    var vus = {}, out = [], doublons = [];
+    texte.split("\n").forEach(function (l) {
+      var p = l.replace(/\s+/g, " ").trim().slice(0, 60), k = p.toLowerCase();
+      if (!p) return;
+      if (vus[k]) { if (doublons.indexOf(p) < 0) doublons.push(p); return; }
+      vus[k] = true; out.push(p);
+    });
+    return { prenoms: out, doublons: doublons };
+  }
+  function texteDoublons(d) {
+    if (!d.length) return "";
+    return (d.length > 1 ? "Ces prénoms apparaissent deux fois" : "Ce prénom apparaît deux fois") + NBSP + ": " + d.join(", ") +
+      ". Un seul est gardé. Ajoute une initiale pour les distinguer (par exemple Léa" + NBSP + "M.).";
+  }
+
+  /* ----- rendu ----- */
+  function metaClasse(c) {
+    var actifs = c.screens.filter(function (s) { return !s.archive; }).length;
+    return pluriel(c.eleves.length, "élève") + " · " + pluriel(actifs, "screen");
+  }
+  function metaScreen(s) { return (s.minute ? "Minuté" : "Pas à pas") + " · " + pluriel(s.etapes.length, "étape"); }
+
+  function boutonDanger(action, id, texte, texteConfirmer, etiquette) {
+    var arme = vue.arme === action + ":" + id;
+    return '<button type="button" class="danger" data-a="' + action + '" data-id="' + id + '"' +
+      (etiquette ? ' aria-label="' + esc(arme ? texteConfirmer + NBSP + ": " + etiquette : texte + " " + etiquette) + '"' : "") + ">" +
+      esc(arme ? texteConfirmer : texte) + "</button>";
+  }
+
+  function ligneScreen(c, s) {
+    var autres = donnees.classes.filter(function (k) { return k.id !== c.id && !k.archivee; });
+    var ouvert = !!vue.plus[s.id];
+    var h = '<li data-screen="' + s.id + '"><div class="t"><b>' + esc(s.titre) + "</b><span>" + metaScreen(s) + "</span></div>" +
+      '<span class="acts"><button type="button" data-a="regler" data-id="' + s.id + '" aria-label="Régler ' + esc(s.titre) + '">Régler</button>' +
+      '<button type="button" class="primary" data-a="projeter" data-id="' + s.id + '" aria-label="Projeter ' + esc(s.titre) + '">Projeter</button>' +
+      '<button type="button" data-a="plus" data-id="' + s.id + '" aria-expanded="' + ouvert + '" aria-controls="plus-' + s.id + '" aria-label="Plus d’actions pour ' + esc(s.titre) + '">Plus</button></span>';
+    if (ouvert) {
+      h += '<div class="plus" id="plus-' + s.id + '">' +
+        '<button type="button" data-a="dupliquer" data-id="' + s.id + '">Dupliquer</button>';
+      if (autres.length) {
+        h += '<span class="copie"><label for="vers-' + s.id + '">Copier vers</label><select id="vers-' + s.id + '">' +
+          autres.map(function (k) { return '<option value="' + k.id + '">' + esc(k.nom) + "</option>"; }).join("") +
+          '</select><button type="button" data-a="copier" data-id="' + s.id + '">Copier</button></span>';
+      }
+      h += '<button type="button" data-a="archiver-screen" data-id="' + s.id + '">Archiver</button>' +
+        boutonDanger("supprimer-screen", s.id, "Supprimer", "Confirmer la suppression", s.titre) + "</div>";
+    }
+    return h + "</li>";
+  }
+
+  function panneauModeles(c) {
+    var h = '<div class="more" id="modeles-' + c.id + '"><h4>Partir d’un modèle</h4><div class="models">' +
+      MODELES_FOURNIS.map(function (m) {
+        return '<div class="m"><button type="button" data-a="creer" data-id="' + c.id + '" data-modele="' + m.id + '">' + esc(m.nom) + "<small>" + esc(m.description) + "</small></button></div>";
+      }).join("") + "</div>";
+    if (donnees.modeles.length) {
+      h += "<h4>Mes modèles</h4><div class=\"models\">" + donnees.modeles.map(function (m) {
+        return '<div class="m"><button type="button" data-a="creer-mien" data-id="' + c.id + '" data-modele="' + m.id + '">' + esc(m.nom) +
+          "<small>" + esc(m.description || metaScreen(m.screen)) + "</small></button>" +
+          boutonDanger("supprimer-modele", m.id, "Retirer", "Confirmer", "le modèle " + m.nom) + "</div>";
+      }).join("") + "</div>";
+    } else {
+      h += '<p class="note">Tes propres modèles apparaîtront ici (réglages d’un screen → Déroulé → Enregistrer comme modèle).</p>';
+    }
+    return h + '<p class="note">Les groupes et le tirage au sort utilisent la liste d’élèves de cette classe.</p></div>';
+  }
+
+  function panneauClasse(c) {
+    var h = '<div class="more" id="eleves-' + c.id + '">' +
+      '<label class="f">Nom de la classe<input type="text" id="nom-' + c.id + '" data-champ="nom" data-id="' + c.id + '" maxlength="80" value="' + esc(c.nom) + '"></label>' +
+      '<label class="f">Élèves (un prénom par ligne)<textarea id="eleves-txt-' + c.id + '" data-champ="eleves" data-id="' + c.id + '" aria-describedby="doublons-' + c.id + ' confid-' + c.id + '">' + esc(c.eleves.join("\n")) + "</textarea></label>" +
+      '<p class="doublons" id="doublons-' + c.id + '" aria-live="polite"></p>' +
+      '<fieldset><legend>Au beamer, afficher</legend>' +
+      '<label class="radio"><input type="radio" name="aff-' + c.id + '" data-champ="affichage" data-id="' + c.id + '" value="prenoms"' + (c.affichage === "prenoms" ? " checked" : "") + "> les prénoms</label>" +
+      '<label class="radio"><input type="radio" name="aff-' + c.id + '" data-champ="affichage" data-id="' + c.id + '" value="initiales"' + (c.affichage === "initiales" ? " checked" : "") + "> les initiales</label></fieldset>" +
+      '<p class="note" id="confid-' + c.id + '">Prénoms seulement. La liste reste sur cet ordinateur et voyage dans le fichier de sauvegarde.</p>' +
+      '<div class="row"><button type="button" data-a="archiver-classe" data-id="' + c.id + '">Archiver la classe</button>' +
+      boutonDanger("supprimer-classe", c.id, "Supprimer la classe", "Confirmer" + NBSP + ": supprimer la classe et " + pluriel(c.screens.length, "screen"), c.nom) + "</div></div>";
+    return h;
+  }
+
+  function carteClasse(c, screens) {
+    var ouvert = vue.ouvert[c.id] || "";
+    var h = '<article class="cls" data-classe="' + c.id + '" aria-labelledby="titre-' + c.id + '">' +
+      '<div class="cls-head"><h3 id="titre-' + c.id + '">' + esc(c.nom) + '</h3><span class="meta" id="meta-' + c.id + '">' + metaClasse(c) + "</span></div>" +
+      '<ul class="screens">';
+    if (!screens.length) h += '<li class="vide">' + (vue.recherche ? "Aucun screen ne correspond." : "Aucun screen pour l’instant.") + "</li>";
+    screens.forEach(function (s) { h += ligneScreen(c, s); });
+    h += '</ul><div class="row">' +
+      '<button type="button" data-a="ouvrir-modeles" data-id="' + c.id + '" aria-expanded="' + (ouvert === "modeles") + '" aria-controls="modeles-' + c.id + '">+ Nouveau screen</button>' +
+      '<button type="button" data-a="ouvrir-eleves" data-id="' + c.id + '" aria-expanded="' + (ouvert === "eleves") + '" aria-controls="eleves-' + c.id + '">Classe et élèves</button></div>';
+    if (ouvert === "modeles") h += panneauModeles(c);
+    if (ouvert === "eleves") h += panneauClasse(c);
+    return h + "</article>";
+  }
+
+  function carteArchives(c) {
+    var archives = trier(c.screens.filter(function (s) { return s.archive; }), "titre", "utilise");
+    var h = '<article class="cls" data-classe="' + c.id + '" aria-labelledby="titre-' + c.id + '">' +
+      '<div class="cls-head"><h3 id="titre-' + c.id + '">' + esc(c.nom) + "</h3>" +
+      (c.archivee ? '<span class="tag">Classe archivée · ' + pluriel(c.screens.length, "screen") + "</span>" : "") + "</div>";
+    if (c.archivee) {
+      h += '<div class="row"><button type="button" data-a="restaurer-classe" data-id="' + c.id + '">Restaurer la classe</button>' +
+        boutonDanger("supprimer-classe", c.id, "Supprimer la classe", "Confirmer" + NBSP + ": supprimer la classe et " + pluriel(c.screens.length, "screen"), c.nom) + "</div>";
+    }
+    if (archives.length) {
+      h += '<ul class="screens">' + archives.map(function (s) {
+        return '<li data-screen="' + s.id + '"><div class="t"><b>' + esc(s.titre) + "</b><span>" + metaScreen(s) + "</span></div>" +
+          '<button type="button" data-a="restaurer-screen" data-id="' + s.id + '" aria-label="Restaurer ' + esc(s.titre) + '">Restaurer</button>' +
+          boutonDanger("supprimer-screen", s.id, "Supprimer", "Confirmer la suppression", s.titre) + "</li>";
+      }).join("") + "</ul>";
+    }
+    return h + "</article>";
+  }
+
+  function rendre(focus) {
+    var n = nbArchives();
+    var ba = $("btn-archives");
+    ba.textContent = vue.archives ? "← Retour aux classes" : "Archives" + (n ? " (" + n + ")" : "");
+    ba.setAttribute("aria-pressed", String(vue.archives));
+    $("titre-accueil").textContent = vue.archives ? "Archives" : "Mes classes";
+    $("sous-titre-accueil").textContent = vue.archives ? "Restaure ou supprime ce qui est archivé." : "Choisis un screen pour le régler ou le projeter.";
+    $("tri").value = vue.tri;
+    var q = plat(vue.recherche.trim()), h = "";
+
+    if (vue.archives) {
+      var avec = trier(donnees.classes.filter(function (c) { return c.archivee || c.screens.some(function (s) { return s.archive; }); }), "nom", "utilisee");
+      if (q) avec = avec.filter(function (c) { return plat(c.nom).indexOf(q) >= 0 || c.screens.some(function (s) { return s.archive && plat(s.titre).indexOf(q) >= 0; }); });
+      h = avec.length ? '<div class="classes">' + avec.map(carteArchives).join("") + "</div>"
+        : '<p class="note">' + (q ? "Rien dans les archives ne correspond." : "Rien n’est archivé.") + "</p>";
+    } else {
+      var actives = trier(donnees.classes.filter(function (c) { return !c.archivee; }), "nom", "utilisee"), cartes = [];
+      actives.forEach(function (c) {
+        var screens = trier(c.screens.filter(function (s) { return !s.archive; }), "titre", "utilise");
+        if (q && plat(c.nom).indexOf(q) < 0) {
+          screens = screens.filter(function (s) { return plat(s.titre).indexOf(q) >= 0; });
+          if (!screens.length) return;
+        }
+        cartes.push(carteClasse(c, screens));
+      });
+      if (cartes.length) h = '<div class="classes">' + cartes.join("") + "</div>";
+      else if (q) h = '<p class="note">Aucune classe ni aucun screen ne correspond à ' + guil(esc(vue.recherche.trim())) + ".</p>";
+      else h = '<div class="vide-accueil"><h3>Bienvenue</h3><p>Commence par créer une classe. Tu pourras y ranger tes screens et la liste des élèves.</p>' +
+        '<button type="button" class="primary" data-a="nouvelle-classe">+ Nouvelle classe</button></div>';
+    }
+    liste.innerHTML = h;
+    /* doublons de prénoms : recalculés depuis le texte affiché */
+    Array.prototype.forEach.call(liste.querySelectorAll('textarea[data-champ="eleves"]'), function (t) {
+      $("doublons-" + t.dataset.id).textContent = texteDoublons(lirePrenoms(t.value).doublons);
+    });
+    if (focus) { var el = typeof focus === "string" ? liste.querySelector(focus) || document.querySelector(focus) : focus; if (el) el.focus(); }
+  }
+
+  /* ----- actions ----- */
+  function marquerUsage(c, s) { var t = Date.now(); c.utilisee = t; if (s) s.utilise = t; }
+  function sel(a, id) { return '[data-a="' + a + '"][data-id="' + id + '"]'; }
+
+  function agir(a, id, bouton) {
+    var trouve, c, s, copie;
+    /* toute suppression demande un deuxième clic sur le même bouton */
+    if (bouton.classList.contains("danger") && vue.arme !== a + ":" + id) { vue.arme = a + ":" + id; rendre(sel(a, id)); return; }
+    vue.arme = "";
+    switch (a) {
+      case "nouvelle-classe":
+        if (vue.archives) vue.archives = false;
+        vue.recherche = ""; $("recherche").value = "";
+        c = Donnees.nouvelleClasse("Nouvelle classe");
+        donnees.classes.push(c); vue.ouvert[c.id] = "eleves"; sauver();
+        rendre("#nom-" + c.id); $("nom-" + c.id).select();
+        dire("Classe créée. Donne-lui un nom.");
+        break;
+      case "archives":
+        vue.archives = !vue.archives; rendre("#btn-archives"); break;
+      case "ouvrir-modeles":
+      case "ouvrir-eleves":
+        var quoi = a === "ouvrir-modeles" ? "modeles" : "eleves";
+        vue.ouvert[id] = vue.ouvert[id] === quoi ? "" : quoi;
+        rendre(vue.ouvert[id] === "eleves" ? "#nom-" + id : sel(a, id));
+        break;
+      case "creer":
+      case "creer-mien":
+        c = trouverClasse(id);
+        var source = a === "creer" ? MODELES_FOURNIS.filter(function (m) { return m.id === bouton.dataset.modele; })[0]
+          : donnees.modeles.filter(function (m) { return m.id === bouton.dataset.modele; })[0];
+        if (!c || !source) return;
+        s = Donnees.copieScreen(source.screen);
+        c.screens.push(s); marquerUsage(c, s); vue.ouvert[c.id] = ""; sauver();
+        rendre(sel("regler", s.id));
+        dire("Screen " + guil(s.titre) + " ajouté à " + c.nom + ".");
+        break;
+      case "supprimer-modele":
+        donnees.modeles = donnees.modeles.filter(function (m) { return m.id !== id; }); sauver();
+        rendre(); dire("Modèle retiré.");
+        break;
+      case "regler":
+      case "projeter":
+        trouve = trouverScreen(id); if (!trouve) return;
+        marquerUsage(trouve.classe, trouve.screen); sauver();
+        rendre(sel(a, id));
+        dire(a === "regler" ? "Les réglages d’un screen arrivent à la prochaine étape de construction (phase 3)." : "La projection arrive à la phase 4.");
+        break;
+      case "plus":
+        vue.plus[id] = !vue.plus[id]; rendre(sel(vue.plus[id] ? "dupliquer" : "plus", id)); break;
+      case "dupliquer":
+        trouve = trouverScreen(id); if (!trouve) return;
+        copie = Donnees.copieScreen(trouve.screen);
+        copie.titre = (trouve.screen.titre + " (copie)").slice(0, 80);
+        trouve.classe.screens.splice(trouve.index + 1, 0, copie); marquerUsage(trouve.classe, copie); sauver();
+        rendre(sel("regler", copie.id)); dire("Copie créée" + NBSP + ": " + guil(copie.titre) + ".");
+        break;
+      case "copier":
+        trouve = trouverScreen(id); var vers = trouverClasse(($("vers-" + id) || {}).value);
+        if (!trouve || !vers) return;
+        copie = Donnees.copieScreen(trouve.screen);
+        vers.screens.push(copie); marquerUsage(vers, copie); sauver();
+        rendre(sel("copier", id)); dire("Screen " + guil(copie.titre) + " copié dans " + vers.nom + ".");
+        break;
+      case "archiver-screen":
+        trouve = trouverScreen(id); if (!trouve) return;
+        trouve.screen.archive = true; delete vue.plus[id]; sauver();
+        rendre(sel("ouvrir-modeles", trouve.classe.id) + ", #btn-archives");
+        dire("Screen " + guil(trouve.screen.titre) + " archivé. Il est dans Archives.");
+        break;
+      case "restaurer-screen":
+        trouve = trouverScreen(id); if (!trouve) return;
+        trouve.screen.archive = false; trouve.classe.archivee = false; sauver();
+        rendre("#btn-archives"); dire("Screen " + guil(trouve.screen.titre) + " restauré dans " + trouve.classe.nom + ".");
+        break;
+      case "supprimer-screen":
+        trouve = trouverScreen(id); if (!trouve) return;
+        trouve.classe.screens.splice(trouve.index, 1); sauver();
+        rendre(vue.archives ? "#btn-archives" : sel("ouvrir-modeles", trouve.classe.id));
+        dire("Screen " + guil(trouve.screen.titre) + " supprimé.");
+        break;
+      case "archiver-classe":
+        c = trouverClasse(id); if (!c) return;
+        c.archivee = true; vue.ouvert[id] = ""; sauver();
+        rendre("#btn-archives"); dire("Classe " + c.nom + " archivée. Elle est dans Archives.");
+        break;
+      case "restaurer-classe":
+        c = trouverClasse(id); if (!c) return;
+        c.archivee = false; sauver();
+        rendre("#btn-archives"); dire("Classe " + c.nom + " restaurée.");
+        break;
+      case "supprimer-classe":
+        c = trouverClasse(id); if (!c) return;
+        donnees.classes = donnees.classes.filter(function (k) { return k.id !== id; }); sauver();
+        rendre("#btn-archives"); dire("Classe " + c.nom + " supprimée.");
+        break;
+    }
+  }
+
+  var accueil = $("accueil");
+  accueil.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-a]");
+    if (!b) { if (vue.arme && !e.target.closest("input, select, textarea, label")) { vue.arme = ""; rendre(); } return; }
+    agir(b.dataset.a, b.dataset.id || "", b);
+  });
+  accueil.addEventListener("input", function (e) {
+    var t = e.target, c;
+    if (t.id === "recherche") { vue.recherche = t.value; rendre(); return; }
+    if (!t.dataset.champ || !(c = trouverClasse(t.dataset.id))) return;
+    if (t.dataset.champ === "nom") {
+      c.nom = t.value.slice(0, 80) || "Classe sans nom";
+      $("titre-" + c.id).textContent = c.nom;
+    } else if (t.dataset.champ === "eleves") {
+      var r = lirePrenoms(t.value);
+      c.eleves = r.prenoms;
+      $("doublons-" + c.id).textContent = texteDoublons(r.doublons);
+      $("meta-" + c.id).textContent = metaClasse(c);
+    }
+    sauver();
+  });
+  accueil.addEventListener("change", function (e) {
+    var t = e.target, c;
+    if (t.id === "tri") { vue.tri = t.value === "nom" ? "nom" : "usage"; ecrirePref(CLE_TRI, vue.tri); rendre("#tri"); return; }
+    if (t.dataset.champ === "affichage" && (c = trouverClasse(t.dataset.id))) {
+      c.affichage = t.value === "initiales" ? "initiales" : "prenoms"; sauver();
+      dire(c.affichage === "initiales" ? "Au beamer, " + c.nom + " sera affichée avec les initiales." : "Au beamer, " + c.nom + " sera affichée avec les prénoms.");
+    }
+  });
+  /* Échap ferme le panneau ouvert ou annule une suppression en attente */
+  accueil.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (vue.arme) { var k = vue.arme.split(":"); vue.arme = ""; rendre(sel(k[0], k[1])); return; }
+    var carte = e.target.closest && e.target.closest("[data-classe]");
+    if (carte && vue.ouvert[carte.dataset.classe]) {
+      var id = carte.dataset.classe, quoi = vue.ouvert[id];
+      vue.ouvert[id] = ""; rendre(sel(quoi === "eleves" ? "ouvrir-eleves" : "ouvrir-modeles", id));
+    }
+  });
+
+  if (Donnees.etat.lectureSeule) {
+    afficherAlerte(/version/.test(Donnees.etat.raison)
+      ? "Ces données viennent d’une version plus récente de PL-screen’. Rien ne sera enregistré ici pour ne pas les abîmer."
+      : "Les données enregistrées sont illisibles et n’ont pas pu être mises de côté. Rien ne sera enregistré pour ne pas les effacer.");
+  } else if (!Donnees.etat.stockage) {
+    afficherAlerte("Ce navigateur n’enregistre pas les données (navigation privée ou stockage bloqué). Tout sera perdu en fermant la page.");
+  }
+  rendre();
+})();
 
 /* Manifest et service worker : seulement servis en http(s) (pas en file://). Un échec ne doit jamais bloquer la page. */
 try {
