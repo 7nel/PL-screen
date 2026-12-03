@@ -4,7 +4,7 @@
 
 Pensé pour un·e enseignant·e qui anime une séance au beamer. Chaque étape de la séance a son écran, composé de widgets posés sur une grille : consigne, minuteur, horloge, mode de travail, feu, groupes, tirage au sort, autocollant, planche de dessin, vidéo. Les étapes peuvent s'enchaîner seules (déroulé minuté) ou pas à pas. Les screens sont rangés par classe, avec la liste des élèves et des modèles réutilisables.
 
-**État : en construction.** L’accueil fonctionne : classes et listes d’élèves, screens créés depuis des modèles, dupliquer, copier vers une autre classe, archiver, rechercher, trier. Les réglages d’un screen aussi : widgets posés sur une grille aimantée (souris ou clavier), contenu de chaque widget, aspect, fond, étapes, présents du jour. La projection fonctionne : plein écran, pastille de commandes qui se cache, flèches et télécommande (PageUp/PageDown), passage automatique d’une étape à la suivante en déroulé minuté, annotation au crayon. Les dix widgets fonctionnent. Restent à venir : images de fond importées et fond animé, sauvegarde dans un fichier, aide intégrée.
+**État : en construction.** L’accueil fonctionne : classes et listes d’élèves, screens créés depuis des modèles, dupliquer, copier vers une autre classe, archiver, rechercher, trier. Les réglages d’un screen aussi : widgets posés sur une grille aimantée (souris ou clavier), contenu de chaque widget, aspect, fond, étapes, présents du jour. La projection fonctionne : plein écran, pastille de commandes qui se cache, flèches et télécommande (PageUp/PageDown), passage automatique d’une étape à la suivante en déroulé minuté, annotation au crayon. Les dix widgets fonctionnent. Les fonds aussi : six couleurs, fond animé doux (qu’on peut figer) et images importées. Restent à venir : sauvegarde dans un fichier, aide intégrée.
 
 En projection : flèches ou télécommande pour changer d’étape, Échap pour quitter le plein écran puis revenir aux réglages.
 
@@ -15,6 +15,8 @@ En projection : flèches ou télécommande pour changer d’étape, Échap pour 
 - **Feu** : un clic (ou Entrée) passe de vert à orange puis à rouge. Le texte dit l’état : « On peut parler », « Voix basse », « Silence ».
 - **Groupes** et **tirage au sort** : avec les élèves présents du jour (prénoms ou initiales). « Nouveaux groupes » mélange à nouveau. Le tirage ne répète personne avant que tout le monde soit passé.
 - **Planche de dessin** : on dessine au doigt ou à la souris. Le dessin n’est pas enregistré.
+- **Fond animé** : il bouge très lentement. Le bouton « Figer » (onglet Fond, ou pastille en projection) l’arrête. Il ne bouge pas si l’ordinateur demande de réduire les animations.
+- **Images de fond** : « Importer une image » dans l’onglet Fond. L’image est réduite et gardée dans ce navigateur, pour tous les screens et toutes les classes. Sur une image, préférez l’aspect Opaque ou Verre : le texte reste lisible.
 - **Vidéo** : collez un lien YouTube dans les réglages. En projection, la vidéo se charge seulement quand vous appuyez sur « Lire la vidéo ». Il faut internet et le site en ligne ou un petit serveur local.
 
 ## Utiliser l'application
@@ -29,6 +31,7 @@ En projection : flèches ou télécommande pour changer d’étape, Échap pour 
 
 - Aucune donnée ne quitte le navigateur, **sauf la lecture des vidéos YouTube que vous choisissez d'afficher** : le lecteur vidéo (`youtube-nocookie.com`) se charge seulement quand vous utilisez ce widget, et il a besoin d'internet.
 - Classes, screens et réglages sont enregistrés dans le navigateur de l'ordinateur utilisé (`localStorage`, et IndexedDB pour les images importées). Pas de compte, pas de synchronisation.
+- Les images importées sont réduites et réenregistrées : le fichier d'origine et ses métadonnées (lieu, appareil) ne sont pas gardés.
 - Les prénoms des élèves restent sur l'ordinateur et dans le fichier de sauvegarde que vous exportez. Ils ne sont envoyés nulle part.
 - Changer d'ordinateur ou de navigateur repart de zéro : la sauvegarde (export puis import d'un fichier) permet de transporter ses données.
 
