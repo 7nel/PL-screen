@@ -106,6 +106,12 @@ label.f{display:flex;flex-direction:column;gap:4px;color:var(--ink-2);font-size:
 .outils select{border-radius:10px}
 .alerte{margin:16px 0 0;padding:12px 16px;border-radius:12px;background:var(--warn-soft);color:var(--ink);border-left:4px solid var(--warn)}
 .statut{min-height:1.5em;margin-top:10px}
+/* ---------- sauvegarde (phase 7) ---------- */
+.sauvegarde{margin-top:40px;background:var(--surface);border-radius:var(--r-panel);padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.sauvegarde h2{font-family:var(--num);font-weight:600;font-size:22px;margin:0}
+.sauvegarde p{margin:0}
+.sauvegarde .bilan{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.rappel{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:16px 0 0;padding:10px 14px;border-radius:12px;background:var(--warn-soft);border:1.5px solid var(--warn);color:var(--ink)}
 .classes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:16px;align-items:start;margin-top:8px}
 .cls{background:var(--surface);border-top:3px solid var(--ink);border-radius:0 0 12px 12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .cls-head{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
@@ -356,8 +362,20 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       <label class="f" style="flex:0 1 auto">Trier<select id="tri"><option value="usage">Utilisés récemment</option><option value="nom">Par nom</option></select></label>
       <button type="button" id="btn-archives" data-a="archives" aria-pressed="false">Archives</button>
     </div>
+    <p id="rappel-sauvegarde" class="rappel" hidden></p>
     <p id="statut" class="note statut" role="status" aria-live="polite"></p>
     <div id="liste"></div>
+    <section id="sauvegarde" class="sauvegarde" aria-labelledby="titre-sauvegarde">
+      <h2 id="titre-sauvegarde">Sauvegarde</h2>
+      <p id="etat-sauvegarde"></p>
+      <div class="row">
+        <button type="button" data-s="exporter">Exporter une sauvegarde</button>
+        <label class="file">Importer une sauvegarde<input type="file" id="f-sauvegarde" accept=".json,application/json"></label>
+      </div>
+      <div id="import-sauvegarde"></div>
+      <p class="note">Le fichier contient les prénoms des élèves. Garde-le sur ton ordinateur ou sur une clé de l’école. Ne l’envoie pas par courriel ni sur un service en ligne.</p>
+      <p class="sr" id="statut-sauvegarde" role="status" aria-live="polite"></p>
+    </section>
   </main>
   <section id="reglages" aria-labelledby="titre-screen" hidden>
     <div class="topbar">
@@ -641,6 +659,30 @@ var Donnees = (function () {
     idsVus = {};
     return normModele({ nom: nom, description: description, screen: copie });
   }
+  /* ----- fichier de sauvegarde (phase 7) : contrat avec les fichiers déjà exportés -----
+     { application: "PL-screen", fichier: 1, format: <FORMAT des données>, exporte: "<date ISO>",
+       donnees: { version, modifie, classes, modeles }, images: [{ id, nom, largeur, hauteur, ton, ajoute, type, base64 }] }
+     Ne jamais changer le sens d'un champ ; un nouveau champ a une valeur par défaut à la lecture. */
+  var FICHIER = 1;
+  function fichierSauvegarde(d, images) {
+    return { application: "PL-screen", fichier: FICHIER, format: FORMAT, exporte: new Date().toISOString(), donnees: normDonnees(d), images: images || [] };
+  }
+  /* lecture d'un fichier importé : { donnees, images, exporte } ou { erreur } ; jamais d'exception */
+  function lireSauvegarde(texteBrut) {
+    var o;
+    try { o = JSON.parse(texteBrut); } catch (e) { return { erreur: "illisible" }; }
+    if (!estObjet(o) || o.application !== "PL-screen" || !estObjet(o.donnees)) return { erreur: "pas-pl-screen" };
+    if (entier(o.fichier, 1, 1, 1e6) > FICHIER || entier(o.format, 1, 1, 1e6) > FORMAT || entier(o.donnees.version, 1, 1, 1e6) > FORMAT) return { erreur: "plus-recent" };
+    var images = liste(o.images).filter(function (im) {
+      return estObjet(im) && typeof im.id === "string" && /^[\w-]{1,40}$/.test(im.id) && typeof im.base64 === "string" && im.base64.length > 0 &&
+        /^image\/(png|jpeg|webp|gif)$/.test(im.type);
+    }).map(function (im) {
+      return { id: im.id, nom: texte(im.nom, "Image", 60), largeur: entier(im.largeur, 0, 0, 20000), hauteur: entier(im.hauteur, 0, 0, 20000),
+        ton: im.ton === "sombre" ? "sombre" : "", ajoute: horodatage(im.ajoute), type: im.type, base64: im.base64 };
+    });
+    var t = Date.parse(o.exporte);
+    return { donnees: normDonnees(migrer(o.donnees)), images: images, exporte: isFinite(t) ? t : 0 };
+  }
   function initiales(prenom) {
     return texte(prenom, "", 60).split(/[\s-]+/).filter(Boolean).map(function (m) { return m.charAt(0).toUpperCase() + "."; }).join("");
   }
@@ -652,7 +694,8 @@ var Donnees = (function () {
     charger: charger, enregistrer: enregistrer, vide: vide, normaliser: normDonnees,
     chargerPresents: chargerPresents, enregistrerPresents: enregistrerPresents, aujourdhui: aujourdhui,
     nouvelleClasse: nouvelleClasse, nouveauScreen: nouveauScreen, nouvelleEtape: nouvelleEtape,
-    nouveauWidget: nouveauWidget, copieScreen: copieScreen, nouveauModele: nouveauModele, initiales: initiales
+    nouveauWidget: nouveauWidget, copieScreen: copieScreen, nouveauModele: nouveauModele, initiales: initiales,
+    fichierSauvegarde: fichierSauvegarde, lireSauvegarde: lireSauvegarde
   };
 })();
 /* accès pour les tests et le débogage dans la console : window.PLScreenDonnees */
@@ -711,6 +754,7 @@ var Commun = (function () {
   function sauverMaintenant() {
     clearTimeout(minuterie); minuterie = null;
     var ok = Donnees.enregistrer(donnees);
+    if (ok) donnees.modifie = Date.now();
     if (!ok && !Donnees.etat.lectureSeule) {
       afficherAlerte("L’enregistrement a échoué" + NBSP + ": le navigateur refuse ou n’a plus de place. Les derniers changements seront perdus en fermant la page.");
     }
@@ -850,8 +894,213 @@ var Images = (function () {
       if (urls[id]) { URL.revokeObjectURL(urls[id]); delete urls[id]; }
     });
   }
+  /* pour le fichier de sauvegarde : chaque image en base64 (lecture asynchrone des blobs) */
+  function exporter() {
+    return pret.then(function () {
+      return Promise.all(liste.map(function (im) {
+        return new Promise(function (ok, ko) {
+          var r = new FileReader();
+          r.onload = function () { ok({ id: im.id, nom: im.nom, largeur: im.largeur, hauteur: im.hauteur, ton: im.ton, ajoute: im.ajoute, type: im.blob.type, base64: String(r.result).split(",")[1] || "" }); };
+          r.onerror = function () { ko(r.error); };
+          r.readAsDataURL(im.blob);
+        });
+      }));
+    });
+  }
+  /* images d'une sauvegarde : ajoutées si leur id n'est pas déjà dans la bibliothèque (rien n'est remplacé) ; renvoie le nombre ajouté */
+  function ajouterDepuis(images) {
+    if (!dispo || !db || !images.length) return Promise.resolve(0);
+    var neuves = images.filter(function (im) { return !trouver(im.id); }).map(function (im) {
+      var bin = atob(im.base64), oct = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) oct[i] = bin.charCodeAt(i);
+      return { id: im.id, nom: im.nom, blob: new Blob([oct], { type: im.type }), largeur: im.largeur, hauteur: im.hauteur, ton: im.ton, ajoute: im.ajoute || Date.now() };
+    });
+    if (!neuves.length) return Promise.resolve(0);
+    return transaction("readwrite", function (m) { neuves.forEach(function (im) { m.put(im); }); }).then(function () {
+      liste = liste.concat(neuves).sort(function (a, b) { return a.ajoute - b.ajoute; });
+      return neuves.length;
+    });
+  }
   return { pret: pret, liste: function () { return liste.slice(); }, trouver: trouver, url: url, importer: importer, retirer: retirer,
+    exporter: exporter, ajouterDepuis: ajouterDepuis,
     dispo: function () { return dispo; }, charge: function () { return charge; } };
+})();
+
+/* ---------- sauvegarde (phase 7) ----------
+   Section en bas de l'accueil. Exporter : un fichier JSON (format décrit dans Donnees.fichierSauvegarde), avec les
+   images de la bibliothèque. Importer : on lit le fichier, on montre ce qu'il contient, puis on choisit
+   « Ajouter à mes données » (nouvelles classes, rien d'effacé) ou « Remplacer mes données » (deux clics ;
+   les données d'avant sont gardées dans pl-screen-data-v1-avant-import pour pouvoir revenir en arrière).
+   Les images ne sont jamais effacées par un import : celles du fichier sont ajoutées si elles manquent.
+   Rappel en haut de l'accueil quand des changements n'ont pas été sauvegardés depuis plus de 7 jours.
+   Les présents du jour et les préférences ne sont pas dans le fichier. */
+var Sauvegarde = (function () {
+  var C = Commun, NBSP = C.NBSP, esc = C.esc, guil = C.guil;
+  var CLE_DATE = "pl-screen-derniere-sauvegarde", CLE_AVANT = "pl-screen-data-v1-avant-import", JOURS = 7;
+  var $ = function (id) { return document.getElementById(id); };
+  var section = $("sauvegarde"), zone = $("import-sauvegarde");
+  var lu = null, arme = "";
+
+  function dire(t) { C.dire(t, "statut-sauvegarde"); }
+  function derniere() { var n = Number(C.lirePref(CLE_DATE, "")); return isFinite(n) && n > 0 ? n : 0; }
+  function jour(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  function ilYa(t) {
+    var j = Math.round((jour(Date.now()) - jour(t)) / 864e5);
+    if (j <= 0) return "aujourd’hui";
+    if (j === 1) return "hier";
+    if (j < 14) return "il y a " + j + " jours";
+    if (j < 60) return "il y a " + Math.floor(j / 7) + " semaines";
+    return "il y a " + Math.floor(j / 30) + " mois";
+  }
+  function dateLongue(t) { try { return new Date(t).toLocaleDateString("fr-CH", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; } }
+  function compter(d, nbImages) {
+    var sc = 0; d.classes.forEach(function (c) { sc += c.screens.length; });
+    function n(k, mot, pl) { return k + " " + (k > 1 ? pl : mot); }
+    return n(d.classes.length, "classe", "classes") + ", " + n(sc, "screen", "screens") + ", " + n(d.modeles.length, "modèle", "modèles") +
+      (nbImages != null ? ", " + n(nbImages, "image", "images") : "");
+  }
+  function aRappeler() {
+    var d = C.donnees, t = derniere();
+    if (!d.classes.length && !d.modeles.length) return false;
+    if (t && d.modifie && d.modifie <= t) return false;
+    return !t || Date.now() - t > JOURS * 864e5;
+  }
+
+  function rendre() {
+    var t = derniere(), r = $("rappel-sauvegarde");
+    $("etat-sauvegarde").textContent = t ? "Dernière sauvegarde" + NBSP + ": " + ilYa(t) + " (" + dateLongue(t) + ")." : "Aucune sauvegarde exportée depuis cet ordinateur.";
+    var rap = aRappeler();
+    r.hidden = !rap;
+    if (rap) r.innerHTML = "<span>" + (t ? "Dernière sauvegarde " + ilYa(t) + ". Des changements ne sont pas encore sauvegardés." : "Tes classes ne sont que dans ce navigateur. Exporte une sauvegarde pour ne pas les perdre.") +
+      '</span><button type="button" data-s="exporter">Exporter maintenant</button>';
+    $("f-sauvegarde").disabled = Donnees.etat.lectureSeule;
+    var avant = lireAvant();
+    var h = "";
+    if (lu) {
+      h = '<div class="bilan"><p><strong>' + esc(lu.nom) + "</strong>" + (lu.exporte ? " · sauvegarde du " + dateLongue(lu.exporte) : "") + "</p>" +
+        "<p>Dans le fichier" + NBSP + ": " + compter(lu.donnees, lu.images.length) + ".</p>" +
+        '<div class="row"><button type="button" class="primary" data-s="ajouter">Ajouter à mes données</button>' +
+        '<button type="button" class="danger" data-s="remplacer">' + (arme === "remplacer" ? "Confirmer" + NBSP + ": remplacer mes données" : "Remplacer mes données") + "</button>" +
+        '<button type="button" data-s="annuler">Annuler</button></div>' +
+        '<p class="note">' + (arme === "remplacer" ? "Tes " + compter(C.donnees) + " seront remplacés par ceux du fichier. Tu pourras revenir en arrière juste après." :
+          "Ajouter garde tes classes et ajoute celles du fichier. Remplacer efface d’abord tes classes et tes modèles.") + "</p></div>";
+    } else if (avant) {
+      h = '<div class="bilan"><p class="note">Dernier import du ' + dateLongue(avant.date) + "." + NBSP + "</p>" +
+        '<div class="row"><button type="button" class="danger" data-s="revenir">' + (arme === "revenir" ? "Confirmer" + NBSP + ": revenir aux données d’avant" : "Revenir aux données d’avant l’import") + "</button>" +
+        '<button type="button" data-s="oublier">Garder l’import</button></div></div>';
+    }
+    zone.innerHTML = h;
+  }
+  function lireAvant() {
+    var b = C.lirePref(CLE_AVANT, "");
+    if (!b) return null;
+    try { var o = JSON.parse(b); return o && o.donnees ? o : null; } catch (e) { return null; }
+  }
+
+  /* ----- export ----- */
+  function exporter() {
+    C.sauverMaintenant();
+    dire("Préparation du fichier" + NBSP + "…");
+    Images.exporter().catch(function () { return []; }).then(function (images) {
+      var f = Donnees.fichierSauvegarde(C.donnees, images), d = new Date();
+      var nom = "pl-screen-sauvegarde-" + d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2) + ".json";
+      var u = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: "application/json" }));
+      var a = document.createElement("a");
+      a.href = u; a.download = nom; a.hidden = true;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
+      C.ecrirePref(CLE_DATE, String(Date.now()));
+      rendre();
+      dire("Sauvegarde exportée" + NBSP + ": " + nom + " (" + compter(C.donnees, images.length) + "). Le fichier est dans le dossier des téléchargements.");
+    });
+  }
+
+  /* ----- import ----- */
+  function lireFichier(fichier) {
+    arme = "";
+    if (fichier.size > 200e6) { lu = null; rendre(); dire("Fichier trop lourd pour une sauvegarde de PL-screen’."); return; }
+    var r = new FileReader();
+    r.onload = function () {
+      var res = Donnees.lireSauvegarde(String(r.result));
+      if (res.erreur) {
+        lu = null; rendre();
+        dire(res.erreur === "plus-recent" ? "Ce fichier vient d’une version plus récente de PL-screen’. Mets l’outil à jour avant de l’importer." :
+          res.erreur === "pas-pl-screen" ? "Ce fichier n’est pas une sauvegarde de PL-screen’." : "Fichier illisible" + NBSP + ": ce n’est pas une sauvegarde de PL-screen’.");
+        return;
+      }
+      res.nom = fichier.name; lu = res; rendre();
+      var b = zone.querySelector('[data-s="ajouter"]'); if (b) b.focus();
+      dire("Fichier lu" + NBSP + ": " + compter(res.donnees, res.images.length) + ". Choisis Ajouter ou Remplacer.");
+    };
+    r.onerror = function () { lu = null; rendre(); dire("Le fichier n’a pas pu être lu."); };
+    r.readAsText(fichier);
+  }
+  function apresImport(texte) {
+    C.sauverMaintenant();
+    Images.ajouterDepuis(lu.images).catch(function () { return -1; }).then(function (k) {
+      lu = null; arme = "";
+      Accueil.rendre();
+      rendre();
+      dire(texte + (k > 0 ? " " + k + (k > 1 ? " images ajoutées" : " image ajoutée") + " à la bibliothèque." : k < 0 ? " Les images n’ont pas pu être enregistrées dans ce navigateur." : ""));
+      $("f-sauvegarde").focus();
+    });
+  }
+  /* ajouter : chaque classe et chaque modèle du fichier reçoivent de nouveaux identifiants */
+  function ajouter() {
+    var d = C.donnees, noms = d.classes.map(function (c) { return c.nom; }), n = lu.donnees.classes.length;
+    lu.donnees.classes.forEach(function (c) {
+      var k = Donnees.nouvelleClasse(noms.indexOf(c.nom) >= 0 ? (c.nom + " (importée)").slice(0, 80) : c.nom);
+      k.eleves = c.eleves.slice(); k.affichage = c.affichage; k.archivee = c.archivee;
+      k.screens = c.screens.map(function (s) { var x = Donnees.copieScreen(s); x.archive = s.archive; return x; });
+      d.classes.push(k);
+    });
+    lu.donnees.modeles.forEach(function (m) { d.modeles.push(Donnees.nouveauModele(m.nom, m.description, m.screen)); });
+    apresImport(n + (n > 1 ? " classes ajoutées." : " classe ajoutée."));
+  }
+  /* remplacer : les données d'avant sont mises de côté ; l'objet en mémoire est modifié, jamais réaffecté */
+  function remplacer() {
+    var d = C.donnees;
+    try { localStorage.setItem(CLE_AVANT, JSON.stringify({ date: Date.now(), donnees: d })); }
+    catch (e) { arme = ""; rendre(); dire("Impossible de mettre de côté tes données actuelles (stockage plein)" + NBSP + ": rien n’a été remplacé."); return; }
+    d.classes.length = 0; d.modeles.length = 0;
+    Array.prototype.push.apply(d.classes, lu.donnees.classes);
+    Array.prototype.push.apply(d.modeles, lu.donnees.modeles);
+    apresImport("Données remplacées par celles du fichier.");
+  }
+  function revenir() {
+    var a = lireAvant(); if (!a) return;
+    var v = Donnees.normaliser(a.donnees), d = C.donnees;
+    d.classes.length = 0; d.modeles.length = 0;
+    Array.prototype.push.apply(d.classes, v.classes);
+    Array.prototype.push.apply(d.modeles, v.modeles);
+    try { localStorage.removeItem(CLE_AVANT); } catch (e) {}
+    C.sauverMaintenant(); arme = "";
+    Accueil.rendre(); rendre();
+    dire("Retour aux données d’avant l’import.");
+  }
+
+  section.addEventListener("change", function (e) {
+    if (e.target.id !== "f-sauvegarde") return;
+    var f = e.target.files && e.target.files[0];
+    if (f) lireFichier(f);
+    e.target.value = "";
+  });
+  function clic(e) {
+    var b = e.target.closest("[data-s]"); if (!b) return;
+    var a = b.dataset.s;
+    if (b.classList.contains("danger") && arme !== a) { arme = a; rendre(); var nb = zone.querySelector('[data-s="' + a + '"]'); if (nb) nb.focus(); return; }
+    if (a === "exporter") exporter();
+    else if (a === "ajouter" && lu) ajouter();
+    else if (a === "remplacer" && lu) remplacer();
+    else if (a === "annuler") { lu = null; arme = ""; rendre(); $("f-sauvegarde").focus(); dire("Import annulé."); }
+    else if (a === "revenir") revenir();
+    else if (a === "oublier") { try { localStorage.removeItem(CLE_AVANT); } catch (er) {} arme = ""; rendre(); $("f-sauvegarde").focus(); dire("Import gardé."); }
+  }
+  section.addEventListener("click", clic);
+  $("rappel-sauvegarde").addEventListener("click", clic);
+  section.addEventListener("keydown", function (e) { if (e.key === "Escape" && arme) { var a = arme; arme = ""; rendre(); var nb = zone.querySelector('[data-s="' + a + '"]'); if (nb) nb.focus(); } });
+
+  return { rendre: rendre };
 })();
 
 /* ---------- accueil (phase 2) ----------
@@ -997,6 +1246,7 @@ var Accueil = (function () {
   }
 
   function rendre(focus) {
+    Sauvegarde.rendre();          /* le rappel suit les changements faits sur l'accueil */
     var n = nbArchives();
     var ba = $("btn-archives");
     ba.textContent = vue.archives ? "← Retour aux classes" : "Archives" + (n ? " (" + n + ")" : "");
