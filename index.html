@@ -215,6 +215,35 @@ legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
 .panel .liste-w button{text-align:left;border-radius:12px;width:100%}
 .aide-clavier{margin-top:10px}
 kbd{font-family:var(--num);font-size:16px;border:1px solid var(--line-ctl);border-radius:6px;padding:0 5px}
+/* ---------- projection (phase 4) ----------
+   L'écran projeté seul, aussi grand que possible en 16:9. Les bandes autour sont noires (#000, aucune lumière
+   au beamer) : valeur en dur voulue, ce n'est pas une couleur d'interface. */
+body[data-vue="projection"]{padding:0;overflow:hidden;background:#000}
+body[data-vue="projection"] .page{max-width:none}
+body[data-vue="projection"] header,body[data-vue="projection"] footer,body[data-vue="projection"] #alerte{display:none!important}
+#projection{position:fixed;inset:0;display:grid;place-items:center;background:#000}
+#projection .stage{width:min(100vw,calc(100vh * 16 / 9));border-radius:0}
+#projection .w{cursor:default}
+#scene-p:focus{outline:none}
+#projection.repos:not(.dessin),#projection.repos:not(.dessin) *{cursor:none}
+.toile{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;touch-action:none}
+#projection.dessin .toile{pointer-events:auto;cursor:crosshair}
+.pastille{position:absolute;z-index:9;right:1.2cqw;bottom:1.2cqw;display:flex;gap:2px;align-items:center;padding:4px;border-radius:999px;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 4px 18px rgba(0,0,0,.2);transition:opacity .15s ease}
+.pastille.off{opacity:0;pointer-events:none}
+.pastille button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;border:none;background:transparent;color:var(--ink)}
+.pastille button:hover{background:var(--surface-2)}
+.pastille button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.pastille button[aria-disabled="true"]{opacity:.35;cursor:default}
+.pastille svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pastille svg.plein{fill:currentColor;stroke:none}
+.palette{display:flex;gap:2px;align-items:center;padding-right:4px;margin-right:2px;border-right:1px solid var(--line)}
+.palette button span{width:22px;height:22px;border-radius:50%;display:block;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--line-ctl)}
+.palette button[aria-pressed="true"]{background:var(--surface-2);color:var(--ink)}
+.palette button[aria-pressed="true"] span{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.pastille{transition:none}}
 footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
 @media (prefers-reduced-motion:reduce){.pl-mark{transition:none}.pl-logo:hover .pl-mark{transform:none}}
 </style>
@@ -268,6 +297,23 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       <aside class="panel" id="panneau" aria-label="Réglages du widget"></aside>
     </div>
     <p class="note aide-clavier" id="aide-grille">Clique sur un widget pour le choisir, glisse-le pour le déplacer, tire le coin pour l’agrandir. Au clavier&#8239;: <kbd>Tab</kbd> pour choisir, flèches pour déplacer, <kbd>Maj</kbd> + flèches pour redimensionner, <kbd>Suppr</kbd> pour retirer, <kbd>Échap</kbd> pour désélectionner.</p>
+  </section>
+  <section id="projection" aria-label="Projection" hidden>
+    <div class="stage" id="scene-p" tabindex="-1" role="region" aria-roledescription="écran projeté" aria-label="Écran projeté">
+      <div class="fond" id="fond-p"></div>
+      <div class="grille" id="grille-p"></div>
+      <canvas class="toile" id="toile" aria-label="Calque d’annotation"></canvas>
+      <div class="pastille" id="pastille" role="toolbar" aria-label="Commandes de projection">
+        <button type="button" data-p="reglages" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <span class="palette" id="palette" role="group" aria-label="Crayons" hidden></span>
+        <button type="button" data-p="annoter" aria-pressed="false" aria-label="Annoter" title="Annoter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
+        <button type="button" data-p="plein" aria-label="Plein écran" title="Plein écran" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+        <button type="button" data-p="precedente" aria-label="Étape précédente" title="Étape précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button type="button" data-p="lecture" aria-label="Lancer" title="Lancer"></button>
+        <button type="button" data-p="suivante" aria-label="Étape suivante" title="Étape suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+    </div>
+    <p class="sr" id="annonce-p" role="status" aria-live="polite"></p>
   </section>
   <footer>© 2026 Pauline Lentes · CC BY-NC 4.0</footer>
 </div>
@@ -597,10 +643,11 @@ var Commun = (function () {
   function marquerUsage(c, s) { var t = Date.now(); c.utilisee = t; if (s) s.utilise = t; }
   function metaScreen(s) { return (s.minute ? "Minuté" : "Pas à pas") + " · " + pluriel(s.etapes.length, "étape"); }
 
-  /* une seule vue visible : l'accueil ou les réglages d'un screen */
+  /* une seule vue visible : l'accueil, les réglages ou la projection d'un screen */
   function montrer(vue, titre) {
     $("accueil").hidden = vue !== "accueil";
     $("reglages").hidden = vue !== "reglages";
+    $("projection").hidden = vue !== "projection";
     document.body.dataset.vue = vue;
     document.title = titre ? titre + " · PL-screen’" : "PL-screen’";
     window.scrollTo(0, 0);
@@ -846,10 +893,7 @@ var Accueil = (function () {
         location.hash = "#reglages/" + id;      /* le routage (fin du script) ouvre les réglages */
         break;
       case "projeter":
-        trouve = trouverScreen(id); if (!trouve) return;
-        marquerUsage(trouve.classe, trouve.screen); sauver();
-        rendre(sel(a, id));
-        dire("La projection arrive à la phase 4.");
+        Projection.lancer(id, 0);
         break;
       case "plus":
         vue.plus[id] = !vue.plus[id]; rendre(sel(vue.plus[id] ? "dupliquer" : "plus", id)); break;
@@ -1006,11 +1050,13 @@ var Reglages = (function () {
   }
 
   /* ----- ouverture et sortie ----- */
-  function ouvrir(id) {
+  /* etapeVoulue (facultatif) : étape à régler, par exemple celle qu'on projetait */
+  function ouvrir(id, etapeVoulue) {
     var t = C.trouverScreen(id);
     if (!t) return false;
     if (etat.screen !== t.screen) { etat.cur = 0; etat.sel = null; etat.arme = ""; }
     etat.classe = t.classe; etat.screen = t.screen;
+    if (typeof etapeVoulue === "number") { etat.cur = etapeVoulue; etat.sel = null; }
     if (etat.cur >= etat.screen.etapes.length) etat.cur = 0;
     C.marquerUsage(t.classe, t.screen); sauver();
     C.montrer("reglages", t.screen.titre);
@@ -1035,16 +1081,18 @@ var Reglages = (function () {
   }
 
   /* ----- scène ----- */
-  function apercu(w) {
+  /* aperçu d'un widget : partagé avec la projection (s : screen, e : étape affichée).
+     Les éléments data-temps (minuteur) et data-heure (horloge) sont mis à jour en projection. */
+  function apercu(w, s, e) {
     var r = w.reglages || {};
     switch (w.type) {
       case "consigne":
         return '<div class="kind">Consigne</div><div class="big" style="font-size:3cqw">' + esc(r.titre || "Consigne") + "</div>" +
           (Array.isArray(r.lignes) && r.lignes.length ? "<ol>" + r.lignes.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ol>" : "");
       case "minuteur":
-        var min = r.source === "propre" || !etat.screen.minute ? (Number(r.minutes) || 5) : Math.round(etape().duree / 60);
-        return '<div class="kind">Minuteur · ' + (r.source === "propre" || !etat.screen.minute ? "durée propre" : "durée de l’étape") + '</div><div class="big">' + min + ":00</div>";
-      case "horloge": return '<div class="kind">Horloge</div><div class="big">8:15</div>';
+        var propre = minuteurPropre(w, s), min = propre ? dureePropre(w) / 60 : Math.round(e.duree / 60);
+        return '<div class="kind">Minuteur · ' + (propre ? "durée propre" : "durée de l’étape") + '</div><div class="big" data-temps>' + min + ":00</div>";
+      case "horloge": return '<div class="kind">Horloge</div><div class="big" data-heure>' + heure() + "</div>";
       case "mode": return '<div class="kind">Mode de travail</div><div class="big">' + esc(r.texte || "Seul·e") + "</div>";
       case "feu": return '<div class="kind">Feu</div><div class="feu" aria-hidden="true"><span></span><span></span><span class="on"></span></div>';
       case "groupes": return '<div class="kind">Groupes de ' + (Number(r.taille) || 2) + '</div><div>Élèves présents de la classe</div>';
@@ -1057,18 +1105,26 @@ var Reglages = (function () {
     }
     return "";
   }
+  /* un minuteur compte sa propre durée s'il le demande, ou si le déroulé est pas à pas (pas de durée d'étape) */
+  function minuteurPropre(w, s) { return (w.reglages || {}).source === "propre" || !s.minute; }
+  function dureePropre(w) { var m = Math.round(Number((w.reglages || {}).minutes)); return (isFinite(m) && m >= 1 ? Math.min(m, 180) : 5) * 60; }
+  function heure() { var d = new Date(); return d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2); }
+  /* fond, ton et aspect d'une étape, posés sur un élément .stage (réglages ou projection) */
+  function habiller(sc, fondEl, e) {
+    var f = parId(FONDS, e.fond) || FONDS[0], c = parId(COULEURS, e.couleur) || COULEURS[0];
+    sc.dataset.style = e.style;
+    sc.dataset.ton = f.ton;
+    sc.style.setProperty("--wbg", c.fond);
+    sc.style.setProperty("--wink", c.encre);
+    fondEl.dataset.fond = f.id;
+  }
   function placer(el, w) {
     el.style.gridColumn = (w.x + 1) + " / span " + w.w;
     el.style.gridRow = (w.y + 1) + " / span " + w.h;
     el.setAttribute("aria-label", resumeW(w) + (trouverW(w.id) && trouverW(w.id).garde ? ", gardé sur toutes les étapes" : "") + ", " + libellePos(w));
   }
   function rendreScene() {
-    var e = etape(), f = parId(FONDS, e.fond) || FONDS[0], c = parId(COULEURS, e.couleur) || COULEURS[0];
-    scene.dataset.style = e.style;
-    scene.dataset.ton = f.ton;
-    scene.style.setProperty("--wbg", c.fond);
-    scene.style.setProperty("--wink", c.encre);
-    $("fond").dataset.fond = f.id;
+    habiller(scene, $("fond"), etape());
     var focusId = document.activeElement && document.activeElement.classList.contains("w") ? document.activeElement.dataset.id : null;
     grille.innerHTML = "";
     affiches().forEach(function (x, rang) {
@@ -1078,7 +1134,7 @@ var Reglages = (function () {
       el.tabIndex = 0;
       el.style.zIndex = rang + 1;
       el.setAttribute("aria-describedby", "aide-grille");
-      el.innerHTML = apercu(x.w) + (x.garde ? '<span class="badge" aria-hidden="true">gardé</span>' : "") + '<span class="handle" aria-hidden="true"></span>';
+      el.innerHTML = apercu(x.w, etat.screen, etape()) + (x.garde ? '<span class="badge" aria-hidden="true">gardé</span>' : "") + '<span class="handle" aria-hidden="true"></span>';
       grille.appendChild(el);
       placer(el, x.w);
     });
@@ -1400,7 +1456,7 @@ var Reglages = (function () {
     var b = e.target.closest("[data-r]"); if (!b) return;
     var r = b.dataset.r;
     if (r === "accueil") { C.sauverMaintenant(); location.hash = ""; }
-    else if (r === "projeter") dire("La projection arrive à la phase 4.");
+    else if (r === "projeter") { C.sauverMaintenant(); Projection.lancer(etat.screen.id, etat.cur); }
     else if (r === "ajouter-etape") {
       var en = etape(), n = Donnees.nouvelleEtape("Étape " + (etat.screen.etapes.length + 1), 600);
       n.fond = en.fond; n.style = en.style; n.couleur = en.couleur;
@@ -1416,16 +1472,265 @@ var Reglages = (function () {
     if (document.body.dataset.vue === "reglages") $("statut-reglages").textContent = ok ? "Enregistré" : (Donnees.etat.lectureSeule ? "Non enregistré (lecture seule)" : "Non enregistré");
   });
 
-  return { ouvrir: ouvrir, idOuvert: idOuvert };
+  return { ouvrir: ouvrir, idOuvert: idOuvert, apercu: apercu, habiller: habiller, resume: resumeW,
+    minuteurPropre: minuteurPropre, dureePropre: dureePropre, heure: heure };
 })();
 
-/* ---------- routage : #reglages/<id> ouvre les réglages d'un screen ; sinon l'accueil ----------
-   L'adresse garde l'écran ouvert au rechargement, et le bouton Retour du navigateur revient à l'accueil. */
+/* ---------- projection (phase 4) ----------
+   L'écran projeté seul, en plein écran quand on clique sur « Projeter » (le plein écran doit être demandé
+   pendant le clic : lancer() est appelé directement par les boutons, avant le changement d'adresse).
+   Pastille en bas à droite : réglages, annoter, (plein écran s'il a été quitté), étape précédente,
+   lecture/pause, étape suivante. Elle apparaît quand la souris bouge ou au toucher, et se cache après 2,5 s
+   avec le curseur ; les flèches et la télécommande (PageUp/PageDown) changent d'étape sans la montrer.
+   Échap : le navigateur quitte d'abord le plein écran ; un second Échap revient aux réglages.
+   Minuté : à la fin de la durée d'une étape, passage automatique à la suivante ; arrêt à la dernière.
+   Pas à pas : lecture/pause ne fait tourner que les minuteurs.
+   Les widgets gardés ne sont jamais reconstruits au changement d'étape (le lecteur vidéo de la phase 5
+   en dépend) : on retire et on ajoute seulement les widgets propres aux étapes, sans déplacer les autres. */
+var Projection = (function () {
+  var C = Commun, NBSP = C.NBSP;
+  var $ = function (id) { return document.getElementById(id); };
+  var section = $("projection"), scene = $("scene-p"), grille = $("grille-p"), toile = $("toile"), pastille = $("pastille"), palette = $("palette");
+  var ctx = toile.getContext("2d");
+  var STYLOS = [{ id: "ink", nom: "Encre" }, { id: "accent", nom: "Sauge" }, { id: "danger", nom: "Rouge" }, { id: "mark", nom: "Jaune" }];
+  var ICONE_LECTURE = '<svg class="plein" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
+  var ICONE_PAUSE = '<svg class="plein" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>';
+
+  /* ecoule : millisecondes écoulées dans l'étape ; propres : minuteurs à durée propre (id → ms écoulées) */
+  var etat = { ouvert: false, classe: null, screen: null, cur: 0, marche: false, ecoule: 0, propres: {}, dessin: false, stylo: "ink" };
+  var tic = null, dernier = 0, cache = null, trace = null;
+
+  function etape() { return etat.screen.etapes[etat.cur]; }
+  function annoncer(t) { C.dire(t, "annonce-p"); }
+  function fmt(ms) { var s = Math.ceil(Math.max(0, ms) / 1000); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+  function affiches() {
+    var l = etape().widgets.map(function (w) { return { w: w, garde: false }; })
+      .concat(etat.screen.gardes.map(function (w) { return { w: w, garde: true }; }));
+    return l.map(function (x, i) { x.i = i; return x; }).sort(function (a, b) { return a.w.z - b.w.z || a.i - b.i; });
+  }
+  function libelleEtape() { return "Étape " + (etat.cur + 1) + " sur " + etat.screen.etapes.length + NBSP + ": " + etape().nom; }
+
+  /* ----- ouverture, fermeture ----- */
+  function ouvrir(id, depart) {
+    var t = C.trouverScreen(id);
+    if (!t) return false;
+    if (etat.ouvert && etat.screen === t.screen) return true;
+    etat.ouvert = true; etat.classe = t.classe; etat.screen = t.screen;
+    etat.cur = typeof depart === "number" && depart >= 0 && depart < t.screen.etapes.length ? depart : 0;
+    etat.marche = false; etat.ecoule = 0; etat.propres = {}; etat.dessin = false;
+    C.marquerUsage(t.classe, t.screen); C.sauver();
+    grille.innerHTML = "";
+    C.montrer("projection", t.screen.titre);
+    rendre(); rendrePastille(); rendrePalette();
+    redimensionnerToile(true);
+    dernier = Date.now(); clearInterval(tic); tic = setInterval(tictac, 250);
+    reveiller();
+    /* focus sur l'écran (et non sur un bouton de la pastille, qui la garderait affichée) ; Tab mène à la pastille */
+    scene.focus({ preventScroll: true });
+    annoncer(libelleEtape() + ". " + (etat.screen.minute ? "Déroulé minuté, en pause." : "Pas à pas."));
+    return true;
+  }
+  /* appelé par les boutons « Projeter » : vue affichée et plein écran demandés pendant le clic */
+  function lancer(id, depart) {
+    if (!ouvrir(id, depart)) return;
+    pleinEcran();
+    if (location.hash !== "#projection/" + id) location.hash = "#projection/" + id;
+  }
+  function pleinEcran() {
+    try { var p = section.requestFullscreen && section.requestFullscreen(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+  function quitterPleinEcran() {
+    try { if (document.fullscreenElement) { var p = document.exitFullscreen(); if (p && p.catch) p.catch(function () {}); } } catch (e) {}
+  }
+  function fermer() {
+    if (!etat.ouvert) return;
+    etat.ouvert = false; etat.marche = false; etat.dessin = false;
+    clearInterval(tic); tic = null; clearTimeout(cache);
+    section.classList.remove("repos", "dessin");
+    quitterPleinEcran();
+    effacerToile();
+    grille.innerHTML = "";
+  }
+  function versReglages() {
+    var id = etat.screen.id, cur = etat.cur;
+    fermer();
+    Reglages.ouvrir(id, cur);
+    location.hash = "#reglages/" + id;
+  }
+
+  /* ----- rendu : on garde les éléments existants (jamais déplacés), on retire ceux qui ne sont plus affichés ----- */
+  function rendre() {
+    var e = etape(), vis = affiches(), voulus = {};
+    Reglages.habiller(scene, $("fond-p"), e);
+    vis.forEach(function (x) { voulus[x.w.id] = true; });
+    Array.prototype.slice.call(grille.children).forEach(function (el) { if (!voulus[el.dataset.id]) grille.removeChild(el); });
+    vis.forEach(function (x, rang) {
+      var el = grille.querySelector('[data-id="' + x.w.id + '"]');
+      if (!el) {
+        el = document.createElement("div");
+        el.className = "w " + x.w.type;
+        el.dataset.id = x.w.id;
+        el.innerHTML = Reglages.apercu(x.w, etat.screen, e);
+        grille.appendChild(el);
+      }
+      el.style.zIndex = rang + 1;
+      el.style.gridColumn = (x.w.x + 1) + " / span " + x.w.w;
+      el.style.gridRow = (x.w.y + 1) + " / span " + x.w.h;
+      el.setAttribute("aria-label", Reglages.resume(x.w));
+    });
+    scene.setAttribute("aria-label", "Écran projeté, " + libelleEtape());
+    majTemps();
+  }
+  function trouverAffiche(id) {
+    return etape().widgets.filter(function (w) { return w.id === id; })[0] || etat.screen.gardes.filter(function (w) { return w.id === id; })[0];
+  }
+  function restePropre(w) { return Reglages.dureePropre(w) * 1000 - (etat.propres[w.id] || 0); }
+  function resteEtape() { return etape().duree * 1000 - etat.ecoule; }
+  function majTemps() {
+    Array.prototype.forEach.call(grille.querySelectorAll("[data-temps]"), function (n) {
+      var w = trouverAffiche(n.closest(".w").dataset.id); if (!w) return;
+      n.textContent = fmt(Reglages.minuteurPropre(w, etat.screen) ? restePropre(w) : resteEtape());
+    });
+    var h = Reglages.heure();
+    Array.prototype.forEach.call(grille.querySelectorAll("[data-heure]"), function (n) { if (n.textContent !== h) n.textContent = h; });
+  }
+
+  /* ----- minutage : chaque tic ajoute le temps réellement écoulé (juste même si le navigateur ralentit les tics) ----- */
+  function tictac() {
+    var maintenant = Date.now(), dt = maintenant - dernier;
+    dernier = maintenant;
+    if (etat.marche) {
+      etat.ecoule += dt;
+      affiches().forEach(function (x) {
+        if (x.w.type === "minuteur" && Reglages.minuteurPropre(x.w, etat.screen)) etat.propres[x.w.id] = Math.min(Reglages.dureePropre(x.w) * 1000, (etat.propres[x.w.id] || 0) + dt);
+      });
+      if (etat.screen.minute && etat.ecoule >= etape().duree * 1000) {
+        if (etat.cur < etat.screen.etapes.length - 1) { aller(etat.cur + 1); return; }
+        etat.ecoule = etape().duree * 1000; etat.marche = false;
+        rendrePastille(); annoncer("Fin du déroulé.");
+      }
+    }
+    majTemps();
+  }
+  function aller(i) {
+    if (i < 0 || i >= etat.screen.etapes.length || i === etat.cur) return;
+    /* les minuteurs propres des widgets d'étape repartent de zéro ; ceux des widgets gardés continuent */
+    etape().widgets.forEach(function (w) { delete etat.propres[w.id]; });
+    etat.cur = i; etat.ecoule = 0;
+    effacerToile();
+    rendre(); rendrePastille();
+    annoncer(libelleEtape() + ".");
+  }
+  function lecture() {
+    etat.marche = !etat.marche;
+    if (etat.marche && etat.screen.minute && etat.ecoule >= etape().duree * 1000) etat.ecoule = 0;   /* relancer la dernière étape terminée */
+    dernier = Date.now();
+    rendrePastille();
+    annoncer(etat.marche ? "Lancé." : "En pause.");
+  }
+
+  /* ----- pastille ----- */
+  function rendrePastille() {
+    var n = etat.screen.etapes.length, b = function (k) { return pastille.querySelector('[data-p="' + k + '"]'); };
+    b("precedente").hidden = b("suivante").hidden = n < 2;
+    b("precedente").setAttribute("aria-disabled", String(etat.cur === 0));
+    b("suivante").setAttribute("aria-disabled", String(etat.cur === n - 1));
+    var lib = etat.marche ? "Pause" : (etat.screen.minute ? "Lancer le déroulé" : "Lancer les minuteurs");
+    b("lecture").innerHTML = etat.marche ? ICONE_PAUSE : ICONE_LECTURE;
+    b("lecture").setAttribute("aria-label", lib); b("lecture").title = lib;
+    b("annoter").setAttribute("aria-pressed", String(etat.dessin));
+    b("plein").hidden = !!document.fullscreenElement || !document.fullscreenEnabled;
+  }
+  function rendrePalette() {
+    palette.hidden = !etat.dessin;
+    palette.innerHTML = STYLOS.map(function (p) {
+      return '<button type="button" data-stylo="' + p.id + '" aria-pressed="' + (etat.stylo === p.id) + '" aria-label="Crayon ' + p.nom + '" title="' + p.nom + '"><span style="background:var(--' + p.id + ')"></span></button>';
+    }).join("") + '<button type="button" data-p="effacer" aria-label="Tout effacer" title="Tout effacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button>';
+  }
+  /* visible au mouvement ; cachée après 2,5 s, sauf pendant l'annotation ou si le clavier est dans la pastille */
+  function reveiller() {
+    pastille.classList.remove("off"); section.classList.remove("repos");
+    clearTimeout(cache);
+    cache = setTimeout(function () {
+      if (!etat.ouvert || etat.dessin || pastille.querySelector(":focus-visible")) return;
+      pastille.classList.add("off"); section.classList.add("repos");
+    }, 2500);
+  }
+  section.addEventListener("mousemove", function () { if (etat.ouvert) reveiller(); });
+  section.addEventListener("pointerdown", function () { if (etat.ouvert) reveiller(); });
+  pastille.addEventListener("focusin", function () { if (etat.ouvert) reveiller(); });
+  pastille.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.stylo) { etat.stylo = b.dataset.stylo; rendrePalette(); var nb = palette.querySelector('[data-stylo="' + etat.stylo + '"]'); if (nb) nb.focus(); return; }
+    switch (b.dataset.p) {
+      case "reglages": versReglages(); break;
+      case "annoter":
+        etat.dessin = !etat.dessin; section.classList.toggle("dessin", etat.dessin);
+        rendrePastille(); rendrePalette(); reveiller();
+        annoncer(etat.dessin ? "Annotation activée. Dessine sur l’écran." : "Annotation désactivée.");
+        break;
+      case "effacer": effacerToile(); annoncer("Annotations effacées."); break;
+      case "plein": pleinEcran(); break;
+      case "precedente": aller(etat.cur - 1); break;
+      case "suivante": aller(etat.cur + 1); break;
+      case "lecture": lecture(); break;
+    }
+  });
+
+  /* ----- clavier : flèches et télécommande sans montrer la pastille ; Échap hors plein écran → réglages ----- */
+  document.addEventListener("keydown", function (e) {
+    if (!etat.ouvert || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); aller(etat.cur + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); aller(etat.cur - 1); }
+    else if (e.key === "Escape" && !document.fullscreenElement) { e.preventDefault(); versReglages(); }
+  });
+  document.addEventListener("fullscreenchange", function () { if (etat.ouvert) { rendrePastille(); redimensionnerToile(false); } });
+  window.addEventListener("resize", function () { if (etat.ouvert) redimensionnerToile(false); });
+
+  /* ----- annotation : calque libre, non enregistré, effacé au changement d'étape ----- */
+  function couleurStylo() { return getComputedStyle(document.documentElement).getPropertyValue("--" + etat.stylo).trim() || "#253433"; }
+  function redimensionnerToile(vider) {
+    var r = toile.getBoundingClientRect(), d = window.devicePixelRatio || 1, ancien = null;
+    if (!vider && toile.width > 1) { ancien = document.createElement("canvas"); ancien.width = toile.width; ancien.height = toile.height; ancien.getContext("2d").drawImage(toile, 0, 0); }
+    toile.width = Math.max(1, Math.round(r.width * d)); toile.height = Math.max(1, Math.round(r.height * d));
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (ancien) ctx.drawImage(ancien, 0, 0, toile.width, toile.height);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function effacerToile() { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, toile.width, toile.height); ctx.restore(); }
+  function point(e) { var r = toile.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  toile.addEventListener("pointerdown", function (e) {
+    if (!etat.dessin) return;
+    var p = point(e), r = toile.getBoundingClientRect();
+    trace = true;
+    try { toile.setPointerCapture(e.pointerId); } catch (er) {}
+    ctx.strokeStyle = couleurStylo(); ctx.lineWidth = Math.max(3, r.width / 220); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] + .01, p[1] + .01); ctx.stroke();
+    e.preventDefault();
+  });
+  toile.addEventListener("pointermove", function (e) { if (!trace) return; var p = point(e); ctx.lineTo(p[0], p[1]); ctx.stroke(); });
+  function finTrace() { trace = null; }
+  toile.addEventListener("pointerup", finTrace);
+  toile.addEventListener("pointercancel", finTrace);
+
+  return { ouvrir: ouvrir, lancer: lancer, fermer: fermer, estOuvert: function () { return etat.ouvert; } };
+})();
+
+/* ---------- routage ----------
+   #reglages/<id> : réglages d'un screen ; #projection/<id> : projection (sans plein écran au rechargement,
+   le navigateur l'exige pendant un clic) ; sinon l'accueil. L'adresse garde l'écran ouvert au rechargement,
+   et le bouton Retour du navigateur revient en arrière. */
 (function () {
   var precedent = "";
   function route() {
-    var m = /^#reglages\/([\w-]+)$/.exec(location.hash);
-    if (m && Reglages.ouvrir(m[1])) { precedent = m[1]; return; }
+    var m = /^#(reglages|projection)\/([\w-]+)$/.exec(location.hash);
+    if (m && m[1] === "projection") {
+      if (Projection.ouvrir(m[2])) { precedent = m[2]; return; }
+    } else {
+      Projection.fermer();
+      if (m && Reglages.ouvrir(m[2])) { precedent = m[2]; return; }
+    }
+    Projection.fermer();
     if (m) history.replaceState(null, "", location.pathname + location.search);
     Commun.montrer("accueil");
     Accueil.rendre(precedent ? Accueil.sel("regler", precedent) : null);
