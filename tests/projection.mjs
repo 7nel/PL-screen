@@ -1,0 +1,110 @@
+// Tests de la projection (phase 4). Chrome sans fenêtre, profil jetable, données fictives.
+// Lancer : python3 -m http.server 8790 (dans le dossier PL-screen), puis node tests/projection.mjs [dossier-captures]
+// Les étapes durent 2 secondes pour tester le passage automatique (l'interface impose au moins 1 minute).
+import { withChrome, suite, sleep } from "../../direction-artistique/cdp.mjs";
+const T = suite("PL-screen’ phase 4 : projection");
+const U = process.env.PLSCREEN || "http://localhost:8790/";
+const CAPT = process.argv[2] || "";
+const D = "window.PLScreenDonnees";
+const etapeP = `(document.getElementById("scene-p").getAttribute("aria-label")||"").match(/Étape (\\d+) sur/)?.[1]`;
+const off = `document.getElementById("pastille").classList.contains("off")`;
+await withChrome(async (p) => {
+  await p.goto(U, { wait: 900 });
+  await p.ev(`(()=>{localStorage.clear();const D=${D};const d=D.charger();const c=D.nouvelleClasse("9e A");
+    const W=(type,x,y,w,h,r)=>({type,x,y,w,h,reglages:r||{}});
+    const s=D.copieScreen({titre:"Minuté",minute:true,gardes:[W("horloge",9,0,3,2),W("minuteur",0,6,4,2,{source:"propre",minutes:1})],etapes:[
+      {nom:"Un",duree:2,widgets:[W("consigne",0,0,6,4,{titre:"Étape un"}),W("minuteur",6,2,5,3,{source:"etape"})]},
+      {nom:"Deux",duree:2,widgets:[W("consigne",0,0,6,4,{titre:"Étape deux"})]},
+      {nom:"Trois",duree:2,fond:"profond",style:"verre",widgets:[W("mode",0,0,4,2,{texte:"Silence"})]}]});
+    const s2=D.copieScreen({titre:"Pas à pas",minute:false,gardes:[],etapes:[{nom:"Seule",duree:600,widgets:[W("minuteur",0,0,5,3,{minutes:1})]}]});
+    c.screens.push(s,s2);d.classes.push(c);D.enregistrer(d)})()`);
+  await p.goto(U + "?p", { wait: 900 });
+  const ids = await p.ev(`${D}.charger().classes[0].screens.map(s=>s.id)`);
+  // vrai clic souris sur « Projeter ». Chrome sans fenêtre refuse tout plein écran (« not granted ») :
+  // on vérifie donc que la demande part pendant le clic, avec une activation utilisateur valide.
+  await p.ev(`(()=>{const o=Element.prototype.requestFullscreen;window.__fs=null;Element.prototype.requestFullscreen=function(){window.__fs={id:this.id,actif:navigator.userActivation.isActive};return o.call(this)}})()`);
+  const b = await p.ev(`(()=>{const r=document.querySelector('button[data-a="projeter"][data-id="${ids[0]}"]').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
+  await p.mouse(b.x, b.y); await sleep(500);
+  T.ok("Projeter : vue projection, adresse #projection/…", (await p.ev(`!document.getElementById("projection").hidden && location.hash==="#projection/${ids[0]}"`)));
+  const fs = await p.ev(`window.__fs`);
+  T.ok("plein écran demandé pendant le clic, sur #projection", fs && fs.id === "projection" && fs.actif === true, JSON.stringify(fs));
+  T.ok("en-tête et pied de page masqués", await p.ev(`getComputedStyle(document.querySelector("header")).display==="none" && getComputedStyle(document.querySelector("footer")).display==="none"`));
+  T.ok("étape 1, minuteur d’étape à 0:02, pastille visible", (await p.ev(etapeP)) === "1" && (await p.ev(`[...document.querySelectorAll('#grille-p .w.minuteur')].find(e=>e.textContent.includes("durée de l’étape")).querySelector("[data-temps]").textContent`)) === "0:02" && !(await p.ev(off)));
+  T.ok("lecture : « Lancer le déroulé »", (await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`)) === "Lancer le déroulé");
+  await sleep(2900);
+  T.ok("pastille cachée après 2,5 s, curseur caché", (await p.ev(off)) && (await p.ev(`document.getElementById("projection").classList.contains("repos")`)));
+  // flèches et télécommande sans montrer la pastille
+  const garde = await p.ev(`(()=>{const e=document.querySelector('#grille-p .w.horloge');e.dataset.marque="1";return !!e})()`);
+  await p.right(); await sleep(150);
+  T.ok("flèche droite : étape 2, pastille toujours cachée", (await p.ev(etapeP)) === "2" && (await p.ev(off)));
+  T.ok("widget gardé non reconstruit au changement d’étape", garde && (await p.ev(`document.querySelector('#grille-p .w.horloge').dataset.marque==="1"`)));
+  T.ok("widgets de l’étape remplacés", (await p.ev(`[...document.querySelectorAll('#grille-p .w.consigne')].map(e=>e.textContent).join()`)).includes("Étape deux"));
+  await p.key("PageUp", "PageUp", 33); await sleep(150);
+  T.ok("PageUp (télécommande) : étape 1", (await p.ev(etapeP)) === "1" && (await p.ev(off)));
+  await p.key("PageDown", "PageDown", 34); await p.key("PageUp", "PageUp", 33); await sleep(100);
+  // souris : la pastille revient
+  await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 300, y: 300 }); await sleep(100);
+  T.ok("mouvement de souris : pastille visible", !(await p.ev(off)));
+  // minuté : passage automatique, arrêt à la dernière étape
+  await p.click('[data-p="lecture"]'); await sleep(1200);
+  const t1 = await p.ev(`[...document.querySelectorAll('#grille-p .w.minuteur')].find(e=>e.textContent.includes("durée de l’étape"))?.querySelector("[data-temps]").textContent`);
+  T.ok("lancé : le minuteur d’étape descend", t1 === "0:01", t1);
+  await sleep(1400);
+  T.ok("fin de durée : passage automatique à l’étape 2", (await p.ev(etapeP)) === "2");
+  await sleep(2400);
+  T.ok("passage automatique à l’étape 3", (await p.ev(etapeP)) === "3");
+  T.ok("étape 3 : fond profond, aspect verre", await p.ev(`document.getElementById("fond-p").dataset.fond==="profond" && document.getElementById("scene-p").dataset.style==="verre"`));
+  await sleep(2400);
+  T.ok("dernière étape : arrêt (lecture repasse à « Lancer le déroulé »), on reste à l’étape 3", (await p.ev(etapeP)) === "3" && (await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`)) === "Lancer le déroulé");
+  T.ok("annonce « Fin du déroulé. »", (await p.text("#annonce-p")) === "Fin du déroulé.");
+  const tg = await p.ev(`[...document.querySelectorAll('#grille-p .w.minuteur')].find(e=>e.textContent.includes("durée propre"))?.querySelector("[data-temps]").textContent`);
+  T.ok("minuteur gardé (durée propre 1 min) : a tourné ~6 s et continue d’une étape à l’autre", tg === "0:54" || tg === "0:53" || tg === "0:55", tg);
+  // annotation
+  await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 300, y: 300 });
+  await p.click('[data-p="annoter"]'); await sleep(100);
+  T.ok("Annoter : bouton pressé, palette de 4 crayons + effacer", (await p.ev(`document.querySelector('[data-p="annoter"]').getAttribute("aria-pressed")`)) === "true" && (await p.ev(`document.querySelectorAll("#palette [data-stylo]").length`)) === 4 && !(await p.ev(`document.getElementById("palette").hidden`)));
+  const tr = (type, x, y) => p.send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+  await tr("mousePressed", 200, 200); await tr("mouseMoved", 400, 260); await tr("mouseMoved", 500, 300); await tr("mouseReleased", 500, 300); await sleep(100);
+  const encre = `(()=>{const c=document.getElementById("toile");const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n})()`;
+  T.ok("tracer à la souris dessine sur le calque", (await p.ev(encre)) > 100);
+  await sleep(3000);
+  T.ok("pendant l’annotation, la pastille reste visible", !(await p.ev(off)));
+  await p.key("ArrowLeft", "ArrowLeft", 37); await sleep(150);
+  T.ok("changement d’étape : annotations effacées", (await p.ev(encre)) === 0);
+  await p.click('[data-p="annoter"]');
+  // Échap : quitter le plein écran puis revenir aux réglages
+  await p.ev(`document.exitFullscreen && document.fullscreenElement && document.exitFullscreen()`); await sleep(300);
+  T.ok("hors plein écran : bouton « Plein écran » proposé", await p.ev(`!document.querySelector('[data-p="plein"]').hidden`));
+  await p.esc(); await sleep(300);
+  T.ok("Échap hors plein écran : réglages, à l’étape projetée (2)", (await p.ev(`!document.getElementById("reglages").hidden && location.hash==="#reglages/${ids[0]}"`)) && (await p.ev(`document.querySelector('[data-etape="1"]').getAttribute("aria-pressed")`)) === "true");
+  // depuis les réglages : Projeter démarre à l’étape réglée
+  await p.click('[data-etape="2"]');
+  const pr = await p.ev(`(()=>{const r=document.querySelector('[data-r="projeter"]').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
+  await p.mouse(pr.x, pr.y); await sleep(400);
+  T.ok("Projeter depuis les réglages : étape réglée (3)", (await p.ev(etapeP)) === "3");
+  await p.click('[data-p="reglages"]'); await sleep(300);
+  T.ok("roue crantée : retour aux réglages, plein écran quitté", (await p.ev(`!document.getElementById("reglages").hidden && !document.fullscreenElement`)));
+  // rechargement en projection
+  await p.goto(U + "?r#projection/" + ids[0], { wait: 900 });
+  T.ok("rechargement : projection ouverte, sans plein écran", (await p.ev(`!document.getElementById("projection").hidden && !document.fullscreenElement && !document.querySelector('[data-p="plein"]').hidden`)));
+  await p.ev("history.back()"); await sleep(300);
+  T.ok("Retour du navigateur : quitte la projection", await p.ev(`document.getElementById("projection").hidden`));
+  // pas à pas, une seule étape
+  await p.goto(U + "?s#projection/" + ids[1], { wait: 900 });
+  T.ok("pas à pas : « Lancer les minuteurs », flèches d’étape masquées (1 étape)", (await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`)) === "Lancer les minuteurs" && (await p.ev(`document.querySelector('[data-p="suivante"]').hidden`)));
+  await p.click('[data-p="lecture"]'); await sleep(1300);
+  T.ok("pas à pas : le minuteur tourne", (await p.ev(`document.querySelector('#grille-p [data-temps]').textContent`)) === "0:59");
+  await p.click('[data-p="lecture"]'); await sleep(1100);
+  T.ok("pause : le minuteur s’arrête", (await p.ev(`document.querySelector('#grille-p [data-temps]').textContent`)) === "0:59");
+  // clavier dans la pastille
+  await p.ev(`document.querySelector('[data-p="lecture"]').focus()`); await p.tab(); await sleep(50);
+  T.ok("Tab : focus visible dans la pastille, qui reste affichée", await p.ev(`document.getElementById("pastille").contains(document.activeElement)`));
+  T.ok("0 erreur console", p.errors.length === 0, JSON.stringify(p.errors));
+  for (const [w, h] of [[1440, 900], [500, 900]]) for (const scheme of ["light", "dark"]) {
+    await p.goto(U + "?c#projection/" + ids[0], { w, h, scheme, wait: 800 });
+    if (w === 1440 && scheme === "light") { await sleep(2800); T.ok("après rechargement aussi, la pastille se cache", await p.ev(off)); await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 200, y: 200 }); }
+    T.ok(`${w} px ${scheme} : pas de défilement`, !(await p.ev("document.documentElement.scrollWidth>innerWidth || document.documentElement.scrollHeight>innerHeight")));
+    if (CAPT) await p.shot(`${CAPT}/projection-${w}-${scheme}.png`);
+  }
+});
+T.fin();
