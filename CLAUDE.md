@@ -1,0 +1,107 @@
+# CLAUDE.md — PL-screen’
+
+Ce fichier guide Claude Code pour travailler sur ce dépôt. Il complète la charte commune `../CLAUDE.md` (v2.2) et déclare les écarts de ce projet. Langue du projet : **français** (interface, commentaires, commits, README). Réponds et commente en français.
+
+## Vue d'ensemble
+
+**PL-screen’** est un outil de classe à projeter, inspiré de Classroomscreen, qui garde la spécificité du déroulé de PL-planif’ : un **écran projeté composé de widgets** posés sur une grille aimantée 12 × 8, **un écran par étape** du déroulé (minuté avec passage automatique, ou pas à pas), des widgets gardés d'une étape à l'autre, un accueil par classes (liste d'élèves, modèles de screens), des réglages (menus Widgets / Fond / Déroulé / Élèves) et une projection épurée avec une pastille de commandes qui se cache.
+
+- Page web unique, sans serveur, sans compte, sans build.
+- Dépôt : local pour l'instant ; dépôt GitHub `7nel/PL-screen` créé et poussé **seulement sur ordre de Pauline**.
+- Licence : CC BY-NC 4.0.
+- **PL-planif’ reste intact** : aucun fichier de PL-planif’ n'est modifié depuis ce projet, et il n'y a pas d'import des déroulés de PL-planif’.
+- Plan de construction et décisions : `../direction-artistique/pl-screen/PLAN-PL-SCREEN.md` (validé le 2026-12-03). Maquette validée : `../direction-artistique/pl-screen/maquette-locale.html` (à servir avec `python3 -m http.server`).
+- Confidentialité : **aucune donnée ne quitte le navigateur**, sauf la lecture des vidéos YouTube que l'enseignant·e choisit d'afficher (voir « Écarts assumés »). Les prénoms d'élèves restent sur l'ordinateur et dans le fichier de sauvegarde. Pas de télémétrie, d'analytics ni de service tiers de données.
+
+## État
+
+Phase 0 (socle du dépôt) faite le 2026-12-03 : `index.html` n'affiche que le bloc d'identité et « En construction ». Les phases suivantes (données, accueil, réglages, projection, widgets, fonds, sauvegarde, finitions) sont décrites dans le plan et attendent chacune l'accord de Pauline.
+
+## Structure du dépôt
+
+```
+index.html       # l'application (aujourd'hui : socle minimal)
+manifest.json    # installation (PWA)
+sw.js            # cache hors ligne des seuls fichiers du dépôt
+icon-32.png, icon-180.png, icon-512.png, icon-maskable-512.png
+fonts/           # Atkinson Hyperlegible (400, 400 italique, 700), Lexend
+stickers/        # s01.png à s11.png : autocollants de Pauline (512 × 512, PNG transparents)
+README.md, LICENSE, CLAUDE.md
+```
+
+Pas de `package.json`, pas de bundler, pas de tests automatisés, pas de linter. Le `.gitignore` écarte `.DS_Store`, `.claude/`, `.codex/`, `.impeccable/` et `impeccable-report.json`.
+
+Si le contenu devient volumineux (modèles fournis, par exemple), il peut passer dans `data/*.json` chargé par `fetch` (charte) ; à décider au moment voulu, en tenant compte du fonctionnement en `file://`.
+
+## Technologies
+
+- HTML/CSS/JavaScript **vanilla**, aucun framework, aucune dépendance npm, aucune étape de build.
+- Polices autohébergées dans `fonts/` (`@font-face`) : Atkinson Hyperlegible pour le texte et l'interface, Lexend pour les chiffres, minuteurs et titres. Aucune ressource externe, sauf l'exception YouTube déclarée.
+- Stockage : `localStorage` (préférences, classes, screens), toujours dans `try/catch` ; images importées dans IndexedDB (à partir de la phase 6) ; numéro de version du format de données.
+- Hors ligne : `sw.js` + `manifest.json`. Changer `CACHE` dans `sw.js` (`plscreen-v1`, `plscreen-v2`…) à chaque publication qui modifie un fichier mis en cache, et ajouter tout nouveau fichier du dépôt à la liste `SHELL`.
+- Thème clair/sombre : variables CSS de la charte, `prefers-color-scheme` + attribut `data-theme="light|dark"` sur `:root`.
+
+## Commandes
+
+```bash
+open index.html                    # macOS, directement en file://
+python3 -m http.server 8000        # pour le service worker, le manifest et YouTube (ne marche pas en file://)
+# puis http://localhost:8000
+
+# Vérification de syntaxe JS (node n'est pas installé ; jsc est fourni avec macOS)
+python3 -c "import json;s=open('index.html',encoding='utf8').read();print('new Function('+json.dumps(s[s.index('<script>')+8:s.rindex('</script>')])+');print(\"OK\");')" > check.js \
+  && /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc check.js
+# (dans une session Claude Code, écrire check.js dans le scratchpad)
+
+git status && git log --oneline
+```
+
+## Conventions
+
+- **Clés de stockage préfixées `pl-screen-`** (ex. `pl-screen-data-v1`, `pl-screen-theme-mode`). Raison : tous les sites de `7nel.github.io` partagent la même origine, donc le même `localStorage` (PL-planif’ y écrit déjà ses clés `apres-midi-…`). Sans préfixe propre, deux outils pourraient lire ou écraser les données l'un de l'autre. Même règle pour le nom de la base IndexedDB et pour le préfixe du cache du service worker (`plscreen-`).
+- **`localStorage`** : toujours `try { … } catch (e) {}` ; lecture avec valeur par défaut ; `JSON.parse` protégé ; l'outil reste utilisable si le stockage est indisponible.
+- **Format de données versionné** : toute nouvelle propriété a une valeur par défaut à la lecture et à l'import ; ne jamais renommer une clé ou un champ exporté sans migration. Le format du fichier de sauvegarde est un contrat avec les fichiers déjà exportés.
+- **Échappement** : tout texte saisi inséré via `innerHTML` passe par une fonction `esc()` ; préférer `textContent`.
+- **CSS** : tokens de la charte (noms actuels : `--bg`, `--surface`, `--surface-2`, `--line`, `--line-strong`, `--line-ctl`, `--ink`, `--ink-2`, `--accent`, `--accent-ink`, `--accent-soft`, `--mark`, `--mark-ink`, `--warn`, `--danger`…), jamais de couleur en dur dans un composant. Toute nouvelle couleur est définie en clair et en sombre, contraste calculé. Contours de champs et de boutons secondaires en `--line-ctl`. Pas d'anciens noms (`--muted`, `--border`…).
+- **Rendu** : ne pas reconstruire le DOM à chaque tick du minuteur. Un widget « gardé sur toutes les étapes » n'est jamais reconstruit au changement d'étape : en particulier le lecteur vidéo, sinon la vidéo repart à zéro.
+- **Mouvement** : règles de la charte (150 ms pour un retour de geste, 150–400 ms pour un changement d'état, version `prefers-reduced-motion` pour tout). Le fond animé est un écart déclaré ci-dessous.
+- **Textes** : français de Suisse romande, typographie française (espace fine insécable U+202F avant `? ! ; :` et dans `« »`), apostrophe `’` dans **PL-screen’**. Consignes courtes, une action par phrase.
+- **Commentaires** : en français, expliquant le pourquoi.
+- **Accessibilité** : texte ≥ 18 px, cibles ≥ 44 px, focus visible, navigation clavier (grille : Tab, flèches, Maj + flèches, Suppr), aucune information portée par la couleur seule.
+
+## Écarts assumés avec la charte commune
+
+| Élément | Ce que fait PL-screen’ | Règle de la charte | Raison |
+|---|---|---|---|
+| Expression sur l'écran projeté | Fonds, autocollants et styles de widget sont permis sur l'écran projeté. | Niveau 3, garde-fou 2 : rien d'expressif sur l'écran projeté ; règle de mouvement 6. | L'écran projeté **est** l'outil : l'enseignant·e le compose pour sa classe. Les invariants (contraste, lisibilité, taille) restent dus pour le texte des widgets. |
+| Vidéo YouTube en ligne | Widget vidéo : iframe `youtube-nocookie.com`, chargée seulement quand le widget est utilisé, avec la mention « nécessite internet ». Pas de fichiers vidéo locaux. | Aucune ressource externe ; aucune donnée envoyée. | Seule ressource externe. Le choix de la vidéo est fait par l'enseignant·e ; YouTube reçoit la requête de lecture (adresse IP, vidéo demandée). Ne marche pas en `file://` : tester avec un serveur local. Jamais mis en cache par `sw.js`. |
+| Fonds | Couleurs unies, images importées, fond animé doux (lent, bouton « Figer », arrêt si `prefers-reduced-motion`). | Pas de dégradé décoratif ; aucun mouvement décoratif ; pas de nouvelle teinte hors socle. | Ambiance de classe choisie par l'enseignant·e. Le fond animé reste lent, se fige d'un geste et s'arrête avec `prefers-reduced-motion`. |
+| Styles de widget | Opaque (4 couleurs), verre, flou, transparent. | Teintes du socle uniquement ; pas d'effet. | Lisibilité sur des fonds variés. Le texte d'un widget garde un contraste ≥ 4,5:1 sur son propre fond, quel que soit le style (à vérifier pour chaque style en phase 5). |
+| Autocollants | PNG de Pauline (`stickers/s01.png` à `s11.png`), posés sur l'écran projeté. | Une image a un sens ; motif et illustrations suspendus. | Choisis par Pauline pour ses classes. Licence Canva des éléments **non vérifiée**. |
+| Jaune `--mark` | Utilisable sans limite d'un élément par écran (couleur de widget, autocollants). | Un seul élément jaune par écran. | Composition libre de l'écran projeté. Le texte posé sur le jaune reste en `--mark-ink` ; le jaune ne sert jamais de couleur de texte ou de contour sur fond clair. |
+
+Refusé et hors périmètre : la webcam.
+
+Les valeurs de contraste citées sont calculées par formule, pas mesurées avec un outil tiers.
+
+## Règles de travail pour Claude
+
+1. **Plan d'abord** pour toute phase ou modification importante ; attendre l'accord de Pauline. Une phase à la fois, vérification par Pauline en local à la fin de chacune.
+2. **Édits ciblés** avec `Edit` ; ne pas réécrire un fichier entier pour quelques lignes, ne pas reformater du code non concerné.
+3. **Après chaque modification de JS**, vérifier la syntaxe (`jsc`). Une erreur casse toute la page.
+4. **Vérifier dans un navigateur** : 1440 px et 500 px, clair et sombre, console sans erreur. Si ce n'est pas vérifié, le dire.
+5. **Pas de réseau ni de tracking** hors l'exception YouTube. Pas de CDN, pas de Google Fonts.
+6. **Ne pas élargir le périmètre** : signaler les problèmes repérés plutôt que les corriger hors demande.
+7. **Documentation** : mettre à jour le README et (dès qu'elle existe) l'aide intégrée quand un comportement visible change.
+8. **Git** : commits petits, en français, à l'impératif, avec la ligne de co-auteur demandée par l'environnement. **Jamais de `git push` ni de création du dépôt GitHub sans accord explicite de Pauline.** Jamais de `push --force` ni de réécriture d'historique.
+9. Ne rien modifier hors de ce dossier (PL-planif’ et `direction-artistique/` se lisent seulement).
+
+## Vérification (checklist rapide)
+
+- [ ] Syntaxe JS valide (`jsc`)
+- [ ] La page s'ouvre sans erreur dans la console, en `file://` et via `python3 -m http.server`
+- [ ] Clair et sombre (`prefers-color-scheme` et `data-theme`) ; 1440 px et 500 px, sans défilement horizontal
+- [ ] Contrastes du texte ≥ 4,5:1, contours de contrôle ≥ 3:1 ; focus visible ; cibles ≥ 44 px
+- [ ] Rechargement : les données persistent (clés `pl-screen-…`)
+- [ ] `CACHE` de `sw.js` incrémenté si un fichier mis en cache a changé ; nouveaux fichiers ajoutés à `SHELL`
+- [ ] README (et aide intégrée) à jour
