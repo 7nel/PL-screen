@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PL-screen’</title>
+<meta name="description" content="Écran de classe à projeter : widgets et déroulé de séance, sans compte et sans serveur.">
+<meta name="theme-color" content="#f4f0e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e2220" media="(prefers-color-scheme: dark)">
+<!-- manifest.json : ajouté par le script en http(s) seulement (en file://, Chrome le bloque et l'écrit en erreur dans la console) -->
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* Polices autohébergées (charte : aucune ressource externe). */
+@font-face{font-family:"Atkinson Hyperlegible";src:url("fonts/atkinson-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible";src:url("fonts/atkinson-400-i.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible";src:url("fonts/atkinson-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Lexend";src:url("fonts/lexend.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+
+/* Tokens de la charte commune v2.2 (2026-10-15). Clair par défaut. */
+:root{
+  --bg:#f4f0e8;--surface:#fffdf9;--surface-2:#e9e4d9;--line:#dcd6c8;--line-strong:#c4bdad;
+  --ink:#253433;--ink-2:#52635f;
+  --accent:#2f6f63;--accent-ink:#ffffff;
+  --accent-soft:color-mix(in srgb,var(--accent) 16%,var(--surface));
+  --line-ctl:#7a8077;
+  --mark:#FFD83D;--mark-ink:#253433;
+  --warn:#8f520f;
+  --warn-soft:color-mix(in srgb,var(--warn) 16%,var(--surface));
+  --danger:#a03a2a;
+  --danger-soft:color-mix(in srgb,var(--danger) 14%,var(--surface));
+  --ok:var(--accent);
+  --r-card:24px;--r-panel:16px;--r-ctl:14px;
+  --shadow:0 1px 2px rgba(37,52,51,.06),0 10px 24px rgba(37,52,51,.08);
+  --ui:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --num:"Lexend","Atkinson Hyperlegible",system-ui,sans-serif;
+  color-scheme:light;
+}
+/* Sombre : automatique (sauf si data-theme="light" force le clair) ou forcé par data-theme="dark" ; mêmes valeurs. */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1e2220;--surface:#282d2a;--surface-2:#2d332f;--line:#3b423d;--line-strong:#505a53;--line-ctl:#778179;
+    --ink:#f0ede6;--ink-2:#b3b6ab;--accent:#6fbfae;--accent-ink:#1e2220;
+    --warn:#e6b366;--danger:#eb9b8b;
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1e2220;--surface:#282d2a;--surface-2:#2d332f;--line:#3b423d;--line-strong:#505a53;--line-ctl:#778179;
+  --ink:#f0ede6;--ink-2:#b3b6ab;--accent:#6fbfae;--accent-ink:#1e2220;
+  --warn:#e6b366;--danger:#eb9b8b;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:18px;line-height:1.5;min-height:100vh;
+  padding:24px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.page{max-width:1280px;margin:0 auto}
+
+/* Bloc d'identité : pastille PL (renvoie vers la vitrine) + nom de l'outil, comme dans les autres outils PL. */
+.pl-id{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;font-size:26px}
+.pl-logo{position:relative;display:inline-flex;flex:none;border-radius:50%;line-height:0}
+.pl-logo::after{content:"";position:absolute;inset:-8px}
+.pl-mark{width:1.45em;height:1.45em;flex:none;transition:transform .15s ease}
+.pl-mark circle{fill:var(--accent)}
+.pl-mark g{stroke:var(--bg)}
+.pl-logo:hover .pl-mark{transform:scale(1.08)}
+.pl-name{font-family:var(--num);font-weight:600;font-size:1em;margin:0;line-height:1.2}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+.wip{margin-top:48px;max-width:60ch;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-panel);padding:24px 28px}
+.wip h2{font-family:var(--num);font-weight:600;font-size:24px;margin:0 0 8px}
+.wip p{margin:0;color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){.pl-mark{transition:none}.pl-logo:hover .pl-mark{transform:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="pl-id">
+      <a class="pl-logo" href="https://7nel.github.io/PL/" aria-label="Retour à PL, tous les outils" title="Retour à PL"><svg class="pl-mark" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="76"/><g fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M56,114 C55,100 58,86 56,70 C55,58 57,50 56,48 C64,46 78,45 80,58 C82,70 70,76 56,76"/><path d="M100,48 C99,64 101,86 100,100 C99,108 101,112 100,112 L128,111"/></g></svg></a>
+      <h1 class="pl-name">PL-screen’</h1>
+    </div>
+  </header>
+  <main class="wip">
+    <h2>En construction</h2>
+    <p>Le socle de l’outil est en place. Les écrans arrivent étape par étape.</p>
+  </main>
+</div>
+<script>
+"use strict";
+/* Manifest et service worker : seulement servis en http(s) (pas en file://). Un échec ne doit jamais bloquer la page. */
+try {
+  if (/^https?:$/.test(location.protocol)) {
+    var lien = document.createElement("link");
+    lien.rel = "manifest";
+    lien.href = "manifest.json";
+    document.head.appendChild(lien);
+  }
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
+} catch (e) {}
+</script>
+</body>
+</html>
