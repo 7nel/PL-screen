@@ -92,6 +92,249 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius
 </div>
 <script>
 "use strict";
+/* ---------- données (phase 1) ----------
+   Tout est rangé sous des clés préfixées « pl-screen- » : le localStorage est partagé par tous les sites
+   de 7nel.github.io (PL-planif’ y écrit ses clés « apres-midi-… »).
+
+   Format (version FORMAT), clé CLE_DONNEES :
+   { version, modifie, classes: [classe], modeles: [modele] }
+   classe  : { id, nom, eleves: ["prénom", …], affichage: "prenoms" | "initiales", archivee, creee, utilisee, screens: [screen] }
+   screen  : { id, titre, minute (vrai = passage automatique), gardes: [widget], etapes: [etape], archive, creee, utilise }
+             « gardes » : widgets gardés sur toutes les étapes (jamais reconstruits au changement d'étape).
+   etape   : { id, nom, duree (secondes), fond, style, couleur, widgets: [widget] }
+   widget  : { id, type, x, y, w, h (grille 12 × 8), z (plan), reglages: {…} }
+   modele  : { id, nom, description, creee, screen }   (« Mes modèles » ; les modèles fournis sont dans le code)
+
+   Présents du jour, clé CLE_PRESENTS : { date: "AAAA-MM-JJ", classes: { idClasse: ["prénom", …] } },
+   oubliés dès que la date change (remis à zéro le lendemain).
+
+   Règles : toute lecture tolère une donnée absente, incomplète ou corrompue (valeurs par défaut) ;
+   une donnée illisible est copiée dans CLE_SECOURS avant d'être remplacée ; une donnée d'une version
+   plus récente de l'outil n'est jamais écrasée (lecture seule). Les champs inconnus d'un widget sont gardés. */
+var Donnees = (function () {
+  var FORMAT = 1;
+  var CLE_DONNEES = "pl-screen-data-v1";
+  var CLE_SECOURS = "pl-screen-data-v1-secours";
+  var CLE_PRESENTS = "pl-screen-presents-v1";
+  var COLONNES = 12, LIGNES = 8;
+  var TYPES = ["consigne", "minuteur", "horloge", "mode", "feu", "groupes", "tirage", "autocollant", "planche", "video"];
+  var FONDS = ["sable", "sauge", "profond", "anime"];          /* les images importées auront un id « img:… » (phase 6) */
+  var STYLES = ["opaque", "verre", "flou", "transparent"];
+  var COULEURS = ["clair", "sauge", "profond", "encre"];
+
+  var etat = { lectureSeule: false, raison: "", stockage: true };
+  var idsVus = {};
+
+  /* ----- stockage protégé ----- */
+  function lireBrut(cle) {
+    try { return window.localStorage.getItem(cle); } catch (e) { etat.stockage = false; return null; }
+  }
+  function ecrireBrut(cle, texte) {
+    try { window.localStorage.setItem(cle, texte); return true; } catch (e) { return false; }
+  }
+
+  /* ----- petits outils ----- */
+  function nid(prefixe) {
+    return (prefixe || "x") + Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36);
+  }
+  function estObjet(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
+  function texte(v, defaut, max) {
+    var s = typeof v === "string" ? v : (typeof v === "number" ? String(v) : defaut);
+    return s.slice(0, max || 200);
+  }
+  function entier(v, defaut, min, max) {
+    var n = Math.round(Number(v));
+    if (!isFinite(n)) n = defaut;
+    return Math.min(max, Math.max(min, n));
+  }
+  function parmi(v, liste, defaut) { return liste.indexOf(v) >= 0 ? v : defaut; }
+  function liste(v) { return Array.isArray(v) ? v : []; }
+  function horodatage(v) { var n = Number(v); return isFinite(n) && n > 0 ? n : Date.now(); }
+  /* id unique dans tout le fichier : un id manquant ou en double (copier-coller, import) est remplacé */
+  function idUnique(v, prefixe) {
+    var id = typeof v === "string" && /^[\w-]{1,64}$/.test(v) ? v : "";
+    if (!id || idsVus[id]) id = nid(prefixe);
+    idsVus[id] = true;
+    return id;
+  }
+  function aujourdhui() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+
+  /* ----- normalisation : chaque objet sort complet, avec des valeurs dans les bornes ----- */
+  function normWidget(v) {
+    v = estObjet(v) ? v : {};
+    var x = entier(v.x, 0, 0, COLONNES - 1), y = entier(v.y, 0, 0, LIGNES - 1);
+    return {
+      id: idUnique(v.id, "w"),
+      type: parmi(v.type, TYPES, "consigne"),
+      x: x, y: y,
+      w: entier(v.w, 3, 1, COLONNES - x),
+      h: entier(v.h, 2, 1, LIGNES - y),
+      z: entier(v.z, 0, 0, 999),
+      reglages: estObjet(v.reglages) ? v.reglages : {}
+    };
+  }
+  function normEtape(v, i) {
+    v = estObjet(v) ? v : {};
+    return {
+      id: idUnique(v.id, "e"),
+      nom: texte(v.nom, "Étape " + (i + 1), 80),
+      duree: entier(v.duree, 600, 0, 24 * 3600),
+      fond: typeof v.fond === "string" && /^img:/.test(v.fond) ? v.fond : parmi(v.fond, FONDS, "sable"),
+      style: parmi(v.style, STYLES, "opaque"),
+      couleur: parmi(v.couleur, COULEURS, "clair"),
+      widgets: liste(v.widgets).map(normWidget)
+    };
+  }
+  function normScreen(v) {
+    v = estObjet(v) ? v : {};
+    var etapes = liste(v.etapes).map(normEtape);
+    if (!etapes.length) etapes.push(normEtape({}, 0));   /* un screen a toujours au moins une étape */
+    return {
+      id: idUnique(v.id, "s"),
+      titre: texte(v.titre, "Nouveau screen", 80),
+      minute: v.minute === true,
+      gardes: liste(v.gardes).map(normWidget),
+      etapes: etapes,
+      archive: v.archive === true,
+      creee: horodatage(v.creee),
+      utilise: horodatage(v.utilise || v.creee)
+    };
+  }
+  function normEleves(v) {
+    var vus = {}, out = [];
+    liste(v).forEach(function (p) {
+      var s = texte(p, "", 60).replace(/\s+/g, " ").trim();
+      if (s && !vus[s.toLowerCase()]) { vus[s.toLowerCase()] = true; out.push(s); }
+    });
+    return out;
+  }
+  function normClasse(v) {
+    v = estObjet(v) ? v : {};
+    return {
+      id: idUnique(v.id, "c"),
+      nom: texte(v.nom, "Nouvelle classe", 80),
+      eleves: normEleves(v.eleves),
+      affichage: parmi(v.affichage, ["prenoms", "initiales"], "prenoms"),
+      archivee: v.archivee === true,
+      creee: horodatage(v.creee),
+      utilisee: horodatage(v.utilisee || v.creee),
+      screens: liste(v.screens).map(normScreen)
+    };
+  }
+  function normModele(v) {
+    v = estObjet(v) ? v : {};
+    return {
+      id: idUnique(v.id, "m"),
+      nom: texte(v.nom, "Mon modèle", 80),
+      description: texte(v.description, "", 200),
+      creee: horodatage(v.creee),
+      screen: normScreen(v.screen)
+    };
+  }
+  function normDonnees(v) {
+    idsVus = {};
+    v = estObjet(v) ? v : {};
+    return {
+      version: FORMAT,
+      modifie: horodatage(v.modifie),
+      classes: liste(v.classes).map(normClasse),
+      modeles: liste(v.modeles).map(normModele)
+    };
+  }
+
+  /* ----- migrations : une fonction par passage de version (v → v + 1). Aucune pour l'instant. ----- */
+  var MIGRATIONS = {
+    /* exemple pour plus tard : 1: function (d) { … ; d.version = 2; return d; } */
+  };
+  function migrer(d) {
+    var v = entier(d.version, 1, 1, 1e6);
+    while (v < FORMAT && MIGRATIONS[v]) { d = MIGRATIONS[v](d); v += 1; }
+    return d;
+  }
+
+  /* ----- lecture et écriture ----- */
+  function vide() { return normDonnees({}); }
+
+  function charger() {
+    etat.lectureSeule = false; etat.raison = "";
+    var brut = lireBrut(CLE_DONNEES);
+    if (brut === null || brut === "") return vide();
+    var d;
+    try { d = JSON.parse(brut); } catch (e) { d = undefined; }
+    if (!estObjet(d)) {
+      /* illisible : on garde une copie avant de repartir à vide ; si la copie échoue, on n'écrase rien */
+      if (lireBrut(CLE_SECOURS) === null && !ecrireBrut(CLE_SECOURS, brut)) {
+        etat.lectureSeule = true; etat.raison = "copie de secours impossible";
+      }
+      return vide();
+    }
+    if (entier(d.version, 1, 1, 1e6) > FORMAT) {
+      etat.lectureSeule = true; etat.raison = "données d’une version plus récente de PL-screen’";
+    }
+    return normDonnees(migrer(d));
+  }
+
+  /* renvoie vrai si c'est enregistré ; faux en lecture seule, stockage indisponible ou plein */
+  function enregistrer(d) {
+    if (etat.lectureSeule) return false;
+    var propre = normDonnees(d);
+    propre.modifie = Date.now();
+    return ecrireBrut(CLE_DONNEES, JSON.stringify(propre));
+  }
+
+  function chargerPresents() {
+    var d;
+    try { d = JSON.parse(lireBrut(CLE_PRESENTS) || "null"); } catch (e) { d = null; }
+    if (!estObjet(d) || d.date !== aujourdhui() || !estObjet(d.classes)) return { date: aujourdhui(), classes: {} };
+    var classes = {};
+    Object.keys(d.classes).forEach(function (id) { classes[id] = normEleves(d.classes[id]); });
+    return { date: d.date, classes: classes };
+  }
+  function enregistrerPresents(p) {
+    var propre = { date: aujourdhui(), classes: {} };
+    if (estObjet(p) && estObjet(p.classes)) {
+      Object.keys(p.classes).forEach(function (id) { propre.classes[id] = normEleves(p.classes[id]); });
+    }
+    return ecrireBrut(CLE_PRESENTS, JSON.stringify(propre));
+  }
+
+  /* ----- constructeurs (accueil et réglages, phases 2 et 3) ----- */
+  function nouvelleClasse(nom) { idsVus = {}; return normClasse({ nom: nom }); }
+  function nouveauScreen(titre) { idsVus = {}; return normScreen({ titre: titre }); }
+  function nouvelleEtape(nom, duree) { idsVus = {}; return normEtape({ nom: nom, duree: duree }, 0); }
+  function nouveauWidget(type, x, y, w, h, reglages) {
+    idsVus = {}; return normWidget({ type: type, x: x, y: y, w: w, h: h, reglages: reglages });
+  }
+  /* copie profonde avec de nouveaux ids (dupliquer, copier vers une autre classe, créer depuis un modèle) */
+  function copieScreen(s) {
+    var c = JSON.parse(JSON.stringify(s));
+    function sansId(o) { delete o.id; }
+    sansId(c); c.gardes.forEach(sansId);
+    c.etapes.forEach(function (e) { sansId(e); e.widgets.forEach(sansId); });
+    delete c.creee; delete c.utilise;
+    idsVus = {};
+    return normScreen(c);
+  }
+  function initiales(prenom) {
+    return texte(prenom, "", 60).split(/[\s-]+/).filter(Boolean).map(function (m) { return m.charAt(0).toUpperCase() + "."; }).join("");
+  }
+
+  return {
+    FORMAT: FORMAT, COLONNES: COLONNES, LIGNES: LIGNES, TYPES: TYPES,
+    CLES: { donnees: CLE_DONNEES, secours: CLE_SECOURS, presents: CLE_PRESENTS },
+    etat: etat,
+    charger: charger, enregistrer: enregistrer, vide: vide, normaliser: normDonnees,
+    chargerPresents: chargerPresents, enregistrerPresents: enregistrerPresents, aujourdhui: aujourdhui,
+    nouvelleClasse: nouvelleClasse, nouveauScreen: nouveauScreen, nouvelleEtape: nouvelleEtape,
+    nouveauWidget: nouveauWidget, copieScreen: copieScreen, initiales: initiales
+  };
+})();
+/* accès pour les tests et le débogage dans la console : window.PLScreenDonnees */
+window.PLScreenDonnees = Donnees;
+
 /* Manifest et service worker : seulement servis en http(s) (pas en file://). Un échec ne doit jamais bloquer la page. */
 try {
   if (/^https?:$/.test(location.protocol)) {
