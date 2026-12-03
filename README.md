@@ -1,59 +1,72 @@
 # PL-screen’
 
-Écran de classe à projeter : une page web unique, sans compte ni serveur.
+Écran de classe à projeter : une page web unique, sans compte ni serveur.
 
-Pensé pour un·e enseignant·e qui anime une séance au beamer. Chaque étape de la séance a son écran, composé de widgets posés sur une grille : consigne, minuteur, horloge, mode de travail, feu, groupes, tirage au sort, autocollant, planche de dessin, vidéo. Les étapes peuvent s'enchaîner seules (déroulé minuté) ou pas à pas. Les screens sont rangés par classe, avec la liste des élèves et des modèles réutilisables.
+Pensé pour un·e enseignant·e qui anime une séance au beamer. Chaque étape de la séance a son écran, composé de widgets posés sur une grille : consigne, minuteur, horloge, mode de travail, feu, groupes, tirage au sort, autocollant, planche de dessin, vidéo. Les étapes peuvent s’enchaîner seules (déroulé minuté) ou pas à pas. Les screens sont rangés par classe, avec la liste des élèves et des modèles réutilisables.
 
-**État : en construction.** L’accueil fonctionne : classes et listes d’élèves, screens créés depuis des modèles, dupliquer, copier vers une autre classe, archiver, rechercher, trier. Les réglages d’un screen aussi : widgets posés sur une grille aimantée (souris ou clavier), contenu de chaque widget, aspect, fond, étapes, présents du jour. La projection fonctionne : plein écran, pastille de commandes qui se cache, flèches et télécommande (PageUp/PageDown), passage automatique d’une étape à la suivante en déroulé minuté, annotation au crayon. Les dix widgets fonctionnent. Les fonds aussi : six couleurs, fond animé doux (qu’on peut figer) et images importées. La sauvegarde dans un fichier aussi (export, import, rappel). Reste à venir : l’aide intégrée.
+**État** : toutes les phases du plan sont construites (accueil, réglages, projection, dix widgets, fonds, sauvegarde, aide intégrée). Reste le test au vrai beamer, en classe. L’aide est accessible par le bouton « Aide » en haut de la page.
 
-En projection : flèches ou télécommande pour changer d’étape, Échap pour quitter le plein écran puis revenir aux réglages.
+En projection : flèches ou télécommande pour changer d’étape, Échap pour quitter le plein écran puis revenir aux réglages.
 
 ## Les widgets en projection
 
-- **Consigne**, **mode de travail**, **horloge** et **autocollant** s’affichent ; le texte prend la plus grande taille qui tient dans le widget.
-- **Minuteur** : il suit le temps de l’étape, ou compte sa propre durée (bouton Lecture de la pastille). « Recommencer » le remet au début. Pas de sonnerie.
-- **Feu** : un clic (ou Entrée) passe de vert à orange puis à rouge. Le texte dit l’état : « On peut parler », « Voix basse », « Silence ».
-- **Groupes** et **tirage au sort** : avec les élèves présents du jour (prénoms ou initiales). « Nouveaux groupes » mélange à nouveau. Le tirage ne répète personne avant que tout le monde soit passé.
-- **Planche de dessin** : on dessine au doigt ou à la souris. Le dessin n’est pas enregistré.
-- **Fond animé** : il bouge très lentement. Le bouton « Figer » (onglet Fond, ou pastille en projection) l’arrête. Il ne bouge pas si l’ordinateur demande de réduire les animations.
-- **Images de fond** : « Importer une image » dans l’onglet Fond. L’image est réduite et gardée dans ce navigateur, pour tous les screens et toutes les classes. Sur une image, préférez l’aspect Opaque ou Verre : le texte reste lisible.
-- **Vidéo** : collez un lien YouTube dans les réglages. En projection, la vidéo se charge seulement quand vous appuyez sur « Lire la vidéo ». Il faut internet et le site en ligne ou un petit serveur local.
+- **Consigne**, **mode de travail**, **horloge** et **autocollant** s’affichent ; le texte prend la plus grande taille qui tient dans le widget.
+- **Minuteur** : il suit le temps de l’étape, ou compte sa propre durée (bouton Lecture de la pastille). « Recommencer » le remet au début. Pas de sonnerie.
+- **Feu** : un clic (ou Entrée) passe de vert à orange puis à rouge. Le texte dit l’état : « On peut parler », « Voix basse », « Silence ».
+- **Groupes** et **tirage au sort** : avec les élèves présents du jour (prénoms ou initiales). « Nouveaux groupes » mélange à nouveau. Le tirage ne répète personne avant que tout le monde soit passé.
+- **Planche de dessin** : on dessine au doigt ou à la souris. Le dessin n’est pas enregistré.
+- **Fond animé** : il bouge très lentement. Le bouton « Figer » (onglet Fond, ou pastille en projection) l’arrête. Il ne bouge pas si l’ordinateur demande de réduire les animations.
+- **Images de fond** : « Importer une image » dans l’onglet Fond. L’image est réduite et gardée dans ce navigateur, pour tous les screens et toutes les classes. Sur une image, préférez l’aspect Opaque ou Verre : le texte reste lisible.
+- **Vidéo** : collez un lien YouTube dans les réglages. En projection, la vidéo se charge seulement quand vous appuyez sur « Lire la vidéo ». Il faut internet et le site en ligne ou un petit serveur local.
 
-## Utiliser l'application
+## Utiliser l’application
 
-**En local** : ouvrez `index.html` dans un navigateur (double-clic). Gardez les dossiers `fonts/` et `stickers/` à côté du fichier.
+**En local** : ouvrez `index.html` dans un navigateur (double-clic). Gardez les dossiers `fonts/` et `stickers/` à côté du fichier.
 
-**Avec un petit serveur local** (nécessaire pour le mode hors ligne et pour les vidéos YouTube) : dans le dossier, lancez `python3 -m http.server 8000`, puis ouvrez `http://localhost:8000`.
+**Avec un petit serveur local** (nécessaire pour le mode hors ligne et pour les vidéos YouTube) : dans le dossier, lancez `python3 -m http.server 8000`, puis ouvrez `http://localhost:8000`.
 
-**En ligne** : une fois le dépôt publié sur GitHub Pages, l'outil fonctionne hors ligne après une première visite et peut être installé comme une application.
+**En ligne** : une fois le dépôt publié sur GitHub Pages, l’outil fonctionne hors ligne après une première visite et peut être installé comme une application.
+
+## Vérifier au vrai beamer
+
+À faire une fois en classe, depuis l’ordinateur habituel :
+
+- Projeter un screen : le plein écran s’ouvre, sans bandes autres que noires.
+- Lire depuis le fond de la classe : consigne, minuteur, groupes, tirage.
+- La télécommande change d’étape (touches Page précédente et Page suivante).
+- La pastille se cache après quelques secondes et revient quand on bouge la souris.
+- Le fond animé reste discret ; « Figer » l’arrête.
+- Les couleurs du feu se distinguent au beamer.
+- Une vidéo YouTube se lance (connexion de l’école, site en ligne).
+- Après une première visite en ligne : couper le wifi et recharger, l’outil s’ouvre encore.
 
 ## Données et confidentialité
 
-- Aucune donnée ne quitte le navigateur, **sauf la lecture des vidéos YouTube que vous choisissez d'afficher** : le lecteur vidéo (`youtube-nocookie.com`) se charge seulement quand vous utilisez ce widget, et il a besoin d'internet.
-- Classes, screens et réglages sont enregistrés dans le navigateur de l'ordinateur utilisé (`localStorage`, et IndexedDB pour les images importées). Pas de compte, pas de synchronisation.
-- Les images importées sont réduites et réenregistrées : le fichier d'origine et ses métadonnées (lieu, appareil) ne sont pas gardés.
-- Les prénoms des élèves restent sur l'ordinateur et dans le fichier de sauvegarde que vous exportez. Ils ne sont envoyés nulle part.
-- Changer d'ordinateur ou de navigateur repart de zéro : la sauvegarde permet de transporter ses données (voir ci-dessous).
+- Aucune donnée ne quitte le navigateur, **sauf la lecture des vidéos YouTube que vous choisissez d’afficher** : le lecteur vidéo (`youtube-nocookie.com`) se charge seulement quand vous utilisez ce widget, et il a besoin d’internet.
+- Classes, screens et réglages sont enregistrés dans le navigateur de l’ordinateur utilisé (`localStorage`, et IndexedDB pour les images importées). Pas de compte, pas de synchronisation.
+- Les images importées sont réduites et réenregistrées : le fichier d’origine et ses métadonnées (lieu, appareil) ne sont pas gardés.
+- Les prénoms des élèves restent sur l’ordinateur et dans le fichier de sauvegarde que vous exportez. Ils ne sont envoyés nulle part.
+- Changer d’ordinateur ou de navigateur repart de zéro : la sauvegarde permet de transporter ses données (voir ci-dessous).
 
 ## Sauvegarder
 
 En bas de l’accueil, **Exporter une sauvegarde** télécharge un fichier `pl-screen-sauvegarde-AAAA-MM-JJ.json`. Il contient les classes, les prénoms, les screens, les modèles et les images de fond. Il ne contient ni les présents du jour ni les préférences.
 
-**Importer une sauvegarde** montre d’abord ce que contient le fichier, puis propose :
+**Importer une sauvegarde** montre d’abord ce que contient le fichier, puis propose :
 
-- **Ajouter à mes données** : vos classes restent, celles du fichier s’ajoutent.
-- **Remplacer mes données** : vos classes et vos modèles sont remplacés (confirmation demandée). Juste après, un bouton permet de revenir aux données d’avant.
+- **Ajouter à mes données** : vos classes restent, celles du fichier s’ajoutent.
+- **Remplacer mes données** : vos classes et vos modèles sont remplacés (confirmation demandée). Juste après, un bouton permet de revenir aux données d’avant.
 
 Un rappel s’affiche en haut de l’accueil quand des changements n’ont pas été sauvegardés depuis plus d’une semaine.
 
-Le fichier contient les prénoms des élèves : gardez-le sur votre ordinateur ou une clé de l’école, ne l’envoyez pas par courriel ni sur un service en ligne.
+Le fichier contient les prénoms des élèves : gardez-le sur votre ordinateur ou une clé de l’école, ne l’envoyez pas par courriel ni sur un service en ligne.
 
 ## Polices et images
 
-Les polices Atkinson Hyperlegible et Lexend sont fournies dans `fonts/` : aucune requête vers Google ni vers un autre service. Les autocollants de `stickers/` ont été composés par Pauline Lentes sur Canva ; la licence des éléments Canva n'a pas été vérifiée.
+Les polices Atkinson Hyperlegible et Lexend sont fournies dans `fonts/` : aucune requête vers Google ni vers un autre service. Les autocollants de `stickers/` ont été composés par Pauline Lentes sur Canva ; la licence des éléments Canva n’a pas été vérifiée.
 
 ## Licence
 
-Ce projet est distribué sous licence **Creative Commons Attribution – Pas d'utilisation commerciale 4.0 International (CC BY-NC 4.0)**. Voir le fichier [LICENSE](LICENSE).
+Ce projet est distribué sous licence **Creative Commons Attribution – Pas d’utilisation commerciale 4.0 International (CC BY-NC 4.0)**. Voir le fichier [LICENSE](LICENSE).
 
-En résumé : vous pouvez utiliser, partager et adapter cet outil pour votre classe ou votre établissement, à condition de créditer l'auteur·e d'origine et de ne pas en faire un usage commercial.
+En résumé : vous pouvez utiliser, partager et adapter cet outil pour votre classe ou votre établissement, à condition de créditer l’auteur·e d’origine et de ne pas en faire un usage commercial.

@@ -23,7 +23,9 @@ Ce fichier guide Claude Code pour travailler sur ce dépôt. Il complète la cha
 - Phase 5 (widgets) faite le 2026-12-04 : contenu réglé dans le panneau (fieldset « Contenu », saisie redessinant le seul widget concerné) et fonctionnement en projection. Consigne (titre, une étape par ligne), minuteur (durée de l'étape ou propre, anneau ou chiffres, « Recommencer », « Temps écoulé », pas de sonnerie), horloge (heure, date, les deux), mode de travail (texte libre ou six choix), feu (clic ou Entrée : vert → orange → rouge, non enregistré), groupes (présents du jour, taille 2 à 6, reste d'un élève rattaché au groupe précédent ; seule une graine est enregistrée, jamais de prénoms), tirage au sort (sans répétition par défaut, non enregistré), autocollant (11 images), planche de dessin (canevas, encre, « Effacer », non enregistrée), vidéo YouTube (lecteur chargé au clic sur « Lire la vidéo » seulement ; message en `file://` et hors ligne ; gardée, elle n'est jamais rechargée). Texte ajusté à la taille du widget (`ajuster()`, facteur `--k`). Contrastes des aspects calculés (voir « Écarts assumés »). Tests : `tests/widgets.mjs`.
 - Phase 6 (fonds) faite le 2026-12-04 : six couleurs (sable, sauge, chaud = `--warn-soft`, pierre = `--surface-2`, profond, animé doux), fond animé qui dérive lentement (transform, 40 et 52 s) avec « Figer » (onglet Fond et pastille de projection, préférence `pl-screen-fond-fige`), arrêté par `prefers-reduced-motion`. Bibliothèque d'images commune à toutes les classes : module `Images`, base IndexedDB `pl-screen-images` (magasin `images`), image réduite à 2560 px et réenregistrée en JPEG (sans EXIF), clarté moyenne → texte clair ou foncé pour les aspects flou et transparent. Retirer une image remet au sable toutes les étapes qui l'utilisent (screens et modèles), après confirmation. Image introuvable → fond sable et message. Tests : `tests/fonds.mjs`.
 - Phase 7 (sauvegarde) faite le 2026-12-04 : section « Sauvegarde » en bas de l'accueil (module `Sauvegarde`). Exporter : fichier `pl-screen-sauvegarde-AAAA-MM-JJ.json` avec données et images de la bibliothèque (base64). Importer : bilan du fichier, puis « Ajouter à mes données » (nouveaux identifiants, classe homonyme suffixée « (importée) ») ou « Remplacer mes données » (deux clics ; données d'avant gardées dans `pl-screen-data-v1-avant-import`, bouton « Revenir aux données d'avant l'import »). Les images ne sont jamais effacées par un import. Fichier illisible, d'un autre outil ou d'une version plus récente : refusé avec un message. Rappel en haut de l'accueil si des changements n'ont pas été exportés depuis plus de 7 jours (ou jamais) ; date du dernier export dans `pl-screen-derniere-sauvegarde`. Présents du jour et préférences hors du fichier. Tests : `tests/sauvegarde.mjs`.
-- La phase 8 (finitions : aide intégrée, README, contrôle de la charte, test au vrai beamer) attend l'accord de Pauline.
+- Phase 8 (finitions) faite le 2026-12-04 : aide intégrée (bouton « Aide » de l'en-tête, `<dialog id="aide">` natif, six parties ; ouverte depuis les réglages, elle montre « Régler un screen »). Contrôle de la charte : typographie française du texte visible (guillemets avec espace fine corrigés, meta description et manifeste), badge « gardé » passé de 12 à 16 px, polices réellement chargées, aucune requête externe, mouvement doublé de `prefers-reduced-motion`. README à jour avec une liste de vérification au vrai beamer. Tests : `tests/finitions.mjs`.
+- Reste : le test au vrai beamer par Pauline ; la publication (dépôt GitHub `7nel/PL-screen`) seulement sur son ordre. Avant la première publication, `CACHE` de `sw.js` peut rester `plscreen-v1` (jamais publié) ; à incrémenter ensuite à chaque publication.
+- Écarts connus, non corrigés : dans l'aperçu des réglages à 500 px, les petites mentions des widgets (« Consigne », « Minuteur · durée propre ») tombent sous 16 px, car l'aperçu est une réduction de l'écran projeté ; en projection elles sont masquées.
 
 ## Modèle de données (format 1)
 
@@ -46,7 +48,7 @@ Modules dans l'ordre : `Donnees` (format, stockage), `MODELES_FOURNIS`, `Commun`
 ## Structure du dépôt
 
 ```
-index.html       # l'application (aujourd'hui : socle minimal)
+index.html       # l'application entière (HTML, CSS, script, aide intégrée)
 manifest.json    # installation (PWA)
 sw.js            # cache hors ligne des seuls fichiers du dépôt
 icon-32.png, icon-180.png, icon-512.png, icon-maskable-512.png
@@ -55,6 +57,8 @@ stickers/        # s01.png à s11.png : autocollants de Pauline (512 × 512, PNG
 tests/           # tests Chrome sans fenêtre (node), hors cache du service worker
 README.md, LICENSE, CLAUDE.md
 ```
+
+L'aide intégrée est dans `index.html` (dialogue `#aide`) : la mettre à jour avec le README quand un comportement visible change.
 
 Pas de `package.json`, pas de bundler, pas de linter. Les tests de `tests/` utilisent `node` et l'outil commun `../direction-artistique/cdp.mjs` (hors dépôt). Le `.gitignore` écarte `.DS_Store`, `.claude/`, `.codex/`, `.impeccable/` et `impeccable-report.json`.
 
@@ -89,6 +93,7 @@ node tests/projection.mjs           # idem (environ 30 s : passage automatique r
 node tests/widgets.mjs              # idem (aucune requête YouTube : la source de l'iframe est interceptée)
 node tests/fonds.mjs                # idem (images fabriquées dans la page)
 node tests/sauvegarde.mjs           # idem (téléchargement intercepté, réimport dans un profil vierge)
+node tests/finitions.mjs            # idem (aide, typographie, polices, aucune requête externe)
 
 git status && git log --oneline
 ```
