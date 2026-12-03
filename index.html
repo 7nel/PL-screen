@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PL-screen’</title>
-<meta name="description" content="Écran de classe à projeter : widgets et déroulé de séance, sans compte et sans serveur.">
+<meta name="description" content="Écran de classe à projeter : widgets et déroulé de séance, sans compte et sans serveur.">
 <meta name="theme-color" content="#f4f0e8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1e2220" media="(prefers-color-scheme: dark)">
 <!-- manifest.json : ajouté par le script en http(s) seulement (en file://, Chrome le bloque et l'écrit en erreur dans la console) -->
@@ -69,6 +69,18 @@ body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:18px;
   padding:24px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
 .page{max-width:1280px;margin:0 auto}
 
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* ---------- aide intégrée (phase 8) : dialogue natif (Échap ferme, le focus revient au bouton) ---------- */
+.aide{width:min(780px,calc(100vw - 24px));max-height:calc(100vh - 32px);border:none;border-radius:var(--r-panel);padding:0 24px 20px;
+  background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.aide::backdrop{background:color-mix(in srgb,var(--ink) 45%,transparent)}
+.aide-tete{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+.aide h2{font-family:var(--num);font-weight:600;font-size:24px;margin:0}
+.aide h3{font-family:var(--num);font-weight:600;font-size:20px;margin:22px 0 6px}
+.aide ul,.aide ol{margin:0;padding-left:1.3em;max-width:68ch}
+.aide li+li{margin-top:6px}
+.aide section{scroll-margin-top:76px}
+.aide .note{margin-top:22px}
 /* Bloc d'identité : pastille PL (renvoie vers la vitrine) + nom de l'outil, comme dans les autres outils PL. */
 .pl-id{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;font-size:26px}
 .pl-logo{position:relative;display:inline-flex;flex:none;border-radius:50%;line-height:0}
@@ -192,7 +204,7 @@ label.file input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidde
 .fond[data-fond="profond"]{background:var(--deep)}
 .fond[data-fond="image"]{background-size:cover;background-position:center;background-repeat:no-repeat}
 /* fond animé : deux taches floues qui dérivent très lentement (transform seulement, 40 et 52 s).
-   « Figer » (body.fige, préférence mémorisée) les arrête ; prefers-reduced-motion aussi. */
+   « Figer » (body.fige, préférence mémorisée) les arrête ; prefers-reduced-motion aussi. */
 .fond{overflow:hidden}
 .fond[data-fond="anime"]::before,.fond[data-fond="anime"]::after{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;filter:blur(60px);opacity:.75;will-change:transform}
 .fond[data-fond="anime"]::before{background:color-mix(in srgb,var(--accent) 55%,transparent);left:-15%;top:-30%;animation:derive1 40s ease-in-out infinite alternate}
@@ -219,7 +231,7 @@ body.fige .fond[data-fond="anime"]::before,body.fige .fond[data-fond="anime"]::a
 .w p{margin:0}
 .w .handle{position:absolute;right:.3cqw;bottom:.3cqw;width:2.2cqw;height:2.2cqw;min-width:22px;min-height:22px;cursor:nwse-resize;
   background:linear-gradient(135deg,transparent 50%,var(--accent) 50%);border-radius:0 0 1cqw 0}
-.badge{position:absolute;top:.4cqw;left:.5cqw;font-size:12px;line-height:1;padding:3px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);text-shadow:none;z-index:2}
+.badge{position:absolute;top:.4cqw;left:.5cqw;font-size:16px;line-height:1;padding:3px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink);text-shadow:none;z-index:2}
 /* aspect des widgets d'une étape */
 .stage[data-style="opaque"] .w{background:var(--wbg);color:var(--wink)}
 .stage[data-style="verre"] .w{background:color-mix(in srgb,var(--surface) 52%,transparent);color:var(--ink);
@@ -350,7 +362,73 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       <a class="pl-logo" href="https://7nel.github.io/PL/" aria-label="Retour à PL, tous les outils" title="Retour à PL"><svg class="pl-mark" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="76"/><g fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M56,114 C55,100 58,86 56,70 C55,58 57,50 56,48 C64,46 78,45 80,58 C82,70 70,76 56,76"/><path d="M100,48 C99,64 101,86 100,100 C99,108 101,112 100,112 L128,111"/></g></svg></a>
       <h1 class="pl-name">PL-screen’</h1>
     </div>
+    <button type="button" id="btn-aide" aria-haspopup="dialog" aria-controls="aide">Aide</button>
   </header>
+  <dialog id="aide" class="aide" aria-labelledby="titre-aide">
+    <div class="aide-tete"><h2 id="titre-aide">Aide de PL-screen’</h2><button type="button" data-aide="fermer">Fermer</button></div>
+    <section id="aide-debut" aria-labelledby="aide-h-debut">
+      <h3 id="aide-h-debut">Pour commencer</h3>
+      <ol>
+        <li>Crée une classe avec « + Nouvelle classe ».</li>
+        <li>Ouvre « Classe et élèves ». Écris les prénoms, un par ligne.</li>
+        <li>Crée un screen avec « + Nouveau screen ». Choisis un modèle ou l’écran vide.</li>
+        <li>« Régler » prépare l’écran. « Projeter » l’affiche au beamer.</li>
+      </ol>
+    </section>
+    <section id="aide-reglages" aria-labelledby="aide-h-reglages">
+      <h3 id="aide-h-reglages">Régler un screen</h3>
+      <ul>
+        <li>Une étape, c’est un écran. La rangée d’étapes est sous les menus. « + Étape » en ajoute une.</li>
+        <li><strong>Widgets</strong> : ajoute un widget. Choisis l’aspect des widgets de l’étape : opaque, verre, flou ou transparent.</li>
+        <li>Clique sur un widget pour le choisir. Glisse-le pour le déplacer. Tire son coin pour l’agrandir.</li>
+        <li>Le panneau de droite règle le contenu du widget choisi. « Garder sur toutes les étapes » le laisse à l’écran d’une étape à l’autre.</li>
+        <li><strong>Fond</strong> : une couleur, le fond animé ou une image importée.</li>
+        <li><strong>Déroulé</strong> : le titre, minuté ou pas à pas, le nom et la durée des étapes.</li>
+        <li><strong>Élèves</strong> : les présents du jour, prénoms ou initiales au beamer.</li>
+        <li>Au clavier : <kbd>Tab</kbd> choisit un widget, les flèches le déplacent, <kbd>Maj</kbd> + flèches l’agrandissent, <kbd>Suppr</kbd> le retire, <kbd>Échap</kbd> le désélectionne.</li>
+      </ul>
+    </section>
+    <section id="aide-projection" aria-labelledby="aide-h-projection">
+      <h3 id="aide-h-projection">Projeter</h3>
+      <ul>
+        <li>« Projeter » passe en plein écran.</li>
+        <li>Les flèches ou la télécommande changent d’étape.</li>
+        <li>Bouge la souris : la pastille apparaît en bas à droite. Elle donne les réglages, le crayon, les étapes et la lecture.</li>
+        <li>Déroulé minuté : la lecture lance le temps. À la fin d’une étape, la suivante arrive seule.</li>
+        <li>Pas à pas : la lecture fait tourner les minuteurs.</li>
+        <li><kbd>Échap</kbd> quitte le plein écran. Un second <kbd>Échap</kbd> revient aux réglages.</li>
+      </ul>
+    </section>
+    <section id="aide-widgets" aria-labelledby="aide-h-widgets">
+      <h3 id="aide-h-widgets">Les widgets en classe</h3>
+      <ul>
+        <li><strong>Feu</strong> : clique pour passer de vert à orange, puis à rouge.</li>
+        <li><strong>Tirage au sort</strong> : clique pour tirer un nom parmi les présents. Personne ne passe deux fois avant les autres.</li>
+        <li><strong>Groupes</strong> : faits avec les présents. « Nouveaux groupes » mélange à nouveau.</li>
+        <li><strong>Minuteur</strong> : « Recommencer » le remet au début. Pas de sonnerie.</li>
+        <li><strong>Planche de dessin</strong> : dessine au doigt ou à la souris. Le dessin n’est pas enregistré.</li>
+        <li><strong>Vidéo</strong> : colle un lien YouTube dans le panneau. Elle a besoin d’internet.</li>
+        <li><strong>Fond animé</strong> : « Figer » l’arrête.</li>
+      </ul>
+    </section>
+    <section id="aide-sauvegarde" aria-labelledby="aide-h-sauvegarde">
+      <h3 id="aide-h-sauvegarde">Sauvegarder</h3>
+      <ul>
+        <li>Tout reste dans ce navigateur, sur cet ordinateur.</li>
+        <li>En bas de l’accueil, « Exporter une sauvegarde » crée un fichier. Il contient les prénoms : garde-le en lieu sûr.</li>
+        <li>Sur un autre ordinateur, « Importer une sauvegarde » reprend tout.</li>
+      </ul>
+    </section>
+    <section id="aide-confidentialite" aria-labelledby="aide-h-confidentialite">
+      <h3 id="aide-h-confidentialite">Confidentialité</h3>
+      <ul>
+        <li>Pas de compte, pas de serveur. Aucune donnée n’est envoyée.</li>
+        <li>Seule exception : une vidéo YouTube, chargée quand tu appuies sur « Lire la vidéo ».</li>
+        <li>Après une première visite du site en ligne, l’outil marche sans internet (sauf les vidéos).</li>
+      </ul>
+    </section>
+    <p class="note">© 2026 Pauline Lentes · CC BY-NC 4.0</p>
+  </dialog>
   <div id="alerte" class="alerte" role="alert" hidden></div>
   <main id="accueil" aria-labelledby="titre-accueil">
     <div class="home-head">
@@ -428,17 +506,17 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
 <script>
 "use strict";
 /* ---------- données (phase 1) ----------
-   Tout est rangé sous des clés préfixées « pl-screen- » : le localStorage est partagé par tous les sites
-   de 7nel.github.io (PL-planif’ y écrit ses clés « apres-midi-… »).
+   Tout est rangé sous des clés préfixées « pl-screen- » : le localStorage est partagé par tous les sites
+   de 7nel.github.io (PL-planif’ y écrit ses clés « apres-midi-… »).
 
    Format (version FORMAT), clé CLE_DONNEES :
    { version, modifie, classes: [classe], modeles: [modele] }
    classe  : { id, nom, eleves: ["prénom", …], affichage: "prenoms" | "initiales", archivee, creee, utilisee, screens: [screen] }
    screen  : { id, titre, minute (vrai = passage automatique), gardes: [widget], etapes: [etape], archive, creee, utilise }
-             « gardes » : widgets gardés sur toutes les étapes (jamais reconstruits au changement d'étape).
+             « gardes » : widgets gardés sur toutes les étapes (jamais reconstruits au changement d'étape).
    etape   : { id, nom, duree (secondes), fond, style, couleur, widgets: [widget] }
    widget  : { id, type, x, y, w, h (grille 12 × 8), z (plan), reglages: {…} }
-   modele  : { id, nom, description, creee, screen }   (« Mes modèles » ; les modèles fournis sont dans le code)
+   modele  : { id, nom, description, creee, screen }   (« Mes modèles » ; les modèles fournis sont dans le code)
 
    Présents du jour, clé CLE_PRESENTS : { date: "AAAA-MM-JJ", classes: { idClasse: ["prénom", …] } },
    oubliés dès que la date change (remis à zéro le lendemain).
@@ -453,7 +531,7 @@ var Donnees = (function () {
   var CLE_PRESENTS = "pl-screen-presents-v1";
   var COLONNES = 12, LIGNES = 8;
   var TYPES = ["consigne", "minuteur", "horloge", "mode", "feu", "groupes", "tirage", "autocollant", "planche", "video"];
-  var FONDS = ["sable", "sauge", "chaud", "pierre", "profond", "anime"];   /* images importées : « img:<id> » (base IndexedDB pl-screen-images) */
+  var FONDS = ["sable", "sauge", "chaud", "pierre", "profond", "anime"];   /* images importées : « img:<id> » (base IndexedDB pl-screen-images) */
   var STYLES = ["opaque", "verre", "flou", "transparent"];
   var COULEURS = ["clair", "sauge", "profond", "encre"];
 
@@ -653,7 +731,7 @@ var Donnees = (function () {
     idsVus = {};
     return normScreen(c);
   }
-  /* « Enregistrer comme modèle » : copie du screen avec de nouveaux ids */
+  /* « Enregistrer comme modèle » : copie du screen avec de nouveaux ids */
   function nouveauModele(nom, description, s) {
     var copie = copieScreen(s);
     idsVus = {};
@@ -732,7 +810,7 @@ var MODELES_FOURNIS = (function () {
 
 /* ---------- commun : données en mémoire, enregistrement, outils partagés par l'accueil et les réglages ---------- */
 var Commun = (function () {
-  var NBSP = " ";                     /* espace fine insécable avant : ? ! ; et dans « » */
+  var NBSP = " ";                     /* espace fine insécable avant : ? ! ; et dans « » */
   var donnees = Donnees.charger();
   var minuterie = null, apres = null;
   var $ = function (id) { return document.getElementById(id); };
@@ -805,7 +883,7 @@ var Commun = (function () {
 
 /* ---------- bibliothèque d'images (phase 6) ----------
    Images importées pour les fonds, communes à toutes les classes et à tous les screens de ce navigateur.
-   Base IndexedDB « pl-screen-images » (préfixe propre : l'origine 7nel.github.io est partagée), magasin « images » :
+   Base IndexedDB « pl-screen-images » (préfixe propre : l'origine 7nel.github.io est partagée), magasin « images » :
    { id, nom, blob, largeur, hauteur, ton ("sombre" | ""), ajoute }. Une étape y renvoie par fond = "img:<id>".
    À l'import, l'image est réduite (2560 px au plus) et réenregistrée en JPEG : poids raisonnable, et aucun
    fichier d'origine gardé (ni nom de chemin, ni métadonnées EXIF). Rien ne quitte le navigateur. */
@@ -929,7 +1007,7 @@ var Images = (function () {
 /* ---------- sauvegarde (phase 7) ----------
    Section en bas de l'accueil. Exporter : un fichier JSON (format décrit dans Donnees.fichierSauvegarde), avec les
    images de la bibliothèque. Importer : on lit le fichier, on montre ce qu'il contient, puis on choisit
-   « Ajouter à mes données » (nouvelles classes, rien d'effacé) ou « Remplacer mes données » (deux clics ;
+   « Ajouter à mes données » (nouvelles classes, rien d'effacé) ou « Remplacer mes données » (deux clics ;
    les données d'avant sont gardées dans pl-screen-data-v1-avant-import pour pouvoir revenir en arrière).
    Les images ne sont jamais effacées par un import : celles du fichier sont ajoutées si elles manquent.
    Rappel en haut de l'accueil quand des changements n'ont pas été sauvegardés depuis plus de 7 jours.
@@ -1430,7 +1508,7 @@ var Accueil = (function () {
    redimensionner, superposition permise ; au clavier : flèches, Maj + flèches, Suppr, Échap.
    Panneau à droite : réglages du widget choisi ou, sans choix, liste des widgets de l'écran.
    Les widgets ne montrent ici qu'un aperçu fixe : leur fonctionnement et leurs réglages propres arrivent en phase 5.
-   Plans : le champ z ; « gardés » (screen.gardes) : affichés à toutes les étapes, au-dessus ou dessous selon z. */
+   Plans : le champ z ; « gardés » (screen.gardes) : affichés à toutes les étapes, au-dessus ou dessous selon z. */
 var Reglages = (function () {
   var C = Commun, esc = C.esc, NBSP = C.NBSP, guil = C.guil, pluriel = C.pluriel, sauver = C.sauver;
   var $ = function (id) { return document.getElementById(id); };
@@ -1445,7 +1523,7 @@ var Reglages = (function () {
   var FONDS = [{ id: "sable", nom: "Sable", ton: "" }, { id: "sauge", nom: "Sauge", ton: "" }, { id: "chaud", nom: "Chaud", ton: "" }, { id: "pierre", nom: "Pierre", ton: "" },
     { id: "profond", nom: "Profond", ton: "sombre" }, { id: "anime", nom: "Animé doux", ton: "" }];
   var CLE_FIGE = "pl-screen-fond-fige";
-  /* « Figer le fond » : préférence de cet ordinateur, commune aux réglages et à la projection */
+  /* « Figer le fond » : préférence de cet ordinateur, commune aux réglages et à la projection */
   function estFige() { return C.lirePref(CLE_FIGE, "") === "1"; }
   function figer(oui) { C.ecrirePref(CLE_FIGE, oui ? "1" : ""); document.body.classList.toggle("fige", !!oui); }
   document.body.classList.toggle("fige", estFige());
@@ -1554,7 +1632,7 @@ var Reglages = (function () {
     return Array.isArray(l) ? c.eleves.filter(function (n) { return l.indexOf(n) >= 0; }) : c.eleves.slice();
   }
   function nomAffiche(c, n) { return c && c.affichage === "initiales" ? Donnees.initiales(n) : n; }
-  /* mélange reproductible : la « graine » est enregistrée, pas l'ordre des prénoms (aucun prénom dans les
+  /* mélange reproductible : la « graine » est enregistrée, pas l'ordre des prénoms (aucun prénom dans les
      réglages du widget, donc aucun prénom dans un modèle ou une copie vers une autre classe) */
   function melange(liste, graine) {
     var a = liste.slice(), x = (Number(graine) >>> 0) || 1;
@@ -1865,7 +1943,7 @@ var Reglages = (function () {
               [["etape", "Celle de l’étape"], ["propre", "Durée propre"]]) : note("Déroulé pas à pas" + NBSP + ": le minuteur a sa propre durée.")) +
           (propre ? '<label class="f" for="p-minutes">Minutes<input type="number" id="p-minutes" data-champ="minutes" min="1" max="180" value="' + dureePropre(w) / 60 + '"></label>' : "") +
           choix("p-affichage", "affichage", "Affichage", r.affichage === "chiffres" ? "chiffres" : "anneau", [["anneau", "Anneau et chiffres"], ["chiffres", "Chiffres seuls"]]) +
-          note((propre ? "En projection, il tourne avec le bouton Lecture de la pastille. « Recommencer » le remet au début." : "Il montre le temps qui reste dans l’étape.") + " Pas de sonnerie à la fin.");
+          note((propre ? "En projection, il tourne avec le bouton Lecture de la pastille. « Recommencer » le remet au début." : "Il montre le temps qui reste dans l’étape.") + " Pas de sonnerie à la fin.");
         break;
       case "horloge":
         h = choix("p-format", "format", "Afficher", r.format === "date" || r.format === "les-deux" ? r.format : "heure", [["heure", "L’heure"], ["date", "La date"], ["les-deux", "L’heure et la date"]]);
@@ -1882,7 +1960,7 @@ var Reglages = (function () {
       case "groupes":
         h = choix("p-taille", "taille", "Taille des groupes", String(taille(w)), [2, 3, 4, 5, 6].map(function (n) { return [String(n), "Groupes de " + n]; })) +
           '<button type="button" data-p="tirer-groupes">Tirer de nouveaux groupes</button>' +
-          note("Avec les élèves présents aujourd’hui (menu Élèves). Un élève resté seul rejoint le groupe précédent. En projection" + NBSP + ": bouton « Nouveaux groupes ».");
+          note("Avec les élèves présents aujourd’hui (menu Élèves). Un élève resté seul rejoint le groupe précédent. En projection" + NBSP + ": bouton « Nouveaux groupes ».");
         break;
       case "tirage":
         h = caseC("p-sans", "sansRepetition", "Sans répétition" + NBSP + ": chacun passe une fois avant de recommencer", r.sansRepetition !== false) +
@@ -1903,7 +1981,7 @@ var Reglages = (function () {
           '<p class="note" id="p-url-etat">' + etatUrl(r.url) + "</p>" +
           texte("p-titre", "titre", "Titre affiché (facultatif)", r.titre, 80) +
           caseC("p-boucle", "boucle", "Lire en boucle", !!r.boucle) +
-          note("Nécessite internet et le site en ligne ou un petit serveur local (pas en ouvrant le fichier directement). La vidéo se charge seulement quand on appuie sur « Lire la vidéo » en projection" + NBSP + ": YouTube reçoit alors la demande (adresse IP, vidéo choisie).");
+          note("Nécessite internet et le site en ligne ou un petit serveur local (pas en ouvrant le fichier directement). La vidéo se charge seulement quand on appuie sur « Lire la vidéo » en projection" + NBSP + ": YouTube reçoit alors la demande (adresse IP, vidéo choisie).");
         break;
     }
     return h ? "<fieldset><legend>Contenu</legend>" + h + "</fieldset>" : "";
@@ -2237,7 +2315,7 @@ var Reglages = (function () {
 })();
 
 /* ---------- projection (phase 4) ----------
-   L'écran projeté seul, en plein écran quand on clique sur « Projeter » (le plein écran doit être demandé
+   L'écran projeté seul, en plein écran quand on clique sur « Projeter » (le plein écran doit être demandé
    pendant le clic : lancer() est appelé directement par les boutons, avant le changement d'adresse).
    Pastille en bas à droite : réglages, annoter, (plein écran s'il a été quitté), étape précédente,
    lecture/pause, étape suivante. Elle apparaît quand la souris bouge ou au toucher, et se cache après 2,5 s
@@ -2293,7 +2371,7 @@ var Projection = (function () {
     annoncer(libelleEtape() + ". " + (etat.screen.minute ? "Déroulé minuté, en pause." : "Pas à pas."));
     return true;
   }
-  /* appelé par les boutons « Projeter » : vue affichée et plein écran demandés pendant le clic */
+  /* appelé par les boutons « Projeter » : vue affichée et plein écran demandés pendant le clic */
   function lancer(id, depart) {
     if (!ouvrir(id, depart)) return;
     pleinEcran();
@@ -2491,7 +2569,7 @@ var Projection = (function () {
     b("lecture").setAttribute("aria-label", lib); b("lecture").title = lib;
     b("annoter").setAttribute("aria-pressed", String(etat.dessin));
     b("plein").hidden = !!document.fullscreenElement || !document.fullscreenEnabled;
-    /* « Figer le fond » : seulement sur une étape à fond animé, et pas si l'ordinateur réduit déjà les animations */
+    /* « Figer le fond » : seulement sur une étape à fond animé, et pas si l'ordinateur réduit déjà les animations */
     b("figer").hidden = etape().fond !== "anime" || Reglages.mouvementReduit();
     var fige = Reglages.estFige();
     b("figer").setAttribute("aria-pressed", String(fige));
@@ -2599,7 +2677,7 @@ var Projection = (function () {
     cv.addEventListener("pointercancel", function () { enCours = false; });
   }
 
-  /* ----- vidéo YouTube : le lecteur n'est chargé qu'au clic sur « Lire la vidéo » (seule ressource externe).
+  /* ----- vidéo YouTube : le lecteur n'est chargé qu'au clic sur « Lire la vidéo » (seule ressource externe).
      youtube-nocookie.com, sans vidéos proposées d'autres chaînes à la fin (rel=0). Jamais en file:// ni hors ligne. */
   function lireVideo(w, r, el) {
     var id = Reglages.idYoutube(r.url), msg = el.querySelector("[data-msg]");
@@ -2626,6 +2704,28 @@ var Projection = (function () {
   if (obs) obs.observe(scene);
 
   return { ouvrir: ouvrir, lancer: lancer, fermer: fermer, estOuvert: function () { return etat.ouvert; } };
+})();
+
+/* ---------- aide intégrée (phase 8) ----------
+   Dialogue natif : focus gardé dedans, Échap ferme, le focus revient au bouton « Aide ». Ouverte depuis les
+   réglages, elle montre directement la partie « Régler un screen ». */
+(function () {
+  var d = document.getElementById("aide"), b = document.getElementById("btn-aide");
+  if (!d || typeof d.showModal !== "function") { if (b) b.hidden = true; return; }
+  b.addEventListener("click", function () {
+    d.showModal();
+    var cible = document.body.dataset.vue === "reglages" ? document.getElementById("aide-reglages") : null;
+    d.scrollTop = 0;
+    if (cible) cible.scrollIntoView({ block: "start" });
+  });
+  d.addEventListener("click", function (e) {
+    if (e.target.closest('[data-aide="fermer"]')) { d.close(); return; }
+    /* clic sur le fond assombri (hors de la boîte) : la cible est le dialogue lui-même, mais en dehors de son rectangle */
+    if (e.target === d) {
+      var r = d.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+    }
+  });
 })();
 
 /* ---------- routage ----------

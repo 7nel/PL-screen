@@ -1,7 +1,7 @@
 {
   "name": "PL-screen’",
   "short_name": "PL-screen’",
-  "description": "Écran de classe à projeter : widgets et déroulé de séance, sans compte et sans serveur.",
+  "description": "Écran de classe à projeter : widgets et déroulé de séance, sans compte et sans serveur.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
