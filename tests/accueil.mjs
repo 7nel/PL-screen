@@ -62,7 +62,7 @@ await withChrome(async (p) => {
   T.ok("archiver : screen retiré de la liste, compteur Archives (1)", (await p.text("#btn-archives")) === "Archives (1)" && !(await p.ev(`!!document.querySelector('li[data-screen="${sid}"]')`)), await p.text("#btn-archives"));
   await p.ev(`document.getElementById("btn-archives").click()`); await sleep(50);
   T.ok("vue Archives : screen archivé listé", await p.ev(`!!document.querySelector('button[data-a="restaurer-screen"][data-id="${sid}"]')`));
-  await p.shot(CAPT && CAPT + "/archives.png");
+  if (CAPT) await p.shot(CAPT + "/archives.png");
   await p.ev(`document.querySelector('button[data-a="restaurer-screen"][data-id="${sid}"]').click()`); await sleep(400);
   T.ok("restaurer", await p.ev(`${D}.charger().classes[0].screens.find(s=>s.id==="${sid}").archive===false`));
   await p.ev(`document.getElementById("btn-archives").click()`); await sleep(50);
