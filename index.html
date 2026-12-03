@@ -34,6 +34,9 @@
   /* feu de classe : teintes propres au projet (écart déclaré), mêmes valeurs en clair et en sombre ;
      le sens est toujours porté aussi par la position de la lampe et par le texte */
   --feu-rouge:#d2452f;--feu-orange:#f09a1f;--feu-vert:#2f9a57;
+  /* texte posé sur une image importée (aspects flou et transparent) : l'image ne change pas avec le thème,
+     donc ces valeurs non plus (encre et fond du thème clair) ; écart déclaré */
+  --photo-fonce:#253433;--photo-clair:#f4f0e8;
   --r-card:24px;--r-panel:16px;--r-ctl:14px;
   --shadow:0 1px 2px rgba(37,52,51,.06),0 10px 24px rgba(37,52,51,.08);
   --ui:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
@@ -153,6 +156,13 @@ legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
 .bar input[type=number]{font-size:18px;width:90px;background:var(--surface);border:1.5px solid var(--line-ctl);border-radius:10px;padding:8px 10px;min-height:44px}
 .bar select{border-radius:10px}
 .bar .groupe{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vignette{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;max-width:240px}
+.vignette img{width:56px;height:34px;object-fit:cover;border-radius:999px;display:block;flex:none}
+.vignette span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+label.file{position:relative;display:inline-flex;align-items:center;font-size:16px;min-height:44px;padding:6px 16px;border-radius:999px;border:1.5px solid var(--line-ctl);background:var(--surface);cursor:pointer}
+label.file:hover{background:var(--surface-2)}
+label.file:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+label.file input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
 .puce{display:inline-block;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1.5px var(--line-ctl);vertical-align:-3px;margin-right:6px}
 .chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;border-radius:10px;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--accent);margin:0}
@@ -167,13 +177,24 @@ legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
 .stage{position:relative;aspect-ratio:16/9;width:100%;border-radius:12px;overflow:hidden;container-type:inline-size;isolation:isolate;
   --tink:var(--ink);--halo:color-mix(in srgb,var(--bg) 85%,transparent)}
 .stage[data-ton="sombre"]{--tink:var(--on-deep);--halo:rgba(0,0,0,.55)}
+.stage[data-ton="img-clair"]{--tink:var(--photo-fonce);--halo:color-mix(in srgb,var(--photo-clair) 80%,transparent);--voile:var(--photo-clair)}
+.stage[data-ton="img-sombre"]{--tink:var(--photo-clair);--halo:rgba(0,0,0,.6);--voile:var(--photo-fonce)}
 .fond{position:absolute;inset:0;z-index:0;background:var(--bg)}
 .fond[data-fond="sauge"]{background:color-mix(in srgb,var(--accent) 28%,var(--bg))}
+.fond[data-fond="chaud"]{background:var(--warn-soft)}
+.fond[data-fond="pierre"]{background:var(--surface-2)}
 .fond[data-fond="profond"]{background:var(--deep)}
-/* fond animé : aperçu fixe ici ; l'animation lente et « Figer » arrivent en phase 6 */
-.fond[data-fond="anime"]::before,.fond[data-fond="anime"]::after{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;filter:blur(60px);opacity:.75}
-.fond[data-fond="anime"]::before{background:color-mix(in srgb,var(--accent) 55%,transparent);left:-15%;top:-30%}
-.fond[data-fond="anime"]::after{background:color-mix(in srgb,var(--warn) 45%,transparent);right:-20%;bottom:-40%}
+.fond[data-fond="image"]{background-size:cover;background-position:center;background-repeat:no-repeat}
+/* fond animé : deux taches floues qui dérivent très lentement (transform seulement, 40 et 52 s).
+   « Figer » (body.fige, préférence mémorisée) les arrête ; prefers-reduced-motion aussi. */
+.fond{overflow:hidden}
+.fond[data-fond="anime"]::before,.fond[data-fond="anime"]::after{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;filter:blur(60px);opacity:.75;will-change:transform}
+.fond[data-fond="anime"]::before{background:color-mix(in srgb,var(--accent) 55%,transparent);left:-15%;top:-30%;animation:derive1 40s ease-in-out infinite alternate}
+.fond[data-fond="anime"]::after{background:color-mix(in srgb,var(--warn) 45%,transparent);right:-20%;bottom:-40%;animation:derive2 52s ease-in-out infinite alternate}
+@keyframes derive1{from{transform:translate(0,0) scale(1)}to{transform:translate(22%,26%) scale(1.15)}}
+@keyframes derive2{from{transform:translate(0,0) scale(1.1)}to{transform:translate(-24%,-20%) scale(.95)}}
+body.fige .fond[data-fond="anime"]::before,body.fige .fond[data-fond="anime"]::after{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.fond[data-fond="anime"]::before,.fond[data-fond="anime"]::after{animation:none}}
 .guides,.grille{position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(8,1fr);gap:1.1cqw;padding:1.6cqw}
 .guides{pointer-events:none}
 .guides i{border:1px dashed color-mix(in srgb,var(--tink) 22%,transparent);border-radius:6px}
@@ -201,6 +222,9 @@ legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
 .stage[data-style="flou"] .w{background:color-mix(in srgb,var(--surface) 18%,transparent);color:var(--tink);text-shadow:0 1px 2px var(--halo);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
 /* flou sur fond sombre : voile profond plutôt que clair (texte clair ≥ 4,5:1 ; avec --surface : 4,42:1 en thème clair) */
 .stage[data-ton="sombre"][data-style="flou"] .w{background:color-mix(in srgb,var(--deep) 35%,transparent)}
+/* sur une image : verre plus couvrant (pire cas, pixel noir ou blanc sous le widget : ≥ 4,85:1) ; flou voilé selon la clarté de l'image */
+.stage[data-style="verre"][data-ton^="img"] .w{background:color-mix(in srgb,var(--surface) 72%,transparent)}
+.stage[data-style="flou"][data-ton^="img"] .w{background:color-mix(in srgb,var(--voile) 30%,transparent)}
 .stage[data-style="transparent"] .w{background:transparent;color:var(--tink);text-shadow:0 1px 2px var(--halo),0 0 14px var(--halo)}
 /* l'autocollant garde son image, quel que soit l'aspect */
 .stage .w.autocollant{background:transparent;box-shadow:none;border:none;padding:0;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -372,6 +396,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <button type="button" data-p="reglages" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
         <span class="palette" id="palette" role="group" aria-label="Crayons" hidden></span>
         <button type="button" data-p="annoter" aria-pressed="false" aria-label="Annoter" title="Annoter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
+        <button type="button" data-p="figer" aria-pressed="false" aria-label="Figer le fond" title="Figer le fond" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M4.9 7l14.2 10M4.9 17 19.1 7"/><path d="m9 4 3 2 3-2M9 20l3-2 3 2"/></svg></button>
         <button type="button" data-p="plein" aria-label="Plein écran" title="Plein écran" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
         <button type="button" data-p="precedente" aria-label="Étape précédente" title="Étape précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
         <button type="button" data-p="lecture" aria-label="Lancer" title="Lancer"></button>
@@ -410,7 +435,7 @@ var Donnees = (function () {
   var CLE_PRESENTS = "pl-screen-presents-v1";
   var COLONNES = 12, LIGNES = 8;
   var TYPES = ["consigne", "minuteur", "horloge", "mode", "feu", "groupes", "tirage", "autocollant", "planche", "video"];
-  var FONDS = ["sable", "sauge", "profond", "anime"];          /* les images importées auront un id « img:… » (phase 6) */
+  var FONDS = ["sable", "sauge", "chaud", "pierre", "profond", "anime"];   /* images importées : « img:<id> » (base IndexedDB pl-screen-images) */
   var STYLES = ["opaque", "verre", "flou", "transparent"];
   var COULEURS = ["clair", "sauge", "profond", "encre"];
 
@@ -474,7 +499,7 @@ var Donnees = (function () {
       id: idUnique(v.id, "e"),
       nom: texte(v.nom, "Étape " + (i + 1), 80),
       duree: entier(v.duree, 600, 0, 24 * 3600),
-      fond: typeof v.fond === "string" && /^img:/.test(v.fond) ? v.fond : parmi(v.fond, FONDS, "sable"),
+      fond: typeof v.fond === "string" && /^img:[\w-]{1,40}$/.test(v.fond) ? v.fond : parmi(v.fond, FONDS, "sable"),
       style: parmi(v.style, STYLES, "opaque"),
       couleur: parmi(v.couleur, COULEURS, "clair"),
       widgets: liste(v.widgets).map(normWidget)
@@ -732,6 +757,101 @@ var Commun = (function () {
     afficherAlerte: afficherAlerte, dire: dire, trouverClasse: trouverClasse, trouverScreen: trouverScreen,
     marquerUsage: marquerUsage, metaScreen: metaScreen, montrer: montrer
   };
+})();
+
+/* ---------- bibliothèque d'images (phase 6) ----------
+   Images importées pour les fonds, communes à toutes les classes et à tous les screens de ce navigateur.
+   Base IndexedDB « pl-screen-images » (préfixe propre : l'origine 7nel.github.io est partagée), magasin « images » :
+   { id, nom, blob, largeur, hauteur, ton ("sombre" | ""), ajoute }. Une étape y renvoie par fond = "img:<id>".
+   À l'import, l'image est réduite (2560 px au plus) et réenregistrée en JPEG : poids raisonnable, et aucun
+   fichier d'origine gardé (ni nom de chemin, ni métadonnées EXIF). Rien ne quitte le navigateur. */
+var Images = (function () {
+  var BASE = "pl-screen-images", MAG = "images", COTE = 2560;
+  var liste = [], urls = {}, db = null, dispo = true, charge = false;
+
+  function ouvrirBase() {
+    return new Promise(function (ok, ko) {
+      if (!window.indexedDB) { ko(new Error("IndexedDB absent")); return; }
+      var r;
+      try { r = indexedDB.open(BASE, 1); } catch (e) { ko(e); return; }
+      r.onupgradeneeded = function () { r.result.createObjectStore(MAG, { keyPath: "id" }); };
+      r.onsuccess = function () { ok(r.result); };
+      r.onerror = function () { ko(r.error); };
+      r.onblocked = function () { ko(new Error("base bloquée")); };
+    });
+  }
+  function transaction(mode, f) {
+    return new Promise(function (ok, ko) {
+      var t = db.transaction(MAG, mode), r = f(t.objectStore(MAG));
+      t.oncomplete = function () { ok(r && r.result); };
+      t.onerror = t.onabort = function () { ko(t.error || new Error("transaction")); };
+    });
+  }
+  var pret = ouvrirBase().then(function (d) {
+    db = d;
+    return transaction("readonly", function (m) { return m.getAll(); });
+  }).then(function (l) {
+    liste = (l || []).filter(function (x) { return x && x.id && x.blob; }).sort(function (a, b) { return a.ajoute - b.ajoute; });
+  }).catch(function () { dispo = false; }).then(function () { charge = true; return liste; });
+
+  function trouver(id) { return liste.filter(function (x) { return x.id === id; })[0] || null; }
+  function url(id) { var im = trouver(id); if (!im) return ""; if (!urls[id]) urls[id] = URL.createObjectURL(im.blob); return urls[id]; }
+
+  /* décodage : createImageBitmap si possible, sinon un élément <img> */
+  function decoder(fichier) {
+    if (window.createImageBitmap) return createImageBitmap(fichier).catch(function () { return parImg(fichier); });
+    return parImg(fichier);
+  }
+  function parImg(fichier) {
+    return new Promise(function (ok, ko) {
+      var u = URL.createObjectURL(fichier), i = new Image();
+      i.onload = function () { URL.revokeObjectURL(u); ok(i); };
+      i.onerror = function () { URL.revokeObjectURL(u); ko(new Error("illisible")); };
+      i.src = u;
+    });
+  }
+  /* clarté moyenne (luminance relative de la couleur moyenne) : décide si le texte posé sans fond est clair ou foncé.
+     Seuil 0,22 : au-dessous, un texte clair contraste mieux qu'un texte foncé. */
+  function tonDe(cv) {
+    var p = document.createElement("canvas"); p.width = p.height = 24;
+    var c = p.getContext("2d"); c.drawImage(cv, 0, 0, 24, 24);
+    var d = c.getImageData(0, 0, 24, 24).data, r = 0, g = 0, b = 0, n = d.length / 4;
+    for (var i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+    function lin(v) { v = v / n / 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }
+    return .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b) < .22 ? "sombre" : "";
+  }
+  function importer(fichier) {
+    if (!dispo || !db) return Promise.reject(new Error("indisponible"));
+    if (!fichier || !/^image\/(png|jpeg|webp|gif)$/.test(fichier.type)) return Promise.reject(new Error("format"));
+    if (fichier.size > 30e6) return Promise.reject(new Error("taille"));
+    return decoder(fichier).then(function (src) {
+      var w = src.width, h = src.height, k = Math.min(1, COTE / Math.max(w, h));
+      var cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+      var c = cv.getContext("2d");
+      c.fillStyle = "#ffffff"; c.fillRect(0, 0, cv.width, cv.height);     /* transparence → blanc (JPEG) */
+      c.drawImage(src, 0, 0, cv.width, cv.height);
+      if (src.close) src.close();
+      var ton = tonDe(cv);
+      return new Promise(function (ok, ko) {
+        cv.toBlob(function (b) { b ? ok({ blob: b, w: cv.width, h: cv.height, ton: ton }) : ko(new Error("encodage")); }, "image/jpeg", .85);
+      });
+    }).then(function (r) {
+      var im = { id: "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        nom: String(fichier.name || "Image").replace(/\.[^.]+$/, "").slice(0, 60) || "Image",
+        blob: r.blob, largeur: r.w, hauteur: r.h, ton: r.ton, ajoute: Date.now() };
+      return transaction("readwrite", function (m) { return m.put(im); }).then(function () { liste.push(im); return im; });
+    });
+  }
+  function retirer(id) {
+    if (!db) return Promise.reject(new Error("indisponible"));
+    return transaction("readwrite", function (m) { return m.delete(id); }).then(function () {
+      liste = liste.filter(function (x) { return x.id !== id; });
+      if (urls[id]) { URL.revokeObjectURL(urls[id]); delete urls[id]; }
+    });
+  }
+  return { pret: pret, liste: function () { return liste.slice(); }, trouver: trouver, url: url, importer: importer, retirer: retirer,
+    dispo: function () { return dispo; }, charge: function () { return charge; } };
 })();
 
 /* ---------- accueil (phase 2) ----------
@@ -1072,7 +1192,19 @@ var Reglages = (function () {
   var DEFAUTS = { consigne: { titre: "Nouvelle consigne", lignes: ["Une action par ligne."] }, minuteur: { source: "etape", affichage: "anneau" },
     horloge: { format: "heure" }, mode: { texte: "Seul·e" }, feu: { depart: "vert" }, autocollant: { image: "s06" }, groupes: { taille: 2 },
     tirage: { sansRepetition: true }, planche: { titre: "" }, video: { url: "", titre: "", boucle: false } };
-  var FONDS = [{ id: "sable", nom: "Sable", ton: "" }, { id: "sauge", nom: "Sauge", ton: "" }, { id: "profond", nom: "Profond", ton: "sombre" }, { id: "anime", nom: "Animé doux", ton: "" }];
+  var FONDS = [{ id: "sable", nom: "Sable", ton: "" }, { id: "sauge", nom: "Sauge", ton: "" }, { id: "chaud", nom: "Chaud", ton: "" }, { id: "pierre", nom: "Pierre", ton: "" },
+    { id: "profond", nom: "Profond", ton: "sombre" }, { id: "anime", nom: "Animé doux", ton: "" }];
+  var CLE_FIGE = "pl-screen-fond-fige";
+  /* « Figer le fond » : préférence de cet ordinateur, commune aux réglages et à la projection */
+  function estFige() { return C.lirePref(CLE_FIGE, "") === "1"; }
+  function figer(oui) { C.ecrirePref(CLE_FIGE, oui ? "1" : ""); document.body.classList.toggle("fige", !!oui); }
+  document.body.classList.toggle("fige", estFige());
+  function mouvementReduit() { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (er) { return false; } }
+  function idImage(fond) { return /^img:/.test(fond || "") ? fond.slice(4) : ""; }
+  function nomFond(fond) {
+    var id = idImage(fond), im = id && Images.trouver(id);
+    return id ? (im ? im.nom : "Image introuvable") : (parId(FONDS, fond) || FONDS[0]).nom;
+  }
   var STYLES = [{ id: "opaque", nom: "Opaque" }, { id: "verre", nom: "Verre" }, { id: "flou", nom: "Flou" }, { id: "transparent", nom: "Transparent" }];
   var COULEURS = [{ id: "clair", nom: "Clair", fond: "var(--surface)", encre: "var(--ink)" }, { id: "sauge", nom: "Sauge", fond: "var(--accent-soft)", encre: "var(--ink)" },
     { id: "profond", nom: "Profond", fond: "var(--deep)", encre: "var(--on-deep)" }, { id: "encre", nom: "Encre", fond: "var(--ink)", encre: "var(--bg)" }];
@@ -1282,12 +1414,24 @@ var Reglages = (function () {
   function toutAjuster(conteneur) { Array.prototype.forEach.call(conteneur.querySelectorAll(".w"), ajuster); }
   /* fond, ton et aspect d'une étape, posés sur un élément .stage (réglages ou projection) */
   function habiller(sc, fondEl, e) {
-    var f = parId(FONDS, e.fond) || FONDS[0], c = parId(COULEURS, e.couleur) || COULEURS[0];
+    var c = parId(COULEURS, e.couleur) || COULEURS[0], id = idImage(e.fond);
     sc.dataset.style = e.style;
-    sc.dataset.ton = f.ton;
     sc.style.setProperty("--wbg", c.fond);
     sc.style.setProperty("--wink", c.encre);
-    fondEl.dataset.fond = f.id;
+    fondEl.dataset.voulu = e.fond;
+    if (id) {
+      /* image : tant que la bibliothèque n'est pas lue (au démarrage), ou si l'image a disparu, fond Sable */
+      var im = Images.trouver(id);
+      fondEl.dataset.fond = im ? "image" : "sable";
+      fondEl.style.backgroundImage = im ? 'url("' + Images.url(id) + '")' : "";
+      sc.dataset.ton = im ? (im.ton === "sombre" ? "img-sombre" : "img-clair") : "";
+      if (!im && !Images.charge()) Images.pret.then(function () { if (fondEl.dataset.voulu === e.fond) habiller(sc, fondEl, e); });
+    } else {
+      var f = parId(FONDS, e.fond) || FONDS[0];
+      fondEl.dataset.fond = f.id;
+      fondEl.style.backgroundImage = "";
+      sc.dataset.ton = f.ton;
+    }
   }
   function placer(el, w) {
     el.style.gridColumn = (w.x + 1) + " / span " + w.w;
@@ -1643,10 +1787,23 @@ var Reglages = (function () {
         }).join("") + "</span>";
       }
     } else if (etat.onglet === "fond") {
+      var imgs = Images.liste(), idCourant = idImage(e.fond);
       h = '<span class="lbl">Fond de l’étape' + NBSP + ":</span><span class=\"groupe\">" + FONDS.map(function (x) {
         return '<button type="button" data-fond="' + x.id + '" aria-pressed="' + (e.fond === x.id) + '">' + x.nom + "</button>";
-      }).join("") + '</span><span class="sep"></span><button type="button" data-o="fond-partout">Appliquer à toutes les étapes</button>' +
-        '<span class="note">Images importées et animation du fond arrivent à la phase 6.</span>';
+      }).join("") + "</span>" +
+        (e.fond === "anime" ? (mouvementReduit()
+          ? '<span class="note">Animation arrêtée' + NBSP + ": l’ordinateur demande de réduire les animations.</span>"
+          : '<button type="button" data-o="figer" aria-pressed="' + estFige() + '">Figer l’animation</button>') : "") +
+        '<span class="sep"></span><span class="lbl">Images' + NBSP + ":</span><span class=\"groupe\">" + imgs.map(function (im) {
+          return '<button type="button" class="vignette" data-fond="img:' + im.id + '" aria-pressed="' + (idCourant === im.id) + '"><img src="' + Images.url(im.id) + '" alt=""><span>' + esc(im.nom) + "</span></button>";
+        }).join("") +
+        (Images.dispo() ? '<label class="file">Importer une image<input type="file" id="f-image" accept="image/png,image/jpeg,image/webp,image/gif"></label>'
+          : '<span class="note">Ce navigateur n’enregistre pas d’images (stockage bloqué ou navigation privée).</span>') + "</span>" +
+        (idCourant && Images.trouver(idCourant) ? '<button type="button" class="danger" data-o="retirer-image">' + (etat.arme === "retirer-image" ? "Confirmer" + NBSP + ": retirer l’image" : "Retirer l’image de la bibliothèque") + "</button>" +
+          (etat.arme === "retirer-image" ? '<span class="note">' + texteUsages(idCourant) + "</span>" : "") : "") +
+        (idCourant && !Images.trouver(idCourant) && Images.charge() ? '<span class="note">L’image de cette étape n’est plus dans ce navigateur' + NBSP + ": le fond Sable s’affiche.</span>" : "") +
+        '<span class="sep"></span><button type="button" data-o="fond-partout">Appliquer à toutes les étapes</button>' +
+        (idCourant ? '<span class="note">Sur une image, le contraste du texte n’est garanti qu’avec l’aspect Opaque ou Verre.</span>' : "");
     } else if (etat.onglet === "deroule") {
       h = '<label class="lbl" for="d-titre">Titre</label><input type="text" id="d-titre" maxlength="80" value="' + esc(s.titre) + '">' +
         '<label class="lbl" for="d-mode">Déroulé</label><select id="d-mode"><option value="minute"' + (s.minute ? " selected" : "") + '>Minuté (passage automatique)</option><option value="pas"' + (s.minute ? "" : " selected") + ">Pas à pas</option></select>" +
@@ -1680,9 +1837,18 @@ var Reglages = (function () {
     if (b.dataset.fond) { en.fond = b.dataset.fond; sauver(); rendreScene(); apresOnglet('[data-fond="' + en.fond + '"]'); return; }
     if (b.classList.contains("danger") && etat.arme !== o) { etat.arme = o; apresOnglet('[data-o="' + o + '"]'); return; }
     etat.arme = "";
-    if (o === "fond-partout") {
+    if (o === "figer") {
+      figer(!estFige()); apresOnglet('[data-o="figer"]');
+      dire(estFige() ? "Animation du fond figée." : "Animation du fond relancée.");
+    } else if (o === "retirer-image") {
+      var idr = idImage(en.fond), nomr = nomFond(en.fond);
+      Images.retirer(idr).then(function () {
+        var k = remplacerFond("img:" + idr, "sable"); sauver(); rendreScene(); apresOnglet('[data-fond="sable"]');
+        dire("Image " + guil(nomr) + " retirée. " + (k > 1 ? k + " étapes repassent" : "L’étape repasse") + " au fond Sable.");
+      }).catch(function () { dire("L’image n’a pas pu être retirée."); rendreOnglet(); });
+    } else if (o === "fond-partout") {
       s.etapes.forEach(function (x) { x.fond = en.fond; }); sauver();
-      dire("Fond " + guil((parId(FONDS, en.fond) || FONDS[0]).nom) + " appliqué aux " + pluriel(n, "étape") + ".");
+      dire("Fond " + guil(nomFond(en.fond)) + " appliqué aux " + pluriel(n, "étape") + ".");
     } else if (o === "avant" && etat.cur > 0) {
       s.etapes.splice(etat.cur - 1, 0, s.etapes.splice(etat.cur, 1)[0]); sauver(); allerA(etat.cur - 1, '[data-o="avant"]');
     } else if (o === "apres" && etat.cur < n - 1) {
@@ -1705,6 +1871,22 @@ var Reglages = (function () {
       rendreOnglet();
     }
   });
+  /* étapes qui utilisent un fond, dans toutes les classes et tous les modèles */
+  function toutesEtapes() {
+    var l = [];
+    C.donnees.classes.forEach(function (c) { c.screens.forEach(function (sc) { l = l.concat(sc.etapes); }); });
+    C.donnees.modeles.forEach(function (m) { if (m.screen) l = l.concat(m.screen.etapes); });
+    return l;
+  }
+  function remplacerFond(ancien, nouveau) {
+    var k = 0;
+    toutesEtapes().forEach(function (x) { if (x.fond === ancien) { x.fond = nouveau; k++; } });
+    return k;
+  }
+  function texteUsages(id) {
+    var k = toutesEtapes().filter(function (x) { return x.fond === "img:" + id; }).length;
+    return (k > 1 ? "Utilisée dans " + k + " étapes (screens et modèles)" + NBSP + ": elles" : "Cette étape") + " repasseront au fond Sable.";
+  }
   /* copie d'une étape : nouveaux ids pour l'étape et ses widgets */
   function copieEtape(e) {
     var tmp = Donnees.copieScreen({ titre: "x", etapes: [e], gardes: [] });
@@ -1721,6 +1903,22 @@ var Reglages = (function () {
   });
   onglet.addEventListener("change", function (e) {
     var t = e.target, s = etat.screen;
+    if (t.id === "f-image") {
+      var fichier = t.files && t.files[0], en = etape();
+      if (!fichier) return;
+      dire("Import de l’image" + NBSP + "…");
+      Images.importer(fichier).then(function (im) {
+        en.fond = "img:" + im.id; sauver(); rendreScene(); apresOnglet('[data-fond="img:' + im.id + '"]');
+        dire("Image " + guil(im.nom) + " importée et posée sur l’étape.");
+      }).catch(function (er) {
+        var m = er && er.message;
+        dire(m === "format" ? "Format non pris en charge" + NBSP + ": choisis une image PNG, JPEG, WebP ou GIF." :
+          m === "taille" ? "Image trop lourde (30 Mo au plus)." : m === "indisponible" ? "Ce navigateur n’enregistre pas d’images." :
+          "L’image n’a pas pu être importée (stockage plein ou image illisible).");
+        rendreOnglet();
+      });
+      return;
+    }
     if (t.id === "d-mode") {
       s.minute = t.value === "minute"; sauver(); rendreEntete(); rendreEtapes(); rendreScene(); apresOnglet("#d-mode");
       dire(s.minute ? "Déroulé minuté" + NBSP + ": chaque étape passe à la suivante à la fin de sa durée." : "Déroulé pas à pas" + NBSP + ": on passe à l’étape suivante à la main.");
@@ -1775,6 +1973,9 @@ var Reglages = (function () {
     }
   });
 
+  /* la bibliothèque d'images est lue au démarrage (asynchrone) : on complète l'onglet Fond une fois prête */
+  Images.pret.then(function () { if (etat.screen && document.body.dataset.vue === "reglages" && etat.onglet === "fond") rendreOnglet(); });
+
   C.apresSauvegarde(function (ok) {
     if (document.body.dataset.vue === "reglages") $("statut-reglages").textContent = ok ? "Enregistré" : (Donnees.etat.lectureSeule ? "Non enregistré (lecture seule)" : "Non enregistré");
   });
@@ -1782,7 +1983,7 @@ var Reglages = (function () {
   return { ouvrir: ouvrir, idOuvert: idOuvert, apercu: apercu, habiller: habiller, resume: resumeW,
     minuteurPropre: minuteurPropre, dureePropre: dureePropre, heure: heure, dateJour: dateJour,
     ajuster: ajuster, toutAjuster: toutAjuster, presents: presents, nomAffiche: nomAffiche, idYoutube: idYoutube,
-    FEUX: FEUX, feuDepart: feuDepart };
+    FEUX: FEUX, feuDepart: feuDepart, estFige: estFige, figer: figer, mouvementReduit: mouvementReduit };
 })();
 
 /* ---------- projection (phase 4) ----------
@@ -2040,6 +2241,11 @@ var Projection = (function () {
     b("lecture").setAttribute("aria-label", lib); b("lecture").title = lib;
     b("annoter").setAttribute("aria-pressed", String(etat.dessin));
     b("plein").hidden = !!document.fullscreenElement || !document.fullscreenEnabled;
+    /* « Figer le fond » : seulement sur une étape à fond animé, et pas si l'ordinateur réduit déjà les animations */
+    b("figer").hidden = etape().fond !== "anime" || Reglages.mouvementReduit();
+    var fige = Reglages.estFige();
+    b("figer").setAttribute("aria-pressed", String(fige));
+    b("figer").setAttribute("aria-label", fige ? "Animer le fond" : "Figer le fond"); b("figer").title = fige ? "Animer le fond" : "Figer le fond";
   }
   function rendrePalette() {
     palette.hidden = !etat.dessin;
@@ -2071,6 +2277,7 @@ var Projection = (function () {
         break;
       case "effacer": effacerToile(); annoncer("Annotations effacées."); break;
       case "plein": pleinEcran(); break;
+      case "figer": Reglages.figer(!Reglages.estFige()); rendrePastille(); annoncer(Reglages.estFige() ? "Fond figé." : "Fond animé."); break;
       case "precedente": aller(etat.cur - 1); break;
       case "suivante": aller(etat.cur + 1); break;
       case "lecture": lecture(); break;
