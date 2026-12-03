@@ -4,7 +4,7 @@
 
 Pensé pour un·e enseignant·e qui anime une séance au beamer. Chaque étape de la séance a son écran, composé de widgets posés sur une grille : consigne, minuteur, horloge, mode de travail, feu, groupes, tirage au sort, autocollant, planche de dessin, vidéo. Les étapes peuvent s'enchaîner seules (déroulé minuté) ou pas à pas. Les screens sont rangés par classe, avec la liste des élèves et des modèles réutilisables.
 
-**État : en construction.** Seul le socle existe pour l'instant.
+**État : en construction.** L’accueil fonctionne : classes et listes d’élèves, screens créés depuis des modèles, dupliquer, copier vers une autre classe, archiver, rechercher, trier. Les réglages d’un screen et la projection arrivent ensuite.
 
 ## Utiliser l'application
 

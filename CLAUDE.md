@@ -17,7 +17,8 @@ Ce fichier guide Claude Code pour travailler sur ce dépôt. Il complète la cha
 
 - Phase 0 (socle du dépôt) faite le 2026-12-03 : `index.html` n'affiche que le bloc d'identité et « En construction ».
 - Phase 1 (données) faite le 2026-12-03 : module `Donnees` dans `index.html` (format versionné, lecture et écriture protégées, présents du jour), sans interface. Tests : `tests/donnees.mjs`.
-- Les phases suivantes (accueil, réglages, projection, widgets, fonds, sauvegarde, finitions) sont décrites dans le plan et attendent chacune l'accord de Pauline.
+- Phase 2 (accueil) faite le 2026-12-03 : classes et élèves (doublons signalés, affichage prénoms ou initiales), screens (Régler et Projeter affichent un message en attendant les phases 3 et 4 ; Dupliquer, Copier vers, Archiver, Supprimer sous « Plus »), cinq modèles fournis (`MODELES_FOURNIS`) et « Mes modèles », tri (usage ou nom, mémorisé dans `pl-screen-tri`), archives, recherche sans accents. Suppression en deux clics, Échap annule ou ferme. Tests : `tests/accueil.mjs`.
+- Les phases suivantes (réglages, projection, widgets, fonds, sauvegarde, finitions) sont décrites dans le plan et attendent chacune l'accord de Pauline.
 
 ## Modèle de données (format 1)
 
@@ -71,6 +72,7 @@ python3 -c "import json;s=open('index.html',encoding='utf8').read();print('new F
 # Tests du format de données (serveur local lancé sur le port 8790)
 python3 -m http.server 8790 &
 node tests/donnees.mjs
+node tests/accueil.mjs              # option : un dossier où écrire des captures
 
 git status && git log --oneline
 ```
