@@ -19,7 +19,8 @@ Ce fichier guide Claude Code pour travailler sur ce dépôt. Il complète la cha
 - Phase 1 (données) faite le 2026-12-03 : module `Donnees` dans `index.html` (format versionné, lecture et écriture protégées, présents du jour), sans interface. Tests : `tests/donnees.mjs`.
 - Phase 2 (accueil) faite le 2026-12-03 : classes et élèves (doublons signalés, affichage prénoms ou initiales), screens (Régler et Projeter affichent un message en attendant les phases 3 et 4 ; Dupliquer, Copier vers, Archiver, Supprimer sous « Plus »), cinq modèles fournis (`MODELES_FOURNIS`) et « Mes modèles », tri (usage ou nom, mémorisé dans `pl-screen-tri`), archives, recherche sans accents. Suppression en deux clics, Échap annule ou ferme. Tests : `tests/accueil.mjs`.
 - Phase 3 (réglages) faite le 2026-12-03 : vue `#reglages/<id>` (l'adresse garde l'écran ouvert au rechargement ; Retour du navigateur → accueil). Menus Widgets (ajouter, aspect et couleur de l'étape), Fond (sable, sauge, profond, animé en aperçu fixe ; appliquer à toutes les étapes), Déroulé (titre, minuté ou pas à pas, nom et durée d'étape, déplacer, dupliquer, retirer, enregistrer comme modèle), Élèves (présents du jour, prénoms ou initiales). Grille aimantée 12 × 8 (glisser, coin, flèches, Maj + flèches, Suppr, Échap), plans par `z`, « Garder sur toutes les étapes ». Les widgets n'affichent qu'un aperçu fixe : contenu et fonctionnement en phase 5. Tests : `tests/reglages.mjs`.
-- Les phases suivantes (projection, projection, widgets, fonds, sauvegarde, finitions) sont décrites dans le plan et attendent chacune l'accord de Pauline.
+- Phase 4 (projection) faite le 2026-12-03 : vue `#projection/<id>`, plein écran demandé pendant le clic sur « Projeter » (accueil ou réglages ; au rechargement, pas de plein écran, la pastille propose un bouton). Pastille (réglages, annoter, plein écran, ←, lecture/pause, →) cachée après 2,5 s avec le curseur ; flèches et PageUp/PageDown changent d'étape sans la montrer ; Échap hors plein écran → réglages, à l'étape projetée. Minuté : passage automatique, arrêt à la dernière étape ; pas à pas : lecture/pause fait tourner les minuteurs. Minuteurs (étape ou durée propre) et horloge déjà vivants en projection. Annotation (4 crayons, effacer), non enregistrée, effacée au changement d'étape. Widgets gardés jamais reconstruits ni déplacés dans le DOM. Tests : `tests/projection.mjs` (Chrome sans fenêtre refuse le plein écran : le test vérifie seulement que la demande part pendant le clic).
+- Les phases suivantes ( projection, widgets, fonds, sauvegarde, finitions) sont décrites dans le plan et attendent chacune l'accord de Pauline.
 
 ## Modèle de données (format 1)
 
@@ -35,7 +36,7 @@ Décrit en tête du module `Donnees` dans `index.html` ; c'est la référence. E
 
 ## Organisation du script de `index.html`
 
-Modules dans l'ordre : `Donnees` (format, stockage), `MODELES_FOURNIS`, `Commun` (données en mémoire, `sauver()` différé de 300 ms, `esc`, annonces `dire`, `montrer(vue)`), `Accueil`, `Reglages`, puis le routage par `location.hash` et le service worker. Les deux vues partagent l'objet `Commun.donnees` : ne jamais le réaffecter, seulement le modifier.
+Modules dans l'ordre : `Donnees` (format, stockage), `MODELES_FOURNIS`, `Commun` (données en mémoire, `sauver()` différé de 300 ms, `esc`, annonces `dire`, `montrer(vue)`), `Accueil`, `Reglages` (qui exporte aussi le rendu partagé : `apercu`, `habiller`, `resume`), `Projection`, puis le routage par `location.hash` et le service worker. Les deux vues partagent l'objet `Commun.donnees` : ne jamais le réaffecter, seulement le modifier.
 
 ## Structure du dépôt
 
@@ -79,6 +80,7 @@ python3 -m http.server 8790 &
 node tests/donnees.mjs
 node tests/accueil.mjs              # option : un dossier où écrire des captures
 node tests/reglages.mjs             # idem
+node tests/projection.mjs           # idem (environ 30 s : passage automatique réel)
 
 git status && git log --oneline
 ```
@@ -105,6 +107,7 @@ git status && git log --oneline
 | Fonds | Couleurs unies, images importées, fond animé doux (lent, bouton « Figer », arrêt si `prefers-reduced-motion`). | Pas de dégradé décoratif ; aucun mouvement décoratif ; pas de nouvelle teinte hors socle. | Ambiance de classe choisie par l'enseignant·e. Le fond animé reste lent, se fige d'un geste et s'arrête avec `prefers-reduced-motion`. |
 | Styles de widget | Opaque (4 couleurs), verre, flou, transparent. | Teintes du socle uniquement ; pas d'effet. | Lisibilité sur des fonds variés. Le texte d'un widget garde un contraste ≥ 4,5:1 sur son propre fond, quel que soit le style (à vérifier pour chaque style en phase 5). |
 | Autocollants | PNG de Pauline (`stickers/s01.png` à `s11.png`), posés sur l'écran projeté. | Une image a un sens ; motif et illustrations suspendus. | Choisis par Pauline pour ses classes. Licence Canva des éléments **non vérifiée**. |
+| Bandes autour de l'écran projeté | `#000` en dur dans la vue projection. | Couleurs en variables, jamais en dur. | Noir = aucune lumière au beamer, quel que soit le thème. Ce n'est pas une couleur d'interface. |
 | Jaune `--mark` | Utilisable sans limite d'un élément par écran (couleur de widget, autocollants). | Un seul élément jaune par écran. | Composition libre de l'écran projeté. Le texte posé sur le jaune reste en `--mark-ink` ; le jaune ne sert jamais de couleur de texte ou de contour sur fond clair. |
 
 Refusé et hors périmètre : la webcam.
