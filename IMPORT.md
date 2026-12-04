@@ -1,6 +1,6 @@
 # Préparer un screen PL-screen’ avec une IA
 
-**Spécification d’import, version 2** (fichier 1, format 1) · 4 décembre 2026 · pour PL-screen’ : <https://7nel.github.io/PL-screen/>
+**Spécification d’import, version 3** (fichier 1, format 1) · 4 décembre 2026 · pour PL-screen’ : <https://7nel.github.io/PL-screen/>
 
 Ce document décrit le fichier que PL-screen’ sait importer. Il sert à une IA (Claude ou une autre) qui prépare le déroulé d’une séance pour un·e enseignant·e. Il sert aussi à vérifier un fichier écrit à la main.
 
@@ -39,7 +39,7 @@ Un fichier JSON en UTF-8, nommé par exemple `pl-screen-fractions.json`. L’env
 - `application` doit valoir exactement `"PL-screen"` (sans apostrophe). Sinon, le fichier est refusé.
 - `fichier`, `format` et `donnees.version` valent `1`.
 - `exporte` est une date ISO 8601. Elle sert seulement à l’affichage.
-- `images` reste vide (voir la partie 6).
+- `images` reste vide (voir la partie 6). N’ajoute pas de champ `documents` (PDF de la sauvegarde) : il reste absent.
 
 **Où mettre le screen** (recommandé) : dans `donnees.modeles`, avec `classes` vide. À l’import, le screen devient un modèle dans « Mes modèles ». L’enseignant·e l’ouvre ensuite dans n’importe quelle classe avec « + Nouveau screen ». Les groupes et le tirage utilisent alors les élèves de cette classe.
 
@@ -77,13 +77,13 @@ Les champs `id`, `creee`, `utilise`, `modifie` sont facultatifs. L’outil les c
 
 | Champ | Valeur |
 |---|---|
-| `type` | Un des 17 types de la partie 4. |
+| `type` | Un des 18 types de la partie 4. |
 | `x`, `y` | Case du coin en haut à gauche. `x` de 0 à 11 (colonnes), `y` de 0 à 7 (lignes). |
 | `w`, `h` | Largeur et hauteur en cases. `x + w` ≤ 12 et `y + h` ≤ 8. |
 | `z` | Plan, facultatif (0 par défaut). Plus grand = devant. |
 | `reglages` | Contenu du widget (partie 4). |
 
-## 4. Les 17 widgets
+## 4. Les 18 widgets
 
 Taille minimale : en dessous, l’outil agrandit le widget. Taille conseillée : celle que l’outil donne à un nouveau widget.
 
@@ -106,6 +106,7 @@ Taille minimale : en dessous, l’outil agrandit le widget. Taille conseillée
 | `image` | 1 × 1 | 4 × 3 | `image` : `"photo:lac"`, `"photo:cactus"` ou `"photo:route"` ; `cadrage` : `"contain"` (image entière) ou `"cover"` (remplit le widget, bords coupés) ; `description` (120 signes), lue par les lecteurs d’écran. `"img:<id>"` désigne une image de la bibliothèque de l’enseignant·e : ne l’utilise pas. |
 | `score` | 3 × 2 | 6 × 3 | `equipes` : 1 à 6 noms d’équipe, 24 signes chacun (« Équipe A », « Les Rouges » ; jamais des prénoms). Points comptés en classe avec + et −, non enregistrés. |
 | `son` | 3 × 2 | 4 × 3 | `sensibilite` : `"basse"` (classe bruyante), `"moyenne"` (défaut) ou `"haute"` (classe calme). Jauge du niveau sonore : l’enseignant·e active le micro en classe ; rien n’est enregistré ni envoyé. |
+| `pdf` | 2 × 2 | 6 × 6 | `doc` : laisse `""` ; `page` : 1. Le PDF est dans la bibliothèque de l’enseignant·e : une IA ne peut pas le fournir. Pose le widget à la bonne place ; l’enseignant·e choisira le document dans le panneau. Dis-le dans les instructions. |
 
 Réglages facultatifs du texte (consigne, mode, horloge, minuteur, groupes, tirage, dés, chrono, liste, sondage, score, son) : `encreTexte` (`"auto"`, `"fonce"`, `"clair"`, `"sauge"`, `"profond"`, `"orange"`) et `tailleTexte` (`"auto"`, `"grand"`, `"moyen"`, `"petit"`). Laisse-les de côté par défaut : « auto » est le plus lisible.
 
@@ -467,3 +468,4 @@ Séance fictive de 45 minutes sur les fractions, en déroulé minuté (5 + 10 + 
 
 - Version 1 (4 décembre 2026) : première version (format 1, fichier 1 ; 10 widgets, 23 autocollants, 3 photos).
 - Version 2 (4 décembre 2026) : 7 widgets de plus (`des`, `chrono`, `liste`, `sondage`, `image`, `score`, `son`). Format et fichier inchangés (1). Une version de PL-screen’ antérieure à ces widgets les lirait comme des consignes vides : recharger la page de l’outil avant d’importer.
+- Version 3 (4 décembre 2026) : widget `pdf` (document de la bibliothèque, choisi par l’enseignant·e) et champ `documents` des sauvegardes, à laisser absent. Format et fichier inchangés (1).

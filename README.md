@@ -2,9 +2,9 @@
 
 Écran de classe à projeter : une page web unique, sans compte ni serveur.
 
-Pensé pour un·e enseignant·e qui anime une séance au beamer. Chaque étape de la séance a son écran, composé de widgets posés sur une grille : consigne, minuteur, horloge, mode de travail, feu, groupes, tirage au sort, autocollant, planche de dessin, vidéo, dés, chronomètre, liste à cocher, sondage, image, points, niveau sonore. Les étapes peuvent s’enchaîner seules (déroulé minuté) ou pas à pas. Les screens sont rangés par classe, avec la liste des élèves et des modèles réutilisables.
+Pensé pour un·e enseignant·e qui anime une séance au beamer. Chaque étape de la séance a son écran, composé de widgets posés sur une grille : consigne, minuteur, horloge, mode de travail, feu, groupes, tirage au sort, autocollant, planche de dessin, vidéo, dés, chronomètre, liste à cocher, sondage, image, points, niveau sonore, PDF. Les étapes peuvent s’enchaîner seules (déroulé minuté) ou pas à pas. Les screens sont rangés par classe, avec la liste des élèves et des modèles réutilisables.
 
-**État** : toutes les phases du plan sont construites (accueil, réglages, projection, dix-sept widgets, fonds, sauvegarde, aide intégrée). Reste le test au vrai beamer, en classe. L’aide est accessible par le bouton « Aide » en haut de la page.
+**État** : toutes les phases du plan sont construites (accueil, réglages, projection, dix-huit widgets, fonds, sauvegarde, aide intégrée). Reste le test au vrai beamer, en classe. L’aide est accessible par le bouton « Aide » en haut de la page.
 
 En projection : flèches ou télécommande pour changer d’étape, Échap pour quitter le plein écran puis revenir aux réglages.
 
@@ -30,12 +30,13 @@ En projection : flèches ou télécommande pour changer d’étape, Échap pou
 - **Image** : une photo proposée ou une image de la bibliothèque (onglet Fond), entière ou remplissant le widget, avec une description pour les lecteurs d’écran.
 - **Points** : 1 à 6 équipes, boutons + et −, jamais en dessous de 0. Non enregistré.
 - **Niveau sonore** : « Activer le micro » demande l’accord du navigateur ; la jauge et le texte disent « Calme », « Ça monte » ou « Trop fort ». Le volume est mesuré dans le navigateur : rien n’est enregistré ni envoyé. Le micro se coupe au changement d’étape (sauf widget gardé) et en quittant la projection. Il faut le site en ligne ou un petit serveur local.
+- **PDF** : « Importer un PDF » dans le panneau du widget (50 Mo au plus). Le PDF reste dans ce navigateur, dans une bibliothèque commune à toutes les classes, et il est inclus dans la sauvegarde exportée (l’accueil annonce le poids). En projection, chaque page est dessinée à la taille du widget ; ‹ et › changent de page (boutons cachés avec la pastille), la page affichée n’est pas enregistrée. Un PowerPoint ou un Keynote : l’exporter d’abord en PDF. Affichage par PDF.js (Mozilla, licence Apache 2.0, dossier `lib/pdfjs/`), qui n’exécute jamais les scripts d’un PDF. Ne marche pas en ouvrant `index.html` directement : il faut le site en ligne ou un petit serveur local. Limites connues : les images JPEG 2000 et certaines polices asiatiques non intégrées ne s’affichent pas (fichiers d’aide de PDF.js non copiés).
 - **Modèles fournis** : en plus des cinq premiers, « Examen » (consignes, minuteurs, autocollants de la série Examen) et « Compétences sociales » (météo intérieure, règles du groupe, activité à deux, partage, bilan).
 - **Apparence** : le bouton à côté de « Aide » passe d’automatique (comme l’ordinateur) à clair, puis à sombre. Le choix est gardé dans ce navigateur.
 
 ## Utiliser l’application
 
-**En local** : ouvrez `index.html` dans un navigateur (double-clic). Gardez les dossiers `fonts/`, `stickers/` et `fonds/` à côté du fichier.
+**En local** : ouvrez `index.html` dans un navigateur (double-clic). Gardez les dossiers `fonts/`, `stickers/`, `fonds/` et `lib/` à côté du fichier.
 
 **Avec un petit serveur local** (nécessaire pour le mode hors ligne et pour les vidéos YouTube) : dans le dossier, lancez `python3 -m http.server 8000`, puis ouvrez `http://localhost:8000`.
 

@@ -381,6 +381,19 @@ body.fige .fond[data-fond="anime"]::before,body.fige .fond[data-fond="anime"]::a
 .w.son .act.micro{align-self:center;font-size:18px;font-weight:700;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .w.son.ecoute .act.micro{background:var(--surface);color:var(--ink);border-color:var(--line-ctl)}
 .panel .lbl-f{margin:0;color:var(--ink-2)}
+/* PDF : la page, contenue dans le widget ; navigation cachée avec la pastille, comme les autres boutons */
+.stage .w.pdf{padding:.4cqw;justify-content:flex-start}
+.w.pdf .page-pdf{position:relative;flex:1 1 auto;min-height:0;display:grid;place-items:center;overflow:hidden}
+.w.pdf canvas{display:block;max-width:100%;max-height:100%;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.w.pdf .msg{position:absolute;inset:auto .5em;font-size:.8em;text-align:center;background:var(--surface);color:var(--ink);padding:.3em .6em;border-radius:.4em;text-shadow:none}
+.w.pdf .nav-pdf{position:absolute;left:50%;bottom:.6cqw;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:8px;padding:4px;border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);text-shadow:none}
+.w.pdf .nav-pdf .act{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font:700 26px/1 var(--num);align-self:auto}
+.w.pdf .nav-pdf .num{font:600 16px/1 var(--num);font-variant-numeric:tabular-nums;min-width:4.5em;text-align:center}
+.w.pdf.une-page .nav-pdf{display:none}
+#projection.repos .w.pdf .nav-pdf{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){#projection .w.pdf .nav-pdf{transition:opacity .15s ease}}
+.panel .choix-doc{display:flex;flex-direction:column;gap:6px}
+.panel .choix-doc button{text-align:left}
 .panel .choix-img{display:flex;flex-wrap:wrap;gap:6px}
 
 .panel{background:var(--surface);border-top:3px solid var(--ink);border-radius:0 0 12px 12px;padding:14px;display:flex;flex-direction:column;gap:12px;font-size:16px}
@@ -518,6 +531,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li><strong>Points</strong> : + et − pour chaque équipe. Les points ne sont pas enregistrés.</li>
         <li><strong>Niveau sonore</strong> : « Activer le micro » demande l’accord du navigateur. La jauge montre le bruit de la classe : calme, ça monte, trop fort. Rien n’est enregistré ni envoyé.</li>
         <li><strong>Image</strong> : une photo proposée ou une de tes images (menu Fond).</li>
+        <li><strong>PDF</strong> : importe un PDF dans le panneau. En projection, ‹ et › changent de page. Un PowerPoint : enregistre-le d’abord en PDF. Le PDF reste sur cet ordinateur et part dans la sauvegarde.</li>
       </ul>
     </section>
     <section id="aide-sauvegarde" aria-labelledby="aide-h-sauvegarde">
@@ -642,7 +656,7 @@ var Donnees = (function () {
   var CLE_PRESENTS = "pl-screen-presents-v1";
   var COLONNES = 12, LIGNES = 8;
   var TYPES = ["consigne", "minuteur", "horloge", "mode", "feu", "groupes", "tirage", "autocollant", "planche", "video",
-    "des", "chrono", "liste", "sondage", "image", "score", "son"];   /* outils ajoutés le 2026-12-04 (format inchangé : un type de plus) */
+    "des", "chrono", "liste", "sondage", "image", "score", "son", "pdf"];   /* outils ajoutés le 2026-12-04 (format inchangé : un type de plus) */
   var FONDS = ["sable", "sauge", "chaud", "pierre", "profond", "anime"];   /* images importées : « img:<id> » (base IndexedDB pl-screen-images) */
   var STYLES = ["opaque", "verre", "flou", "transparent"];
   var COULEURS = ["clair", "sauge", "profond", "encre"];
@@ -692,7 +706,7 @@ var Donnees = (function () {
      Appliquée à la lecture : un widget plus petit (données d'avant cette règle) est agrandi, et recalé s'il sort de la grille. */
   var MINI = { consigne: [2, 1], minuteur: [2, 2], horloge: [2, 1], mode: [2, 1], feu: [2, 2], groupes: [3, 2], tirage: [2, 1],
     autocollant: [1, 1], planche: [3, 2], video: [3, 2],
-    des: [2, 2], chrono: [2, 1], liste: [3, 2], sondage: [3, 2], image: [1, 1], score: [3, 2], son: [3, 2] };
+    des: [2, 2], chrono: [2, 1], liste: [3, 2], sondage: [3, 2], image: [1, 1], score: [3, 2], son: [3, 2], pdf: [2, 2] };
   function normWidget(v) {
     v = estObjet(v) ? v : {};
     var type = parmi(v.type, TYPES, "consigne"), mini = MINI[type];
@@ -859,11 +873,12 @@ var Donnees = (function () {
   }
   /* ----- fichier de sauvegarde (phase 7) : contrat avec les fichiers déjà exportés -----
      { application: "PL-screen", fichier: 1, format: <FORMAT des données>, exporte: "<date ISO>",
-       donnees: { version, modifie, classes, modeles }, images: [{ id, nom, largeur, hauteur, ton, ajoute, type, base64 }] }
+       donnees: { version, modifie, classes, modeles }, images: [{ id, nom, largeur, hauteur, ton, ajoute, type, base64 }],
+       documents: [{ id, nom, pages, taille, ajoute, base64 }] }   (documents : PDF, ajouté le 2026-12-04, absent = aucun)
      Ne jamais changer le sens d'un champ ; un nouveau champ a une valeur par défaut à la lecture. */
   var FICHIER = 1;
-  function fichierSauvegarde(d, images) {
-    return { application: "PL-screen", fichier: FICHIER, format: FORMAT, exporte: new Date().toISOString(), donnees: normDonnees(d), images: images || [] };
+  function fichierSauvegarde(d, images, documents) {
+    return { application: "PL-screen", fichier: FICHIER, format: FORMAT, exporte: new Date().toISOString(), donnees: normDonnees(d), images: images || [], documents: documents || [] };
   }
   /* lecture d'un fichier importé : { donnees, images, exporte } ou { erreur } ; jamais d'exception */
   function lireSauvegarde(texteBrut) {
@@ -878,8 +893,14 @@ var Donnees = (function () {
       return { id: im.id, nom: texte(im.nom, "Image", 60), largeur: entier(im.largeur, 0, 0, 20000), hauteur: entier(im.hauteur, 0, 0, 20000),
         ton: im.ton === "sombre" ? "sombre" : "", ajoute: horodatage(im.ajoute), type: im.type, base64: im.base64 };
     });
+    /* PDF : base64 qui commence par « JVBER » (« %PDF ») */
+    var documents = liste(o.documents).filter(function (d) {
+      return estObjet(d) && typeof d.id === "string" && /^[\w-]{1,40}$/.test(d.id) && typeof d.base64 === "string" && /^JVBER/.test(d.base64);
+    }).map(function (d) {
+      return { id: d.id, nom: texte(d.nom, "Document", 60), pages: entier(d.pages, 1, 1, 100000), ajoute: horodatage(d.ajoute), base64: d.base64 };
+    });
     var t = Date.parse(o.exporte);
-    return { donnees: normDonnees(migrer(o.donnees)), images: images, exporte: isFinite(t) ? t : 0 };
+    return { donnees: normDonnees(migrer(o.donnees)), images: images, documents: documents, exporte: isFinite(t) ? t : 0 };
   }
   function initiales(prenom) {
     return texte(prenom, "", 60).split(/[\s-]+/).filter(Boolean).map(function (m) { return m.charAt(0).toUpperCase() + "."; }).join("");
@@ -1147,6 +1168,139 @@ var Images = (function () {
     dispo: function () { return dispo; }, charge: function () { return charge; } };
 })();
 
+/* ---------- documents PDF (2026-12-04) ----------
+   Bibliothèque commune à toutes les classes, comme les images : base IndexedDB pl-screen-documents (magasin « documents »).
+   Affichage par PDF.js (Mozilla, Apache 2.0, copié dans lib/pdfjs/, chargé seulement quand un PDF est affiché) : chaque page est
+   dessinée dans un canevas. PDF.js n'exécute jamais les scripts d'un PDF. Le chargement du module échoue en file:// (navigateur). */
+var Documents = (function () {
+  var BASE = "pl-screen-documents", MAG = "documents", MAX = 50e6;
+  var liste = [], db = null, dispo = true, charge = false, bibliotheque = null, ouverts = {}, taches = new WeakMap();
+
+  function ouvrirBase() {
+    return new Promise(function (ok, ko) {
+      if (!window.indexedDB) { ko(new Error("IndexedDB absent")); return; }
+      var r;
+      try { r = indexedDB.open(BASE, 1); } catch (e) { ko(e); return; }
+      r.onupgradeneeded = function () { r.result.createObjectStore(MAG, { keyPath: "id" }); };
+      r.onsuccess = function () { ok(r.result); };
+      r.onerror = function () { ko(r.error); };
+      r.onblocked = function () { ko(new Error("base bloquée")); };
+    });
+  }
+  function transaction(mode, f) {
+    return new Promise(function (ok, ko) {
+      var t = db.transaction(MAG, mode), r = f(t.objectStore(MAG));
+      t.oncomplete = function () { ok(r && r.result); };
+      t.onerror = t.onabort = function () { ko(t.error || new Error("transaction")); };
+    });
+  }
+  var pret = ouvrirBase().then(function (d) {
+    db = d;
+    return transaction("readonly", function (m) { return m.getAll(); });
+  }).then(function (l) {
+    liste = (l || []).filter(function (x) { return x && x.id && x.blob; }).sort(function (a, b) { return a.ajoute - b.ajoute; });
+  }).catch(function () { dispo = false; }).then(function () { charge = true; return liste; });
+
+  function trouver(id) { return liste.filter(function (x) { return x.id === id; })[0] || null; }
+  /* PDF.js n'est chargé qu'au premier PDF affiché ; un échec (file://, hors ligne sans cache) peut être retenté plus tard */
+  function bibli() {
+    if (!bibliotheque) {
+      bibliotheque = import("./lib/pdfjs/pdf.min.mjs").then(function (m) { m.GlobalWorkerOptions.workerSrc = "lib/pdfjs/pdf.worker.min.mjs"; return m; });
+      bibliotheque.catch(function () { bibliotheque = null; });
+    }
+    return bibliotheque;
+  }
+  function lireDoc(m, octets) {
+    return m.getDocument({ data: octets, enableXfa: false, useSystemFonts: true, stopAtErrors: false }).promise;
+  }
+  /* libère la mémoire et le worker d'un document (selon la version de PDF.js : sur le document ou sur sa tâche de chargement) */
+  function fermerDoc(doc) { try { if (doc.destroy) doc.destroy(); else if (doc.loadingTask) doc.loadingTask.destroy(); } catch (e) {} }
+  function ouvrir(id) {
+    var d = trouver(id);
+    if (!d) return Promise.reject(new Error("introuvable"));
+    if (!ouverts[id]) {
+      ouverts[id] = bibli().then(function (m) { return d.blob.arrayBuffer().then(function (b) { return lireDoc(m, new Uint8Array(b)); }); });
+      ouverts[id].catch(function () { delete ouverts[id]; });
+    }
+    return ouverts[id];
+  }
+  /* dessine la page num (bornée) dans le canevas, contenue dans largeur × hauteur (px CSS), nette sur un écran dense.
+     Rendu hors écran puis copié : pas d'éclair blanc ; un rendu en cours sur le même canevas est annulé. */
+  function dessiner(cv, id, num, largeur, hauteur) {
+    return ouvrir(id).then(function (doc) {
+      var n = Math.max(1, Math.min(doc.numPages, Math.round(num) || 1));
+      return doc.getPage(n).then(function (pg) {
+        var v = pg.getViewport({ scale: 1 }), k = Math.max(.05, Math.min(largeur / v.width, hauteur / v.height)), dpr = Math.min(2, window.devicePixelRatio || 1);
+        var vp = pg.getViewport({ scale: k * dpr }), off = document.createElement("canvas");
+        off.width = Math.max(1, Math.floor(vp.width)); off.height = Math.max(1, Math.floor(vp.height));
+        var avant = taches.get(cv); if (avant) avant.cancel();
+        var t = pg.render({ canvas: off, viewport: vp, background: "#ffffff" });
+        taches.set(cv, t);
+        return t.promise.then(function () {
+          if (taches.get(cv) === t) taches.delete(cv);
+          cv.width = off.width; cv.height = off.height;
+          cv.style.width = off.width / dpr + "px"; cv.style.height = off.height / dpr + "px";
+          cv.getContext("2d").drawImage(off, 0, 0);
+          return { page: n, pages: doc.numPages };
+        });
+      });
+    });
+  }
+  function nouvelId() { return "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function importer(fichier) {
+    if (!dispo || !db) return Promise.reject(new Error("indisponible"));
+    if (!fichier || !(fichier.type === "application/pdf" || /\.pdf$/i.test(fichier.name || ""))) return Promise.reject(new Error("format"));
+    if (fichier.size > MAX) return Promise.reject(new Error("taille"));
+    var blob = new Blob([fichier], { type: "application/pdf" });
+    return Promise.all([bibli(), blob.arrayBuffer()]).then(function (r) {
+      return lireDoc(r[0], new Uint8Array(r[1])).catch(function () { throw new Error("illisible"); });
+    }).then(function (doc) {
+      var d = { id: nouvelId(), nom: String(fichier.name || "Document").replace(/\.pdf$/i, "").slice(0, 60) || "Document",
+        blob: blob, taille: blob.size, pages: doc.numPages, ajoute: Date.now() };
+      fermerDoc(doc);
+      return transaction("readwrite", function (m) { return m.put(d); }).then(function () { liste.push(d); return d; });
+    });
+  }
+  function retirer(id) {
+    if (!db) return Promise.reject(new Error("indisponible"));
+    return transaction("readwrite", function (m) { return m.delete(id); }).then(function () {
+      liste = liste.filter(function (x) { return x.id !== id; });
+      if (ouverts[id]) { ouverts[id].then(fermerDoc, function () {}); delete ouverts[id]; }
+    });
+  }
+  /* sauvegarde : chaque document en base64, comme les images */
+  function exporter() {
+    return pret.then(function () {
+      return Promise.all(liste.map(function (d) {
+        return new Promise(function (ok, ko) {
+          var r = new FileReader();
+          r.onload = function () { ok({ id: d.id, nom: d.nom, pages: d.pages, taille: d.taille, ajoute: d.ajoute, base64: String(r.result).split(",")[1] || "" }); };
+          r.onerror = function () { ko(r.error); };
+          r.readAsDataURL(d.blob);
+        });
+      }));
+    });
+  }
+  function ajouterDepuis(docs) {
+    if (!dispo || !db || !docs.length) return Promise.resolve(0);
+    var neufs = docs.filter(function (d) { return !trouver(d.id); }).map(function (d) {
+      var bin = atob(d.base64), oct = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) oct[i] = bin.charCodeAt(i);
+      var b = new Blob([oct], { type: "application/pdf" });
+      return { id: d.id, nom: d.nom, blob: b, taille: b.size, pages: d.pages, ajoute: d.ajoute || Date.now() };
+    });
+    if (!neufs.length) return Promise.resolve(0);
+    return transaction("readwrite", function (m) { neufs.forEach(function (d) { m.put(d); }); }).then(function () {
+      liste = liste.concat(neufs).sort(function (a, b) { return a.ajoute - b.ajoute; });
+      return neufs.length;
+    });
+  }
+  function poids() { return liste.reduce(function (s, d) { return s + (d.taille || 0); }, 0); }
+  return { pret: pret, liste: function () { return liste.slice(); }, trouver: trouver, importer: importer, retirer: retirer, dessiner: dessiner,
+    exporter: exporter, ajouterDepuis: ajouterDepuis, poids: poids, MAX: MAX,
+    dispo: function () { return dispo; }, charge: function () { return charge; } };
+})();
+
 /* ---------- sauvegarde (phase 7) ----------
    Section en bas de l'accueil. Exporter : un fichier JSON (format décrit dans Donnees.fichierSauvegarde), avec les
    images de la bibliothèque. Importer : on lit le fichier, on montre ce qu'il contient, puis on choisit
@@ -1174,11 +1328,11 @@ var Sauvegarde = (function () {
     return "il y a " + Math.floor(j / 30) + " mois";
   }
   function dateLongue(t) { try { return new Date(t).toLocaleDateString("fr-CH", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; } }
-  function compter(d, nbImages) {
+  function compter(d, nbImages, nbDocs) {
     var sc = 0; d.classes.forEach(function (c) { sc += c.screens.length; });
     function n(k, mot, pl) { return k + " " + (k > 1 ? pl : mot); }
     return n(d.classes.length, "classe", "classes") + ", " + n(sc, "screen", "screens") + ", " + n(d.modeles.length, "modèle", "modèles") +
-      (nbImages != null ? ", " + n(nbImages, "image", "images") : "");
+      (nbImages != null ? ", " + n(nbImages, "image", "images") : "") + (nbDocs ? ", " + n(nbDocs, "PDF", "PDF") : "");
   }
   function aRappeler() {
     var d = C.donnees, t = derniere();
@@ -1189,7 +1343,9 @@ var Sauvegarde = (function () {
 
   function rendre() {
     var t = derniere(), r = $("rappel-sauvegarde");
-    $("etat-sauvegarde").textContent = t ? "Dernière sauvegarde" + NBSP + ": " + ilYa(t) + " (" + dateLongue(t) + ")." : "Aucune sauvegarde exportée depuis cet ordinateur.";
+    var po = Documents.poids();
+    $("etat-sauvegarde").textContent = (t ? "Dernière sauvegarde" + NBSP + ": " + ilYa(t) + " (" + dateLongue(t) + ")." : "Aucune sauvegarde exportée depuis cet ordinateur.") +
+      (po ? " Les PDF de la bibliothèque (" + mo(po) + ") seront inclus" + NBSP + ": le fichier sera plus lourd (environ " + mo(po * 1.37) + " de plus)." : "");
     var rap = aRappeler();
     r.hidden = !rap;
     if (rap) r.innerHTML = "<span>" + (t ? "Dernière sauvegarde " + ilYa(t) + ". Des changements ne sont pas encore sauvegardés." : "Tes classes ne sont que dans ce navigateur. Exporte une sauvegarde pour ne pas les perdre.") +
@@ -1199,7 +1355,7 @@ var Sauvegarde = (function () {
     var h = "";
     if (lu) {
       h = '<div class="bilan"><p><strong>' + esc(lu.nom) + "</strong>" + (lu.exporte ? " · sauvegarde du " + dateLongue(lu.exporte) : "") + "</p>" +
-        "<p>Dans le fichier" + NBSP + ": " + compter(lu.donnees, lu.images.length) + ".</p>" +
+        "<p>Dans le fichier" + NBSP + ": " + compter(lu.donnees, lu.images.length, lu.documents.length) + ".</p>" +
         '<div class="row"><button type="button" class="primary" data-s="ajouter">Ajouter à mes données</button>' +
         '<button type="button" class="danger" data-s="remplacer">' + (arme === "remplacer" ? "Confirmer" + NBSP + ": remplacer mes données" : "Remplacer mes données") + "</button>" +
         '<button type="button" data-s="annuler">Annuler</button></div>' +
@@ -1212,6 +1368,8 @@ var Sauvegarde = (function () {
     }
     zone.innerHTML = h;
   }
+  function mo(octets) { var m = octets / 1048576; return (m < 10 ? m.toFixed(1).replace(".", ",") : String(Math.round(m))) + NBSP + "Mo"; }
+  Documents.pret.then(function () { rendre(); });
   function lireAvant() {
     var b = C.lirePref(CLE_AVANT, "");
     if (!b) return null;
@@ -1222,8 +1380,8 @@ var Sauvegarde = (function () {
   function exporter() {
     C.sauverMaintenant();
     dire("Préparation du fichier" + NBSP + "…");
-    Images.exporter().catch(function () { return []; }).then(function (images) {
-      var f = Donnees.fichierSauvegarde(C.donnees, images), d = new Date();
+    Promise.all([Images.exporter().catch(function () { return []; }), Documents.exporter().catch(function () { return []; })]).then(function (r) {
+      var images = r[0], docs = r[1], f = Donnees.fichierSauvegarde(C.donnees, images, docs), d = new Date();
       var nom = "pl-screen-sauvegarde-" + d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2) + ".json";
       var u = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: "application/json" }));
       var a = document.createElement("a");
@@ -1232,7 +1390,7 @@ var Sauvegarde = (function () {
       setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
       C.ecrirePref(CLE_DATE, String(Date.now()));
       rendre();
-      dire("Sauvegarde exportée" + NBSP + ": " + nom + " (" + compter(C.donnees, images.length) + "). Le fichier est dans le dossier des téléchargements.");
+      dire("Sauvegarde exportée" + NBSP + ": " + nom + " (" + compter(C.donnees, images.length, docs.length) + "). Le fichier est dans le dossier des téléchargements.");
     });
   }
 
@@ -1251,18 +1409,20 @@ var Sauvegarde = (function () {
       }
       res.nom = fichier.name; lu = res; rendre();
       var b = zone.querySelector('[data-s="ajouter"]'); if (b) b.focus();
-      dire("Fichier lu" + NBSP + ": " + compter(res.donnees, res.images.length) + ". Choisis Ajouter ou Remplacer.");
+      dire("Fichier lu" + NBSP + ": " + compter(res.donnees, res.images.length, res.documents.length) + ". Choisis Ajouter ou Remplacer.");
     };
     r.onerror = function () { lu = null; rendre(); dire("Le fichier n’a pas pu être lu."); };
     r.readAsText(fichier);
   }
   function apresImport(texte) {
     C.sauverMaintenant();
-    Images.ajouterDepuis(lu.images).catch(function () { return -1; }).then(function (k) {
+    Promise.all([Images.ajouterDepuis(lu.images).catch(function () { return -1; }), Documents.ajouterDepuis(lu.documents).catch(function () { return -1; })]).then(function (r) {
+      var k = r[0], kd = r[1];
       lu = null; arme = "";
       Accueil.rendre();
       rendre();
-      dire(texte + (k > 0 ? " " + k + (k > 1 ? " images ajoutées" : " image ajoutée") + " à la bibliothèque." : k < 0 ? " Les images n’ont pas pu être enregistrées dans ce navigateur." : ""));
+      dire(texte + (k > 0 ? " " + k + (k > 1 ? " images ajoutées" : " image ajoutée") + " à la bibliothèque." : k < 0 ? " Les images n’ont pas pu être enregistrées dans ce navigateur." : "") +
+        (kd > 0 ? " " + kd + " PDF ajouté" + (kd > 1 ? "s" : "") + "." : kd < 0 ? " Les PDF n’ont pas pu être enregistrés dans ce navigateur." : ""));
       $("f-sauvegarde").focus();
     });
   }
@@ -1661,17 +1821,17 @@ var Reglages = (function () {
   var COL = Donnees.COLONNES, LIG = Donnees.LIGNES;
   var NOMS = { consigne: "Consigne", minuteur: "Minuteur", horloge: "Horloge", mode: "Mode de travail", feu: "Feu", groupes: "Groupes",
     tirage: "Tirage au sort", autocollant: "Autocollant", planche: "Planche de dessin", video: "Vidéo",
-    des: "Dés", chrono: "Chronomètre", liste: "Liste à cocher", sondage: "Sondage", image: "Image", score: "Points", son: "Niveau sonore" };
+    des: "Dés", chrono: "Chronomètre", liste: "Liste à cocher", sondage: "Sondage", image: "Image", score: "Points", son: "Niveau sonore", pdf: "PDF" };
   var MINI = Donnees.MINI;
   var TAILLES = { consigne: [6, 4], minuteur: [5, 3], horloge: [3, 2], mode: [4, 2], feu: [4, 3], groupes: [5, 3], tirage: [4, 3],
     autocollant: [3, 3], planche: [6, 5], video: [4, 2],
-    des: [3, 3], chrono: [4, 2], liste: [4, 4], sondage: [6, 4], image: [4, 3], score: [6, 3], son: [4, 3] };
+    des: [3, 3], chrono: [4, 2], liste: [4, 4], sondage: [6, 4], image: [4, 3], score: [6, 3], son: [4, 3], pdf: [6, 6] };
   var DEFAUTS = { consigne: { titre: "Nouvelle consigne", lignes: ["Une action par ligne."] }, minuteur: { source: "etape", affichage: "anneau" },
     horloge: { format: "heure" }, mode: { texte: "Seul·e" }, feu: { depart: "vert" }, autocollant: { image: "s06" }, groupes: { taille: 2 },
     tirage: { sansRepetition: true }, planche: { titre: "" }, video: { url: "", titre: "", boucle: false },
     des: { nombre: 2 }, chrono: { titre: "" }, liste: { titre: "À faire", lignes: ["Sortir le matériel", "Lire la consigne", "Commencer"] },
     sondage: { genre: "meteo", question: "Comment je me sens" + NBSP + "?", choix: ["", "", "", ""] }, image: { image: "", cadrage: "contain", description: "" },
-    score: { equipes: ["Équipe A", "Équipe B"] }, son: { sensibilite: "moyenne" } };
+    score: { equipes: ["Équipe A", "Équipe B"] }, son: { sensibilite: "moyenne" }, pdf: { doc: "", page: 1 } };
   var FONDS = [{ id: "sable", nom: "Sable", ton: "" }, { id: "sauge", nom: "Sauge", ton: "" }, { id: "chaud", nom: "Chaud", ton: "" }, { id: "pierre", nom: "Pierre", ton: "" },
     { id: "profond", nom: "Profond", ton: "sombre" }, { id: "anime", nom: "Animé doux", ton: "" }];
   var CLE_FIGE = "pl-screen-fond-fige";
@@ -1750,6 +1910,7 @@ var Reglages = (function () {
     if (w.type === "des") return nbDes(w) > 1 ? nbDes(w) + " dés" : "1 dé";
     if (w.type === "score") return NOMS.score + " · " + equipes(w).length + " équipe" + (equipes(w).length > 1 ? "s" : "");
     if (w.type === "image" && r.description) return NOMS.image + " · " + r.description;
+    if (w.type === "pdf" && r.doc && Documents.trouver(r.doc)) return NOMS.pdf + " · " + Documents.trouver(r.doc).nom;
     return NOMS[w.type];
   }
 
@@ -1887,6 +2048,31 @@ var Reglages = (function () {
       else { var p = document.createElement("p"); p.className = "msg"; p.textContent = "Image introuvable"; i.replaceWith(p); }
     });
   });
+  function pageDepart(w) { var n = Math.round(Number((w.reglages || {}).page)); return n >= 1 ? Math.min(n, 9999) : 1; }
+  /* PDF : la page est dessinée à la taille de sa zone ; rien n'est refait si la taille et la page n'ont pas changé */
+  function dessinerPdf(el) {
+    var z = el.querySelector(".page-pdf"); if (!z) return;
+    var cv = z.querySelector("canvas"), lw = z.clientWidth, lh = z.clientHeight, p = Number(z.dataset.page) || 1, cle = lw + "x" + lh + "p" + p;
+    if (!lw || !lh || z.dataset.dessine === cle) return;
+    z.dataset.dessine = cle;
+    if (!Documents.charge()) { Documents.pret.then(function () { delete z.dataset.dessine; dessinerPdf(el); }); return; }
+    var msg = z.querySelector("[data-msg]");
+    Documents.dessiner(cv, z.dataset.pdf, p, lw, lh).then(function (r) {
+      z.dataset.page = r.page; z.dataset.pages = r.pages;
+      if (z.dataset.dessine === cle) z.dataset.dessine = lw + "x" + lh + "p" + r.page;
+      var n = el.querySelector("[data-num]"); if (n) n.textContent = r.page + " / " + r.pages;
+      if (msg) msg.hidden = true;
+      el.classList.toggle("une-page", r.pages < 2);
+    }, function (er) {
+      if (er && er.name === "RenderingCancelledException") return;
+      delete z.dataset.dessine;
+      if (msg) {
+        msg.hidden = false;
+        msg.textContent = er && er.message === "introuvable" ? "Document introuvable" : location.protocol === "file:"
+          ? "Le PDF ne s’affiche pas en ouvrant le fichier directement. Utilise le site en ligne ou un petit serveur local." : "Ce PDF ne peut pas être affiché.";
+      }
+    });
+  }
   function apercu(w, s, e, c, proj) {
     var r = w.reglages || {};
     switch (w.type) {
@@ -1973,6 +2159,12 @@ var Reglages = (function () {
             (proj ? '<div class="pm"><button type="button" class="pt" data-act="point" data-i="' + i + '" data-d="-1" aria-label="Retirer un point à ' + esc(n) + '">−</button>' +
               '<button type="button" class="pt" data-act="point" data-i="' + i + '" data-d="1" aria-label="Ajouter un point à ' + esc(n) + '">+</button></div>' : "") + "</div>";
         }).join("") + "</div>" + (proj ? '<button type="button" class="act" data-act="points-zero">Remettre à zéro</button>' : "");
+      case "pdf":
+        if (!r.doc) return '<div class="kind">PDF</div>' + (proj ? "" : '<p class="msg">Choisis un PDF dans le panneau.</p>');
+        if (!Documents.trouver(r.doc) && Documents.charge()) return '<p class="msg">Document introuvable</p>';
+        return '<div class="page-pdf" data-pdf="' + esc(r.doc) + '" data-page="' + pageDepart(w) + '"><canvas aria-hidden="true"></canvas><p class="msg" data-msg hidden></p></div>' +
+          (proj ? '<div class="nav-pdf"><button type="button" class="act" data-act="page-prec" aria-label="Page précédente">‹</button><span class="num" data-num aria-live="polite"></span>' +
+            '<button type="button" class="act" data-act="page-suiv" aria-label="Page suivante">›</button></div>' : "");
       case "son":
         return '<div class="kind">Niveau sonore</div><div class="jauge" aria-hidden="true"><i data-niveau></i><span class="repere r1"></span><span class="repere r2"></span></div>' +
           '<div class="etat-son" data-etat-son>' + (proj ? "Micro coupé" : "Jauge du micro") + "</div>" +
@@ -1998,6 +2190,7 @@ var Reglages = (function () {
   /* si même la plus petite taille ne suffit pas : classe « trop » (le texte part du haut au lieu d'être coupé
      en haut et en bas ; les réglages affichent « Texte trop long ») */
   function ajuster(el) {
+    if (el.dataset.type === "pdf") { dessinerPdf(el); return; }
     var max = AJUSTE_MAX[el.dataset.type];
     if (!max || !el.clientWidth || el.classList.contains("edition")) return;
     var tt = parId(TAILLES_TEXTE, el.dataset.tt); if (tt) max = Math.max(.3, max * tt.f);
@@ -2375,6 +2568,18 @@ var Reglages = (function () {
         h = '<label class="f" for="p-equipes">Équipes, une par ligne<textarea id="p-equipes" data-champ="equipes" rows="4">' + esc(equipes(w).join("\n")) + "</textarea></label>" +
           note("Six équipes au plus. En projection, les boutons + et − comptent les points. Les points ne sont pas enregistrés.");
         break;
+      case "pdf":
+        var docs = Documents.liste(), dcour = r.doc && Documents.trouver(r.doc);
+        h = (docs.length ? '<p class="lbl-f">Mes PDF</p><div class="choix-doc">' + docs.map(function (d) {
+            return '<button type="button" data-docw="' + d.id + '" aria-pressed="' + (r.doc === d.id) + '">' + esc(d.nom) + " · " + d.pages + NBSP + "p.</button>";
+          }).join("") + "</div>" : note("Aucun PDF pour l’instant.")) +
+          '<input type="file" id="p-import-pdf" accept="application/pdf,.pdf" hidden><button type="button" data-p="importer-pdf">Importer un PDF</button>' +
+          (dcour ? '<label class="f" for="p-page">Page de départ (1 à ' + dcour.pages + ')<input type="number" id="p-page" data-champ="page" min="1" max="' + dcour.pages + '" value="' + Math.min(pageDepart(w), dcour.pages) + '"></label>' : "") +
+          note("En projection, les boutons ‹ et › changent de page" + NBSP + "; la page affichée n’est pas enregistrée. Un PowerPoint" + NBSP + ": enregistre-le d’abord en PDF.") +
+          note("Le PDF reste sur cet ordinateur, dans la bibliothèque commune à toutes les classes (50" + NBSP + "Mo au plus). Il est inclus dans la sauvegarde exportée.") +
+          (dcour ? '<button type="button" class="danger" data-p="retirer-pdf">' + (etat.arme === "retirer-pdf" ? "Confirmer" + NBSP + ": retirer ce PDF" : "Retirer ce PDF de la bibliothèque") + "</button>" +
+            (etat.arme === "retirer-pdf" ? note(usagesDoc(r.doc)) : "") : "");
+        break;
       case "son":
         h = choix("p-sensibilite", "sensibilite", "Sensibilité", parId(SENSIBILITES, r.sensibilite) ? r.sensibilite : "moyenne", SENSIBILITES.map(function (x) { return [x.id, x.nom]; })) +
           note("En projection, « Activer le micro » demande l’accord du navigateur. Le son est mesuré sur cet ordinateur" + NBSP + ": rien n’est enregistré ni envoyé. Le micro se coupe au changement d’étape (sauf widget gardé) et en quittant la projection.");
@@ -2430,10 +2635,43 @@ var Reglages = (function () {
       case "description": r.description = v.slice(0, 120); break;
       case "equipes": r.equipes = v.split("\n").map(function (l) { return l.trim().slice(0, 24); }).filter(Boolean).slice(0, 6); break;
       case "sensibilite": r.sensibilite = parId(SENSIBILITES, v) ? v : "moyenne"; break;
+      case "page": var pg = Math.round(Number(v)); if (!isFinite(pg) || pg < 1) return; r.page = Math.min(pg, 9999); break;
       default: return;
     }
     sauver(); majWidget(t.w.id);
     if (refaire) { rendrePanneau(); var n = $(f.id); if (n) n.focus(); }
+  }
+  /* tous les widgets de toutes les classes et de tous les modèles (étapes et gardés) */
+  function tousWidgets() {
+    var l = [];
+    function sc(x) { if (!x) return; l = l.concat(x.gardes); x.etapes.forEach(function (e) { l = l.concat(e.widgets); }); }
+    C.donnees.classes.forEach(function (c) { c.screens.forEach(sc); });
+    C.donnees.modeles.forEach(function (m) { sc(m.screen); });
+    return l;
+  }
+  function usagesDoc(id) {
+    var k = tousWidgets().filter(function (w) { return w.type === "pdf" && (w.reglages || {}).doc === id; }).length;
+    return (k > 1 ? "Utilisé par " + k + " widgets (screens et modèles)" + NBSP + ": ils" : "Ce widget") + " deviendront vides.";
+  }
+  function oublierDoc(id) {
+    var k = 0;
+    tousWidgets().forEach(function (w) { if (w.type === "pdf" && w.reglages && w.reglages.doc === id) { w.reglages.doc = ""; w.reglages.page = 1; k++; } });
+    return k;
+  }
+  function importerPdf(t, f) {
+    var fichier = f.files && f.files[0]; f.value = "";
+    if (!fichier) return;
+    dire("Import du PDF…");
+    Documents.importer(fichier).then(function (d) {
+      t.w.reglages.doc = d.id; t.w.reglages.page = 1; sauver(); majWidget(t.w.id); rendrePanneau();
+      var nb = panneau.querySelector('[data-docw="' + d.id + '"]'); if (nb) nb.focus();
+      dire("PDF " + guil(d.nom) + " importé" + NBSP + ": " + pluriel(d.pages, "page") + ".");
+    }).catch(function (er) {
+      var m = er && er.message;
+      dire(m === "format" ? "Ce fichier n’est pas un PDF." : m === "taille" ? "PDF trop lourd" + NBSP + ": 50" + NBSP + "Mo au plus." :
+        m === "illisible" ? "PDF illisible ou protégé par un mot de passe." : m === "indisponible" ? "Ce navigateur ne peut pas garder de PDF." :
+        location.protocol === "file:" ? "Importer un PDF demande le site en ligne ou un petit serveur local." : "Le PDF n’a pas pu être importé.");
+    });
   }
   function rendrePanneau() {
     var e = etape(), t = etat.sel && trouverW(etat.sel), h;
@@ -2478,6 +2716,22 @@ var Reglages = (function () {
       Array.prototype.forEach.call(panneau.querySelectorAll("[data-mode]"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
       return;
     }
+    if (b.dataset.docw) {
+      t.w.reglages.doc = b.dataset.docw; t.w.reglages.page = 1; sauver(); majWidget(t.w.id); rendrePanneau();
+      var nb = panneau.querySelector('[data-docw="' + b.dataset.docw + '"]'); if (nb) nb.focus();
+      return;
+    }
+    if (b.dataset.p === "importer-pdf") { $("p-import-pdf").click(); return; }
+    if (b.dataset.p === "retirer-pdf") {
+      if (etat.arme !== "retirer-pdf") { etat.arme = "retirer-pdf"; rendrePanneau(); panneau.querySelector('[data-p="retirer-pdf"]').focus(); return; }
+      etat.arme = "";
+      var idd = t.w.reglages.doc, nomd = (Documents.trouver(idd) || {}).nom || "";
+      Documents.retirer(idd).then(function () {
+        var k = oublierDoc(idd); sauver(); rendreScene(); rendrePanneau(); $("panneau-titre").focus();
+        dire("PDF " + guil(nomd) + " retiré. " + (k > 1 ? k + " widgets sont" : "Le widget est") + " maintenant vide.");
+      }).catch(function () { dire("Le PDF n’a pas pu être retiré."); });
+      return;
+    }
     if (b.dataset.imgw) {
       t.w.reglages.image = b.dataset.imgw; sauver(); majWidget(t.w.id);
       Array.prototype.forEach.call(panneau.querySelectorAll("[data-imgw]"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
@@ -2510,6 +2764,7 @@ var Reglages = (function () {
       else if (f.type === "number") f.value = dureePropre(t.w) / 60;
       return;
     }
+    if (f.id === "p-import-pdf") { importerPdf(t, f); return; }
     if (f.id !== "p-garder") return;
     garder(t, e.target.checked); $("p-garder").focus();
   });
@@ -2773,7 +3028,7 @@ var Projection = (function () {
   /* feux : état des feux (id → rang dans FEUX) ; tires : noms déjà tirés par widget de tirage ; finis : minuteurs arrivés à zéro.
      Rien de cela n'est enregistré. */
   var etat = { ouvert: false, classe: null, screen: null, cur: 0, marche: false, ecoule: 0, propres: {}, dessin: false, stylo: "ink",
-    feux: {}, tires: {}, finis: {}, des: {}, chronos: {}, coches: {}, votes: {}, points: {} };
+    feux: {}, tires: {}, finis: {}, des: {}, chronos: {}, coches: {}, votes: {}, points: {}, pages: {} };
   /* micros ouverts par les widgets « Niveau sonore » (id → flux, contexte audio, boucle) : coupés dès que le widget disparaît */
   var micros = {};
   var tic = null, dernier = 0, cache = null, trace = null;
@@ -2796,7 +3051,7 @@ var Projection = (function () {
     etat.ouvert = true; etat.classe = t.classe; etat.screen = t.screen;
     etat.cur = typeof depart === "number" && depart >= 0 && depart < t.screen.etapes.length ? depart : 0;
     etat.marche = false; etat.ecoule = 0; etat.propres = {}; etat.dessin = false; etat.feux = {}; etat.tires = {}; etat.finis = {};
-    etat.des = {}; etat.chronos = {}; etat.coches = {}; etat.votes = {}; etat.points = {};
+    etat.des = {}; etat.chronos = {}; etat.coches = {}; etat.votes = {}; etat.points = {}; etat.pages = {};
     C.marquerUsage(t.classe, t.screen); C.sauver();
     grille.innerHTML = "";
     C.montrer("projection", t.screen.titre);
@@ -2959,6 +3214,7 @@ var Projection = (function () {
     else if (w.type === "liste" && etat.coches[id]) Array.prototype.forEach.call(el.querySelectorAll('[data-act="coche"]'), function (b) { b.setAttribute("aria-pressed", String(!!etat.coches[id][b.dataset.i])); });
     else if (w.type === "sondage") majVotes(el, etat.votes[id] || []);
     else if (w.type === "score" && etat.points[id]) majPoints(el, etat.points[id]);
+    else if (w.type === "pdf" && etat.pages[id]) { var z = el.querySelector(".page-pdf"); if (z) z.dataset.page = etat.pages[id]; }
   }
   function agirOutil(el, w, act, b, ev) {
     var id = w.id;
@@ -2994,6 +3250,12 @@ var Projection = (function () {
       etat.points[id] = []; majPoints(el, []); annoncer("Points remis à zéro.");
     } else if (act === "micro") {
       micro(w, el);
+    } else if (act === "page-prec" || act === "page-suiv") {
+      var z = el.querySelector(".page-pdf"); if (!z) return true;
+      var pa = Number(z.dataset.page) || 1, tot = Number(z.dataset.pages) || 1, nv = Math.max(1, Math.min(tot, pa + (act === "page-suiv" ? 1 : -1)));
+      if (nv === pa) { annoncer(nv === 1 ? "Première page." : "Dernière page."); return true; }
+      etat.pages[id] = nv; z.dataset.page = nv; Reglages.ajuster(el);
+      annoncer("Page " + nv + " sur " + tot + ".");
     } else return false;
     return true;
   }

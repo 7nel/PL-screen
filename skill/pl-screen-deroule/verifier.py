@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vérifie un fichier d'import PL-screen' (spécification d'import version 2).
+"""Vérifie un fichier d'import PL-screen' (spécification d'import version 3).
 Usage : python3 verifier.py fichier.json
 Affiche les erreurs (le fichier sera refusé ou corrigé par l'outil) et les avertissements (à relire).
 Ne détecte pas les prénoms d'élèves : relis le fichier pour cela."""
@@ -7,7 +7,7 @@ import json, re, sys
 
 TYPES = {"consigne": (2, 1), "minuteur": (2, 2), "horloge": (2, 1), "mode": (2, 1), "feu": (2, 2),
          "groupes": (3, 2), "tirage": (2, 1), "autocollant": (1, 1), "planche": (3, 2), "video": (3, 2),
-         "des": (2, 2), "chrono": (2, 1), "liste": (3, 2), "sondage": (3, 2), "image": (1, 1), "score": (3, 2), "son": (3, 2)}
+         "des": (2, 2), "chrono": (2, 1), "liste": (3, 2), "sondage": (3, 2), "image": (1, 1), "score": (3, 2), "son": (3, 2), "pdf": (2, 2)}
 FONDS = {"sable", "sauge", "chaud", "pierre", "profond", "anime", "photo:lac", "photo:cactus", "photo:route"}
 STYLES = {"opaque", "verre", "flou", "transparent"}
 COULEURS = {"clair", "sauge", "profond", "encre"}
@@ -80,6 +80,8 @@ def widgets(lieu, liste, occupe):
             if str(im).startswith("img:"): avert.append(f"{l} : image de la bibliothèque {im!r} (absente chez l'enseignant·e) : préférer une photo")
             elif im not in PHOTOS: erreurs.append(f"{l} : image {im!r}, valeurs permises : {', '.join(sorted(PHOTOS))}")
             longueur(l + " description", r.get("description"), 120)
+        if t == "pdf" and r.get("doc"):
+            erreurs.append(f"{l} : doc doit rester vide (le PDF est choisi par l'enseignant·e dans PL-screen')")
         if t == "score":
             eq = r.get("equipes") or []
             if len(eq) > 6: erreurs.append(f"{l} : {len(eq)} équipes, 6 au plus")
@@ -127,6 +129,7 @@ def main(chemin):
     d = o.get("donnees") or {}
     if d.get("version", 1) != 1: erreurs.append("donnees.version doit valoir 1")
     if o.get("images"): avert.append("images non vide : déconseillé (fichier lourd)")
+    if o.get("documents"): erreurs.append("documents doit rester absent (les PDF sont ajoutés par l'enseignant·e)")
     for i, m in enumerate(d.get("modeles") or []):
         longueur(f"modèle {i + 1} nom", m.get("nom"), 80)
         screen(f"modèle {i + 1} « {m.get('nom', '')} »", m.get("screen"))
