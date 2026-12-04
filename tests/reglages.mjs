@@ -65,6 +65,14 @@ await withChrome(async (p) => {
   await p.ev(`document.querySelector('[data-etape="0"]').click()`); await sleep(100);
   await p.ev(`document.querySelector("#grille .w.minuteur").focus()`); await p.key("Delete", "Delete", 46); await sleep(400);
   T.ok("Suppr retire le widget choisi", (await p.ev(lire("s.etapes[0].widgets.length"))) === 1);
+  // annuler le retrait (critique 2026-12-04) : bouton dans l'en-tête, puis Cmd + Z
+  T.ok("après Suppr : « Annuler le retrait » proposé", await p.ev(`!document.getElementById("annuler-retrait").hidden`));
+  await p.ev(`document.getElementById("annuler-retrait").click()`); await sleep(400);
+  T.ok("Annuler le retrait : le minuteur revient, choisi, bouton caché", (await p.ev(lire("s.etapes[0].widgets.map(w=>w.type).join()"))).includes("minuteur") && (await p.ev(`document.activeElement.classList.contains("minuteur") && document.getElementById("annuler-retrait").hidden`)));
+  await p.key("Delete", "Delete", 46); await sleep(300);
+  await p.key("z", "KeyZ", 90, 4); await sleep(400);
+  T.ok("Cmd + Z remet le widget retiré", (await p.ev(lire("s.etapes[0].widgets.length"))) === 2);
+  await p.ev(`document.querySelector("#grille .w.minuteur").focus()`); await p.key("Delete", "Delete", 46); await sleep(400);
   await p.ev(`document.querySelector("#grille .w.consigne").focus()`); await sleep(50);
   await p.ev(`document.querySelector('#panneau [data-p="dupliquer"]').click()`); await sleep(400);
   T.ok("Dupliquer : copie décalée et choisie", (await p.ev(lire("s.etapes[0].widgets.length"))) === 2 && (await p.text("#panneau h3")) === "Consigne");

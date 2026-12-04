@@ -8,6 +8,8 @@ Pensé pour un·e enseignant·e qui anime une séance au beamer. Chaque étape d
 
 En projection : flèches ou télécommande pour changer d’étape, Espace pour lancer ou mettre en pause, Échap pour quitter le plein écran puis revenir aux réglages.
 
+Dans les réglages : un widget retiré par erreur se remet avec « Annuler le retrait » (en haut, 12 secondes) ou Cmd + Z.
+
 ## Les widgets en projection
 
 - **Consigne**, **mode de travail**, **horloge** et **autocollant** s’affichent ; le texte prend la plus grande taille qui tient dans le widget.

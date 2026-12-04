@@ -513,6 +513,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li><strong>Déroulé</strong> : le titre, minuté ou pas à pas, le nom et la durée des étapes.</li>
         <li><strong>Élèves</strong> : les présents du jour, prénoms ou initiales au beamer.</li>
         <li>Au clavier : <kbd>Tab</kbd> choisit un widget, les flèches le déplacent, <kbd>Maj</kbd> + flèches l’agrandissent, <kbd>Suppr</kbd> le retire, <kbd>Échap</kbd> le désélectionne.</li>
+        <li>Un widget retiré par erreur : « Annuler le retrait » (en haut, quelques secondes) ou <kbd>Cmd</kbd> + <kbd>Z</kbd> le remet.</li>
       </ul>
     </section>
     <section id="aide-projection" aria-labelledby="aide-h-projection">
@@ -601,6 +602,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       <button type="button" data-r="accueil">← Accueil</button>
       <div class="where"><h2 id="titre-screen" tabindex="-1"></h2><span id="classe-screen"></span></div>
       <span id="statut-reglages" class="note" role="status" aria-live="polite"></span>
+      <button type="button" id="annuler-retrait" data-r="annuler-retrait" hidden>Annuler le retrait</button>
       <button type="button" class="primary" data-r="projeter">Projeter</button>
     </div>
     <div class="menu" role="tablist" aria-label="Réglages du screen">
@@ -622,7 +624,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       </div>
       <aside class="panel" id="panneau" aria-label="Réglages du widget"></aside>
     </div>
-    <p class="note aide-clavier" id="aide-grille">Clique sur un widget pour le choisir, glisse-le pour le déplacer, tire le coin pour l’agrandir. Au clavier&#8239;: <kbd>Tab</kbd> pour choisir, flèches pour déplacer, <kbd>Maj</kbd> + flèches pour redimensionner, <kbd>Suppr</kbd> pour retirer, <kbd>Échap</kbd> pour désélectionner.</p>
+    <p class="note aide-clavier" id="aide-grille">Clique sur un widget pour le choisir, glisse-le pour le déplacer, tire le coin pour l’agrandir. Au clavier&#8239;: <kbd>Tab</kbd> pour choisir, flèches pour déplacer, <kbd>Maj</kbd> + flèches pour redimensionner, <kbd>Suppr</kbd> pour retirer (<kbd>Cmd</kbd> + <kbd>Z</kbd> pour annuler), <kbd>Échap</kbd> pour désélectionner.</p>
   </section>
   <section id="projection" aria-label="Projection" hidden>
     <div class="stage" id="scene-p" tabindex="-1" role="region" aria-roledescription="écran projeté" aria-label="Écran projeté">
@@ -1937,7 +1939,7 @@ var Reglages = (function () {
   function ouvrir(id, etapeVoulue) {
     var t = C.trouverScreen(id);
     if (!t) return false;
-    if (etat.screen !== t.screen) { etat.cur = 0; etat.sel = null; etat.arme = ""; }
+    if (etat.screen !== t.screen) { etat.cur = 0; etat.sel = null; etat.arme = ""; oublierAnnulation(); }
     etat.classe = t.classe; etat.screen = t.screen;
     if (typeof etapeVoulue === "number") { etat.cur = etapeVoulue; etat.sel = null; }
     if (etat.cur >= etat.screen.etapes.length) etat.cur = 0;
@@ -2452,12 +2454,42 @@ var Reglages = (function () {
     dire("Widget " + guil(NOMS[type]) + " ajouté" + (libre ? "." : ", posé par-dessus les autres widgets."));
   }
   function retirer(t) {
-    t.liste.splice(t.liste.indexOf(t.w), 1);
+    var i = t.liste.indexOf(t.w);
+    t.liste.splice(i, 1);
     if (etat.sel === t.w.id) etat.sel = null;
     sauver(); rendreScene(); rendrePanneau();
     $("panneau-titre").focus();
-    dire("Widget " + guil(NOMS[t.w.type]) + " retiré de l’écran.");
+    proposerAnnulation(t, i);
+    dire("Widget " + guil(NOMS[t.w.type]) + " retiré de l’écran. " + guil("Annuler le retrait") + " ou Cmd + Z le remet.");
   }
+  /* annuler le dernier retrait (Suppr va vite, sans confirmation) : bouton dans l'en-tête pendant 12 s, ou Cmd/Ctrl + Z */
+  var annul = null, minAnnul = null;
+  function proposerAnnulation(t, i) {
+    annul = { liste: t.liste, w: t.w, i: i, garde: t.garde, screen: etat.screen };
+    var b = $("annuler-retrait"); b.textContent = "Annuler le retrait" + NBSP + ": " + NOMS[t.w.type]; b.hidden = false;
+    clearTimeout(minAnnul); minAnnul = setTimeout(oublierAnnulation, 12000);
+  }
+  function oublierAnnulation() {
+    annul = null; clearTimeout(minAnnul);
+    var b = $("annuler-retrait"); if (b.contains(document.activeElement)) $("panneau-titre").focus(); b.hidden = true;
+  }
+  function annulerRetrait() {
+    var a = annul; oublierAnnulation();
+    if (!a || a.screen !== etat.screen) return;
+    /* l'étape du widget, même si on a changé d'étape depuis ; étape retirée entre-temps : rien à remettre */
+    var k = a.garde ? etat.cur : etat.screen.etapes.map(function (x) { return x.widgets; }).indexOf(a.liste);
+    if (k < 0) { dire("L’étape de ce widget a été retirée" + NBSP + ": il ne peut pas être remis."); return; }
+    a.liste.splice(Math.min(a.i, a.liste.length), 0, a.w);
+    if (k !== etat.cur) { etat.cur = k; rendreEtapes(); rendreOnglet(); }
+    etat.sel = a.w.id; etat.arme = ""; sauver();
+    rendreScene(); rendrePanneau(); focusW(a.w.id);
+    dire("Widget " + guil(NOMS[a.w.type]) + " remis à sa place.");
+  }
+  document.addEventListener("keydown", function (e) {
+    if (document.body.dataset.vue !== "reglages" || !annul || e.key.toLowerCase() !== "z" || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;   /* annuler la saisie : celle du navigateur */
+    e.preventDefault(); annulerRetrait();
+  });
   function dupliquerW(t) {
     var d = Donnees.nouveauWidget(t.w.type, Math.min(COL - t.w.w, t.w.x + 1), Math.min(LIG - t.w.h, t.w.y + 1), t.w.w, t.w.h, copie(t.w.reglages));
     d.z = zMax() + 1;
@@ -3000,6 +3032,7 @@ var Reglages = (function () {
     var b = e.target.closest("[data-r]"); if (!b) return;
     var r = b.dataset.r;
     if (r === "accueil") { C.sauverMaintenant(); location.hash = ""; }
+    else if (r === "annuler-retrait") annulerRetrait();
     else if (r === "projeter") { C.sauverMaintenant(); Projection.lancer(etat.screen.id, etat.cur); }
     else if (r === "ajouter-etape") {
       var en = etape(), n = Donnees.nouvelleEtape("Étape " + (etat.screen.etapes.length + 1), 600);
