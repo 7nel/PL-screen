@@ -26,6 +26,7 @@ Ce fichier guide Claude Code pour travailler sur ce dépôt. Il complète la cha
 - Phase 8 (finitions) faite le 2026-12-04 : aide intégrée (bouton « Aide » de l'en-tête, `<dialog id="aide">` natif, six parties ; ouverte depuis les réglages, elle montre « Régler un screen »). Contrôle de la charte : typographie française du texte visible (guillemets avec espace fine corrigés, meta description et manifeste), badge « gardé » passé de 12 à 16 px, polices réellement chargées, aucune requête externe, mouvement doublé de `prefers-reduced-motion`. README à jour avec une liste de vérification au vrai beamer. Tests : `tests/finitions.mjs`.
 - Reste : le test au vrai beamer par Pauline ; la publication (dépôt GitHub `7nel/PL-screen`) seulement sur son ordre. Avant la première publication, `CACHE` de `sw.js` peut rester `plscreen-v1` (jamais publié) ; à incrémenter ensuite à chaque publication.
 - Débordements (2026-12-04) : taille minimale par type (`Donnees.MINI`, appliquée à la lecture et au redimensionnement) ; texte qui ne tient pas même à `--k` = 0,3 → classe `trop` (pointillé `--warn` et « Texte trop long » dans les réglages, note `#p-trop` dans le panneau) ; redimensionner réajuste le texte ; widget de moins de 130 px (`serre`) : minuteur et groupes retirent leur bouton. Tests dans `tests/widgets.mjs`.
+- Texte des widgets (2026-12-04) : fieldset « Texte » du panneau (consigne, mode, horloge, minuteur, groupes, tirage) : `reglages.encreTexte` (auto, fonce = `--photo-fonce`, clair = `--photo-clair`, sauge, profond, orange = `--warn`) et `reglages.tailleTexte` (auto, grand, moyen, petit = plafond de `--k` à 85, 65, 45 % du maximum du type). Champs facultatifs, valeur inconnue = auto, format inchangé. Contraste calculé sur les couleurs affichées (`contrasteW`, formule WCAG ; fond animé : pire cas aux cœurs des taches ; image : non calculé ; flou d'arrière-plan ignoré), « Peu lisible » sous 4,5:1, sans blocage. Édition en projection : consigne et mode (double-clic ou Entrée ; `editer` / `terminer` dans `Projection`), mêmes bornes que le panneau, enregistrée ; changement d'étape ou sortie de la projection → validée ; flèches ignorées pendant la saisie. Limite : en plein écran, Échap quitte aussi le plein écran (navigateur). Tests : `tests/texte.mjs`.
 - Écarts connus, non corrigés : dans l'aperçu des réglages à 500 px, les petites mentions des widgets (« Consigne », « Minuteur · durée propre ») tombent sous 16 px, car l'aperçu est une réduction de l'écran projeté ; en projection elles sont masquées.
 
 ## Modèle de données (format 1)
@@ -95,6 +96,7 @@ node tests/widgets.mjs              # idem (aucune requête YouTube : la source 
 node tests/fonds.mjs                # idem (images fabriquées dans la page)
 node tests/sauvegarde.mjs           # idem (téléchargement intercepté, réimport dans un profil vierge)
 node tests/finitions.mjs            # idem (aide, typographie, polices, aucune requête externe)
+node tests/texte.mjs                # idem (couleur, taille, édition du texte en projection)
 
 git status && git log --oneline
 ```

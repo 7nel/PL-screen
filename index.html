@@ -244,6 +244,8 @@ body.fige .fond[data-fond="anime"]::before,body.fige .fond[data-fond="anime"]::a
 .stage[data-style="verre"][data-ton^="img"] .w{background:color-mix(in srgb,var(--surface) 72%,transparent)}
 .stage[data-style="flou"][data-ton^="img"] .w{background:color-mix(in srgb,var(--voile) 30%,transparent)}
 .stage[data-style="transparent"] .w{background:transparent;color:var(--tink);text-shadow:0 1px 2px var(--halo),0 0 14px var(--halo)}
+/* couleur de texte choisie pour un widget (réglage « Texte ») : elle remplace celle de l'aspect, sans halo (contraste affiché dans le panneau) */
+.stage[data-style] .w[data-encre]{color:var(--w-encre);text-shadow:none}
 /* l'autocollant garde son image, quel que soit l'aspect */
 .stage .w.autocollant{background:transparent;box-shadow:none;border:none;padding:0;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .w.autocollant img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;transform:rotate(-4deg);filter:drop-shadow(0 .3cqw .5cqw rgba(0,0,0,.18))}
@@ -340,7 +342,17 @@ body[data-vue="projection"] header,body[data-vue="projection"] footer,body[data-
 #projection .w{cursor:default}
 #projection .w .kind{display:none}
 #projection .w[role="button"]{cursor:pointer}
-#projection.repos .w .act:not(.lire){opacity:0}
+#projection.repos .w .act:not(.lire):not(.ed){opacity:0}
+/* édition du texte en projection : champs lisibles (≥ 18 px), le widget passe au premier plan et défile s'il est petit */
+.w.edition{justify-content:flex-start;cursor:auto;overflow:auto;gap:.3em}
+.w.edition input,.w.edition textarea{font:inherit;font-size:max(18px,calc(1.9cqw * var(--k,1)));line-height:1.3;color:var(--ink);background:var(--surface);
+  border:2px solid var(--line-ctl);border-radius:var(--r-ctl);padding:.15em .4em;min-height:44px;width:100%;box-sizing:border-box;text-shadow:none;flex:none}
+.w.edition .ed-titre{font-family:var(--num);font-weight:600}
+.w.edition textarea{flex:1 0 auto;min-height:88px;resize:none}
+.w.edition input:focus-visible,.w.edition textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.w.edition .ed-btn{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+.w.edition .act{align-self:auto}
+.w.edition .act.valider{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 @media (prefers-reduced-motion:no-preference){#projection .w .act{transition:opacity .15s ease}}
 #scene-p:focus{outline:none}
 #projection.repos:not(.dessin),#projection.repos:not(.dessin) *{cursor:none}
@@ -392,6 +404,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li>Une étape, c’est un écran. La rangée d’étapes est sous les menus. « + Étape » en ajoute une.</li>
         <li><strong>Widgets</strong> : ajoute un widget. Choisis l’aspect des widgets de l’étape : opaque, verre, flou ou transparent.</li>
         <li>Clique sur un widget pour le choisir. Glisse-le pour le déplacer. Tire son coin pour l’agrandir.</li>
+        <li>Le panneau règle aussi la couleur et la taille du texte. Sous la couleur, il dit si le texte est lisible. « Auto » garde le réglage habituel.</li>
         <li>Si le texte ne tient pas, le widget est encadré en pointillé (« Texte trop long »). Agrandis le widget ou raccourcis le texte.</li>
         <li>Le panneau de droite règle le contenu du widget choisi. « Garder sur toutes les étapes » le laisse à l’écran d’une étape à l’autre.</li>
         <li><strong>Fond</strong> : une couleur, le fond animé ou une image importée.</li>
@@ -408,6 +421,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li>Bouge la souris : la pastille apparaît en bas à droite. Elle donne les réglages, le crayon, les étapes et la lecture.</li>
         <li>Déroulé minuté : la lecture lance le temps. À la fin d’une étape, la suivante arrive seule.</li>
         <li>Pas à pas : la lecture fait tourner les minuteurs.</li>
+        <li>Consigne et mode de travail : double-clic (ou <kbd>Entrée</kbd>) pour changer le texte. « Valider » l’enregistre, « Annuler » le laisse tel quel. En plein écran, <kbd>Échap</kbd> annule mais quitte aussi le plein écran : préfère « Annuler ».</li>
         <li><kbd>Échap</kbd> quitte le plein écran. Un second <kbd>Échap</kbd> revient aux réglages.</li>
       </ul>
     </section>
@@ -1555,6 +1569,15 @@ var Reglages = (function () {
   var STYLES = [{ id: "opaque", nom: "Opaque" }, { id: "verre", nom: "Verre" }, { id: "flou", nom: "Flou" }, { id: "transparent", nom: "Transparent" }];
   var COULEURS = [{ id: "clair", nom: "Clair", fond: "var(--surface)", encre: "var(--ink)" }, { id: "sauge", nom: "Sauge", fond: "var(--accent-soft)", encre: "var(--ink)" },
     { id: "profond", nom: "Profond", fond: "var(--deep)", encre: "var(--on-deep)" }, { id: "encre", nom: "Encre", fond: "var(--ink)", encre: "var(--bg)" }];
+  /* couleur et taille du texte d'un widget (fieldset « Texte ») ; « auto » = comportement par défaut, rien d'autre n'est enregistré.
+     Noir doux et blanc cassé ne changent pas avec le thème (pour les images) ; sauge, profond et orange suivent le thème. */
+  var TEXTE_REGLABLE = { consigne: 1, mode: 1, tirage: 1, groupes: 1, horloge: 1, minuteur: 1 };
+  var ENCRES = [{ id: "auto", nom: "Auto (selon l’aspect et le fond)" }, { id: "fonce", nom: "Noir doux", val: "var(--photo-fonce)" },
+    { id: "clair", nom: "Blanc cassé", val: "var(--photo-clair)" }, { id: "sauge", nom: "Sauge", val: "var(--accent)" },
+    { id: "profond", nom: "Profond", val: "var(--deep)" }, { id: "orange", nom: "Orange", val: "var(--warn)" }];
+  /* f : part du plafond d'ajustement ; la taille choisie est un plafond, un texte qui ne tient pas rapetisse quand même */
+  var TAILLES_TEXTE = [{ id: "auto", nom: "Auto (le plus grand qui tient)", f: 1 }, { id: "grand", nom: "Grand", f: .85 },
+    { id: "moyen", nom: "Moyen", f: .65 }, { id: "petit", nom: "Petit", f: .45 }];
   var AUTOCOLLANTS = { s01: "Mode concentration activé", s02: "Une ambiance de travail au top", s03: "On ne lâche rien", s04: "Chaque essai compte",
     s05: "Vous gérez", s06: "Bonne chance", s07: "Good luck", s08: "Viel Glück", s09: "Mission travail", s10: "Ensemble on est meilleurs", s11: "Fiers de vous" };
   var ONGLETS = ["widgets", "fond", "deroule", "eleves"];
@@ -1748,7 +1771,8 @@ var Reglages = (function () {
      en haut et en bas ; les réglages affichent « Texte trop long ») */
   function ajuster(el) {
     var max = AJUSTE_MAX[el.dataset.type];
-    if (!max || !el.clientWidth) return;
+    if (!max || !el.clientWidth || el.classList.contains("edition")) return;
+    var tt = parId(TAILLES_TEXTE, el.dataset.tt); if (tt) max = Math.max(.3, max * tt.f);
     el.classList.remove("trop");
     /* trop petit pour un bouton de 44 px sans couvrir le contenu (téléphone, très petit widget) : minuteur et groupes retirent leur bouton */
     el.classList.toggle("serre", el.clientHeight < 130 || el.clientWidth < 130);
@@ -1786,6 +1810,50 @@ var Reglages = (function () {
       sc.dataset.ton = f.ton;
     }
   }
+  /* couleur et taille du texte propres au widget, posées sur son élément (réglages et projection) */
+  function habillerW(el, w) {
+    var r = w.reglages || {}, ok = TEXTE_REGLABLE[w.type], enc = ok && parId(ENCRES, r.encreTexte), tt = ok && parId(TAILLES_TEXTE, r.tailleTexte);
+    if (enc && enc.val) { el.dataset.encre = enc.id; el.style.setProperty("--w-encre", enc.val); }
+    else { delete el.dataset.encre; el.style.removeProperty("--w-encre"); }
+    if (tt && tt.id !== "auto") el.dataset.tt = tt.id; else delete el.dataset.tt;
+  }
+  /* contraste du texte d'un widget, calculé sur les couleurs réellement affichées (formule WCAG).
+     Fond animé : le plus bas entre la couleur de base et le cœur des deux taches. Image : non calculé. Flou d'arrière-plan ignoré. */
+  function rgba(t) {
+    var m = /^rgba?\(([^)]+)\)$/.exec(t || ""), n;
+    if (m) { n = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); return [n[0] / 255, n[1] / 255, n[2] / 255, n.length > 3 ? n[3] : 1]; }
+    m = /^color\(srgb ([^)]+)\)$/.exec(t || "");
+    if (m) { n = m[1].split(/[\s\/]+/).filter(Boolean).map(parseFloat); return [n[0], n[1], n[2], n.length > 3 ? n[3] : 1]; }
+    return null;
+  }
+  function poser(h, b) { var a = h[3]; return [h[0] * a + b[0] * (1 - a), h[1] * a + b[1] * (1 - a), h[2] * a + b[2] * (1 - a), 1]; }
+  function lum(c) {
+    return [.2126, .7152, .0722].reduce(function (s, k, i) { var v = c[i]; return s + k * (v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); }, 0);
+  }
+  function couleurDe(css, parent) {
+    var i = document.createElement("i"); i.style.color = css; parent.appendChild(i);
+    var c = rgba(getComputedStyle(i).color); parent.removeChild(i); return c;
+  }
+  function contrasteW(el) {
+    var sc = el.closest(".stage"), fondEl = sc && sc.querySelector(".fond");
+    if (!fondEl) return null;
+    if (fondEl.dataset.fond === "image") return { image: true };
+    var base = rgba(getComputedStyle(fondEl).backgroundColor), bases = [base];
+    if (!base) return null;
+    if (fondEl.dataset.fond === "anime") {
+      /* taches : couleur à 55 % et 45 %, opacité 0,75 */
+      var a = couleurDe("color-mix(in srgb,var(--accent) 41%,transparent)", sc), b = couleurDe("color-mix(in srgb,var(--warn) 34%,transparent)", sc);
+      if (a) bases.push(poser(a, base)); if (b) bases.push(poser(b, base));
+    }
+    var cs = getComputedStyle(el), fg = rgba(cs.color), bg = rgba(cs.backgroundColor);
+    if (!fg || !bg) return null;
+    var min = Infinity;
+    bases.forEach(function (x) {
+      var f = poser(bg, x), t = poser(fg, f), l1 = lum(t), l2 = lum(f);
+      min = Math.min(min, (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05));
+    });
+    return { ratio: min };
+  }
   function placer(el, w) {
     el.style.gridColumn = (w.x + 1) + " / span " + w.w;
     el.style.gridRow = (w.y + 1) + " / span " + w.h;
@@ -1804,6 +1872,7 @@ var Reglages = (function () {
       el.style.zIndex = rang + 1;
       el.setAttribute("aria-describedby", "aide-grille");
       el.innerHTML = contenuW(x);
+      habillerW(el, x.w);
       grille.appendChild(el);
       placer(el, x.w);
     });
@@ -1819,6 +1888,7 @@ var Reglages = (function () {
     var el = grille.querySelector('[data-id="' + id + '"]'), t = trouverW(id);
     if (!el || !t) return;
     el.innerHTML = contenuW(t);
+    habillerW(el, t.w);
     placer(el, t.w);
     ajuster(el);
     majTrop();
@@ -1827,6 +1897,20 @@ var Reglages = (function () {
   function majTrop() {
     var p = $("p-trop"), el = etat.sel && grille.querySelector('[data-id="' + etat.sel + '"]');
     if (p) p.hidden = !(el && el.classList.contains("trop"));
+    majContraste(el);
+  }
+  /* contraste de la couleur de texte choisie, affiché sous le choix */
+  function majContraste(el) {
+    var p = $("p-contraste"); if (!p) return;
+    var r = el && el.dataset.encre ? contrasteW(el) : null, bas = !!(r && r.ratio < 4.5);
+    p.hidden = !(el && el.dataset.encre);
+    p.classList.toggle("avert", bas);
+    if (p.hidden) return;
+    var x = r && r.ratio ? r.ratio.toFixed(1).replace(".", ",") + ":1" : "";
+    p.textContent = !r ? "Contraste non calculé" + NBSP + ": vérifie au beamer."
+      : r.image ? "Sur une image, la lisibilité n’est pas garantie" + NBSP + ": vérifie au beamer."
+      : bas ? "Peu lisible" + NBSP + ": contraste " + x + " (il faut au moins 4,5:1). Choisis une autre couleur ou un autre aspect."
+      : "Lisible" + NBSP + ": contraste " + x + ".";
   }
   /* la scène change de taille (fenêtre, panneau) : on réajuste les textes */
   if (window.ResizeObserver) new ResizeObserver(function () { if (etat.screen) toutAjuster(grille); }).observe(scene);
@@ -2020,6 +2104,21 @@ var Reglages = (function () {
     }
     return h ? "<fieldset><legend>Contenu</legend>" + h + "</fieldset>" : "";
   }
+  function champsTexte(t) {
+    var w = t.w, r = w.reglages;
+    if (!TEXTE_REGLABLE[w.type]) return "";
+    function choix(id, champ, lib, liste, val) {
+      var v = parId(liste, val) ? val : "auto";
+      return '<label class="f" for="' + id + '">' + lib + '<select id="' + id + '" data-champ="' + champ + '">' + liste.map(function (o) {
+        return '<option value="' + o.id + '"' + (o.id === v ? " selected" : "") + ">" + o.nom + "</option>";
+      }).join("") + "</select></label>";
+    }
+    var anneau = w.type === "minuteur" && r.affichage !== "chiffres";
+    return "<fieldset><legend>Texte</legend>" + choix("p-encre", "encreTexte", "Couleur", ENCRES, r.encreTexte) +
+      '<p class="note" id="p-contraste" role="status" hidden></p>' +
+      (anneau ? '<p class="note">Taille' + NBSP + ": l’anneau s’adapte seul au widget.</p>" : choix("p-tt", "tailleTexte", "Taille", TAILLES_TEXTE, r.tailleTexte)) +
+      "</fieldset>";
+  }
   function etatUrl(u) {
     if (!String(u || "").trim()) return "Colle le lien d’une vidéo YouTube.";
     return idYoutube(u) ? "Vidéo reconnue." : "Lien non reconnu" + NBSP + ": il faut un lien YouTube (youtube.com ou youtu.be).";
@@ -2033,7 +2132,9 @@ var Reglages = (function () {
       case "texte": r.texte = v.trim().slice(0, 40); break;
       case "minutes": var m = Math.round(Number(v)); if (!isFinite(m) || m < 1) return; r.minutes = Math.min(180, m); break;
       case "source": r.source = v === "propre" ? "propre" : "etape"; if (r.source === "propre" && !r.minutes) r.minutes = 5; refaire = true; break;
-      case "affichage": r.affichage = v === "chiffres" ? "chiffres" : "anneau"; break;
+      case "affichage": r.affichage = v === "chiffres" ? "chiffres" : "anneau"; refaire = true; break;
+      case "encreTexte": r.encreTexte = parId(ENCRES, v) ? v : "auto"; break;
+      case "tailleTexte": r.tailleTexte = parId(TAILLES_TEXTE, v) ? v : "auto"; break;
       case "format": r.format = v === "date" || v === "les-deux" ? v : "heure"; break;
       case "depart": r.depart = FEUX.some(function (x) { return x.id === v; }) ? v : "vert"; break;
       case "taille": r.taille = Math.max(2, Math.min(6, Number(v) || 2)); break;
@@ -2062,7 +2163,7 @@ var Reglages = (function () {
     h = '<h3 id="panneau-titre" tabindex="-1">' + NOMS[w.type] + "</h3>" +
       '<p class="sub">' + (t.garde ? "Gardé sur toutes les étapes" : "Étape" + NBSP + ": " + esc(e.nom)) + "</p>" +
       '<p class="note avert" id="p-trop" role="status" hidden>Le texte ne tient pas dans le widget' + NBSP + ": agrandis-le ou raccourcis le texte.</p>" +
-      champsContenu(t) +
+      champsContenu(t) + champsTexte(t) +
       '<label class="chk"><input type="checkbox" id="p-garder"' + (t.garde ? " checked" : "") + "> Garder sur toutes les étapes</label>" +
       '<p class="note" id="pos-w">Position' + NBSP + ": " + libellePos(w) + ".</p>" +
       '<fieldset><legend>Plan</legend><div class="row">' +
@@ -2346,7 +2447,7 @@ var Reglages = (function () {
 
   return { ouvrir: ouvrir, idOuvert: idOuvert, apercu: apercu, habiller: habiller, resume: resumeW,
     minuteurPropre: minuteurPropre, dureePropre: dureePropre, heure: heure, dateJour: dateJour,
-    ajuster: ajuster, toutAjuster: toutAjuster, presents: presents, nomAffiche: nomAffiche, idYoutube: idYoutube,
+    ajuster: ajuster, toutAjuster: toutAjuster, habillerW: habillerW, presents: presents, nomAffiche: nomAffiche, idYoutube: idYoutube,
     FEUX: FEUX, feuDepart: feuDepart, estFige: estFige, figer: figer, mouvementReduit: mouvementReduit };
 })();
 
@@ -2421,6 +2522,7 @@ var Projection = (function () {
   }
   function fermer() {
     if (!etat.ouvert) return;
+    if (edition) terminer(true, false);
     etat.ouvert = false; etat.marche = false; etat.dessin = false;
     clearInterval(tic); tic = null; clearTimeout(cache);
     section.classList.remove("repos", "dessin");
@@ -2455,7 +2557,10 @@ var Projection = (function () {
         el.dataset.type = x.w.type;
         /* feu et tirage : tout le widget est un bouton (clic, Entrée, Espace) */
         if (x.w.type === "feu" || x.w.type === "tirage") { el.setAttribute("role", "button"); el.tabIndex = 0; }
+        /* consigne et mode de travail : modifiables (double-clic, ou Entrée quand le widget a le focus) */
+        else if (EDITABLE[x.w.type]) el.tabIndex = 0;
         el.innerHTML = Reglages.apercu(x.w, etat.screen, e, etat.classe, true);
+        Reglages.habillerW(el, x.w);
         if (x.w.type === "feu" && etat.feux[x.w.id] != null) majFeu(el, etat.feux[x.w.id]);
         grille.appendChild(el);
         nouveaux.push(el);
@@ -2477,6 +2582,7 @@ var Projection = (function () {
     var l = Reglages.resume(w);
     if (w.type === "feu") { var i = etat.feux[w.id] != null ? etat.feux[w.id] : Reglages.feuDepart(w); l = "Feu " + Reglages.FEUX[i].nom.toLowerCase() + NBSP + ": " + Reglages.FEUX[i].texte + ". Appuyer pour changer."; }
     else if (w.type === "tirage") l = "Tirage au sort. Appuyer pour tirer un nom.";
+    else if (EDITABLE[w.type]) l += ". Double-clic ou Entrée pour modifier le texte.";
     el.setAttribute("aria-label", l);
   }
   function majFeu(el, i) {
@@ -2530,15 +2636,74 @@ var Projection = (function () {
   }
   grille.addEventListener("click", function (e) {
     var el = e.target.closest(".w"); if (!el) return;
+    var ed = e.target.closest("[data-ed]");
+    if (ed) { terminer(ed.dataset.ed === "valider", true); return; }
+    if (el.classList.contains("edition")) return;
     var b = e.target.closest("[data-act]");
     if (b) agir(el, b.dataset.act);
     else if (el.getAttribute("role") === "button") agir(el, "widget");
   });
   grille.addEventListener("keydown", function (e) {
-    if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("w") && e.target.getAttribute("role") === "button") {
-      e.preventDefault(); agir(e.target, "widget");
+    if (edition && edition.el.contains(e.target)) {
+      /* Échap ne remonte pas jusqu'au document (qui ramènerait aux réglages) */
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); terminer(false, true); }
+      else if (e.key === "Enter" && (e.ctrlKey || e.metaKey || e.target.tagName === "INPUT")) { e.preventDefault(); terminer(true, true); }
+      return;
     }
+    if (!e.target.classList.contains("w")) return;
+    if ((e.key === "Enter" || e.key === " ") && e.target.getAttribute("role") === "button") { e.preventDefault(); agir(e.target, "widget"); }
+    else if (e.key === "Enter" && EDITABLE[e.target.dataset.type]) { e.preventDefault(); editer(e.target); }
   });
+  grille.addEventListener("dblclick", function (e) {
+    var el = e.target.closest(".w");
+    if (el && EDITABLE[el.dataset.type] && !el.classList.contains("edition") && !etat.dessin) editer(el);
+  });
+  /* Valider et Annuler ne prennent pas le focus au clic (Safari) : le champ le garde, la sortie du champ ne valide pas avant le clic */
+  grille.addEventListener("mousedown", function (e) { if (e.target.closest("[data-ed]")) e.preventDefault(); });
+  /* sortir du widget (clic ailleurs, Tab, pastille) valide */
+  grille.addEventListener("focusout", function () {
+    setTimeout(function () { if (edition && !edition.el.contains(document.activeElement)) terminer(true, false); }, 0);
+  });
+
+  /* ----- modifier le texte en projection (consigne, mode de travail) : enregistré comme dans les réglages ----- */
+  var EDITABLE = { consigne: 1, mode: 1 };
+  var edition = null;
+  function editer(el) {
+    if (edition) terminer(true, false);
+    var w = trouverAffiche(el.dataset.id); if (!w || !EDITABLE[w.type]) return;
+    var r = w.reglages || (w.reglages = {}), esc = C.esc;
+    edition = { el: el, w: w, z: el.style.zIndex };
+    el.classList.add("edition"); el.classList.remove("trop");
+    el.style.zIndex = 999;
+    el.innerHTML = (w.type === "consigne"
+      ? '<input type="text" class="ed-titre" maxlength="80" aria-label="Titre de la consigne" placeholder="Titre" value="' + esc(r.titre || "") + '">' +
+        '<textarea class="ed-lignes" aria-label="Étapes de la consigne, une par ligne" placeholder="Une étape par ligne">' + esc((r.lignes || []).join("\n")) + "</textarea>"
+      : '<input type="text" class="ed-texte" maxlength="40" aria-label="Mode de travail" placeholder="Mode de travail" value="' + esc(r.texte || "") + '">') +
+      '<div class="ed-btn"><button type="button" class="act ed valider" data-ed="valider">Valider</button><button type="button" class="act ed" data-ed="annuler">Annuler</button></div>';
+    var f = el.querySelector(w.type === "consigne" ? ".ed-lignes" : ".ed-texte");
+    f.focus({ preventScroll: true });
+    try { f.setSelectionRange(f.value.length, f.value.length); } catch (er) {}
+    annoncer("Modification du texte. Entrée" + (w.type === "consigne" ? " avec Ctrl" : "") + " pour valider, Échap pour annuler.");
+  }
+  /* mêmes bornes que le panneau des réglages : titre 80 signes, 12 lignes de 160 signes, mode 40 signes */
+  function terminer(valider, rendreFocus) {
+    if (!edition) return;
+    var x = edition, el = x.el, w = x.w, r = w.reglages;
+    edition = null;
+    if (valider) {
+      if (w.type === "consigne") {
+        r.titre = el.querySelector(".ed-titre").value.trim().slice(0, 80);
+        r.lignes = el.querySelector(".ed-lignes").value.split("\n").map(function (l) { return l.trim().slice(0, 160); }).filter(Boolean).slice(0, 12);
+      } else r.texte = el.querySelector(".ed-texte").value.trim().slice(0, 40);
+      C.sauver();
+    }
+    el.classList.remove("edition");
+    el.style.zIndex = x.z;
+    el.innerHTML = Reglages.apercu(w, etat.screen, etape(), etat.classe, true);
+    Reglages.ajuster(el); libeller(el, w);
+    if (rendreFocus) el.focus({ preventScroll: true });
+    annoncer(valider ? "Texte enregistré." : "Modification annulée.");
+  }
 
   function restePropre(w) { return Reglages.dureePropre(w) * 1000 - (etat.propres[w.id] || 0); }
   function resteEtape() { return etape().duree * 1000 - etat.ecoule; }
@@ -2579,6 +2744,7 @@ var Projection = (function () {
   }
   function aller(i) {
     if (i < 0 || i >= etat.screen.etapes.length || i === etat.cur) return;
+    if (edition) terminer(true, false);   /* changement d'étape (aussi automatique) : le texte en cours est gardé */
     /* les minuteurs propres des widgets d'étape repartent de zéro ; ceux des widgets gardés continuent */
     etape().widgets.forEach(function (w) { delete etat.propres[w.id]; });
     etat.cur = i; etat.ecoule = 0;
@@ -2651,6 +2817,7 @@ var Projection = (function () {
   /* ----- clavier : flèches et télécommande sans montrer la pastille ; Échap hors plein écran → réglages ----- */
   document.addEventListener("keydown", function (e) {
     if (!etat.ouvert || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (edition || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;   /* les flèches servent à écrire */
     if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); aller(etat.cur + 1); }
     else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); aller(etat.cur - 1); }
     else if (e.key === "Escape" && !document.fullscreenElement) { e.preventDefault(); versReglages(); }
