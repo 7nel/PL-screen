@@ -44,6 +44,20 @@ await withChrome(async (p) => {
   await p.click("#btn-aide"); await sleep(250);
   T.ok("depuis les réglages : l’aide montre « Régler un screen »", await p.ev(`(()=>{const s=document.getElementById("aide-reglages").getBoundingClientRect(),d=document.getElementById("aide").getBoundingClientRect();return s.top>=d.top&&s.top<d.top+140})()`));
   await p.key("Escape", "Escape", 27); await sleep(150);
+  // apparence : automatique → claire → sombre → automatique, mémorisée, posée avant l'affichage
+  await p.goto(U + "?t", { w: 1440, h: 900, scheme: "dark", wait: 900 });
+  const fond = `getComputedStyle(document.body).backgroundColor`;
+  T.ok("apparence : bouton « Auto » au départ, sans data-theme", (await p.text("#btn-theme")) === "Auto" && !(await p.ev(`document.documentElement.dataset.theme`)));
+  await p.click("#btn-theme"); await sleep(100);
+  T.ok("apparence : « Clair » force le clair malgré l’ordinateur en sombre", (await p.ev(`document.documentElement.dataset.theme`)) === "light" && (await p.ev(fond)) === "rgb(244, 240, 232)" && (await p.ev(`localStorage.getItem("pl-screen-theme-mode")`)) === "light");
+  T.ok("apparence : barre du navigateur claire", (await p.ev(`[...document.querySelectorAll('meta[name="theme-color"]')].map(m=>m.content).join()`)) === "#f4f0e8,#f4f0e8");
+  await p.goto(U + "?t2", { w: 1440, h: 900, scheme: "dark", wait: 900 });
+  T.ok("apparence : gardée au rechargement", (await p.ev(`document.documentElement.dataset.theme`)) === "light" && (await p.text("#btn-theme")) === "Clair");
+  await p.click("#btn-theme"); await sleep(100);
+  T.ok("apparence : « Sombre »", (await p.ev(`document.documentElement.dataset.theme`)) === "dark" && (await p.ev(fond)) === "rgb(30, 34, 32)" && /sombre/.test(await p.ev(`document.getElementById("btn-theme").getAttribute("aria-label")`)));
+  await p.click("#btn-theme"); await sleep(100);
+  T.ok("apparence : retour à « Auto », préférence effacée", !(await p.ev(`document.documentElement.dataset.theme`)) && (await p.ev(`localStorage.getItem("pl-screen-theme-mode")`)) === null && (await p.text("#btn-theme")) === "Auto");
+  T.ok("apparence : bouton ≥ 44 px", (await p.ev(`document.getElementById("btn-theme").getBoundingClientRect().height`)) >= 44);
   // projection : pas d'en-tête, donc pas de bouton Aide
   await p.goto(U + "?p#projection/" + sid, { wait: 1000 });
   T.ok("projection : bouton Aide masqué avec l’en-tête", (await p.ev(`document.getElementById("btn-aide").getClientRects().length`)) === 0);

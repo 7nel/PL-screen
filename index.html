@@ -7,6 +7,8 @@
 <meta name="description" content="Écran de classe à projeter : widgets et déroulé de séance, sans compte et sans serveur.">
 <meta name="theme-color" content="#f4f0e8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1e2220" media="(prefers-color-scheme: dark)">
+<!-- apparence forcée (bouton de l'en-tête) posée avant l'affichage, pour éviter un éclair de l'autre thème -->
+<script id="theme-tot">try{var m=localStorage.getItem("pl-screen-theme-mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-theme",m)}catch(e){}</script>
 <!-- manifest.json : ajouté par le script en http(s) seulement (en file://, Chrome le bloque et l'écrit en erreur dans la console) -->
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -70,6 +72,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:18px;
 .page{max-width:1280px;margin:0 auto}
 
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tete-actions{display:flex;gap:8px;flex-wrap:wrap}
+#btn-theme{display:inline-flex;align-items:center;gap:8px}
+#btn-theme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* ---------- aide intégrée (phase 8) : dialogue natif (Échap ferme, le focus revient au bouton) ---------- */
 .aide{width:min(780px,calc(100vw - 24px));max-height:calc(100vh - 32px);border:none;border-radius:var(--r-panel);padding:0 24px 20px;
   background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
@@ -385,7 +390,11 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       <a class="pl-logo" href="https://7nel.github.io/PL/" aria-label="Retour à PL, tous les outils" title="Retour à PL"><svg class="pl-mark" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="76"/><g fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M56,114 C55,100 58,86 56,70 C55,58 57,50 56,48 C64,46 78,45 80,58 C82,70 70,76 56,76"/><path d="M100,48 C99,64 101,86 100,100 C99,108 101,112 100,112 L128,111"/></g></svg></a>
       <h1 class="pl-name">PL-screen’</h1>
     </div>
-    <button type="button" id="btn-aide" aria-haspopup="dialog" aria-controls="aide">Aide</button>
+    <div class="tete-actions">
+      <button type="button" id="btn-theme"></button>
+      <button type="button" id="btn-aide" aria-haspopup="dialog" aria-controls="aide">Aide</button>
+    </div>
+    <p class="sr" id="statut-theme" role="status" aria-live="polite"></p>
   </header>
   <dialog id="aide" class="aide" aria-labelledby="titre-aide">
     <div class="aide-tete"><h2 id="titre-aide">Aide de PL-screen’</h2><button type="button" data-aide="fermer">Fermer</button></div>
@@ -397,6 +406,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li>Crée un screen avec « + Nouveau screen ». Choisis un modèle ou l’écran vide.</li>
         <li>« Régler » prépare l’écran. « Projeter » l’affiche au beamer.</li>
       </ol>
+      <p>Le bouton à côté de « Aide » change l’apparence : automatique (comme l’ordinateur), claire ou sombre.</p>
     </section>
     <section id="aide-reglages" aria-labelledby="aide-h-reglages">
       <h3 id="aide-h-reglages">Régler un screen</h3>
@@ -1899,6 +1909,7 @@ var Reglages = (function () {
     if (p) p.hidden = !(el && el.classList.contains("trop"));
     majContraste(el);
   }
+  document.addEventListener("pl-screen-theme", function () { if (etat.screen && grille.offsetParent) { toutAjuster(grille); majTrop(); } });
   /* contraste de la couleur de texte choisie, affiché sous le choix */
   function majContraste(el) {
     var p = $("p-contraste"); if (!p) return;
@@ -2929,6 +2940,40 @@ var Projection = (function () {
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
     }
   });
+})();
+
+/* ---------- apparence : automatique (celle de l'ordinateur), claire ou sombre ----------
+   Préférence pl-screen-theme-mode (« light », « dark », sinon automatique), posée tôt par le script #theme-tot. */
+(function () {
+  var b = document.getElementById("btn-theme"), CLE = "pl-screen-theme-mode", ORDRE = ["auto", "light", "dark"], NBSP = Commun.NBSP;
+  var NOMS = { auto: "automatique", light: "claire", dark: "sombre" }, COURT = { auto: "Auto", light: "Clair", dark: "Sombre" };
+  var ICONES = {
+    auto: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'
+  };
+  var metas = document.querySelectorAll('meta[name="theme-color"]');
+  function lire() { var v = Commun.lirePref(CLE, "auto"); return ORDRE.indexOf(v) >= 0 ? v : "auto"; }
+  function appliquer(m) {
+    if (m === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", m);
+    /* barre du navigateur : suit l'ordinateur en automatique, sinon l'apparence choisie */
+    if (metas.length === 2) {
+      metas[0].content = m === "dark" ? "#1e2220" : "#f4f0e8";
+      metas[1].content = m === "light" ? "#f4f0e8" : "#1e2220";
+    }
+    b.innerHTML = ICONES[m] + "<span>" + COURT[m] + "</span>";
+    b.setAttribute("aria-label", "Apparence" + NBSP + ": " + NOMS[m] + ". Changer d’apparence");
+    b.title = "Apparence" + NBSP + ": automatique, claire ou sombre";
+  }
+  b.addEventListener("click", function () {
+    var m = ORDRE[(ORDRE.indexOf(lire()) + 1) % ORDRE.length];
+    if (m === "auto") { try { localStorage.removeItem(CLE); } catch (e) {} } else Commun.ecrirePref(CLE, m);
+    appliquer(m);
+    Commun.dire("Apparence " + NOMS[m] + ".", "statut-theme");
+    /* les couleurs ont changé : contraste et taille du texte recalculés dans les réglages */
+    document.dispatchEvent(new Event("pl-screen-theme"));
+  });
+  appliquer(lire());
 })();
 
 /* ---------- routage ----------

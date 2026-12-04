@@ -22,6 +22,7 @@ En projection : flèches ou télécommande pour changer d’étape, Échap pou
 - **Fond animé** : il bouge très lentement. Le bouton « Figer » (onglet Fond, ou pastille en projection) l’arrête. Il ne bouge pas si l’ordinateur demande de réduire les animations.
 - **Images de fond** : « Importer une image » dans l’onglet Fond. L’image est réduite et gardée dans ce navigateur, pour tous les screens et toutes les classes. Sur une image, préférez l’aspect Opaque ou Verre : le texte reste lisible.
 - **Vidéo** : collez un lien YouTube dans les réglages. En projection, la vidéo se charge seulement quand vous appuyez sur « Lire la vidéo ». Il faut internet et le site en ligne ou un petit serveur local.
+- **Apparence** : le bouton à côté de « Aide » passe d’automatique (comme l’ordinateur) à clair, puis à sombre. Le choix est gardé dans ce navigateur.
 
 ## Utiliser l’application
 
