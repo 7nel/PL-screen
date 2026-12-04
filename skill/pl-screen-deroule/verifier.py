@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Vérifie un fichier d'import PL-screen' (spécification d'import version 1).
+"""Vérifie un fichier d'import PL-screen' (spécification d'import version 2).
 Usage : python3 verifier.py fichier.json
 Affiche les erreurs (le fichier sera refusé ou corrigé par l'outil) et les avertissements (à relire).
 Ne détecte pas les prénoms d'élèves : relis le fichier pour cela."""
 import json, re, sys
 
 TYPES = {"consigne": (2, 1), "minuteur": (2, 2), "horloge": (2, 1), "mode": (2, 1), "feu": (2, 2),
-         "groupes": (3, 2), "tirage": (2, 1), "autocollant": (1, 1), "planche": (3, 2), "video": (3, 2)}
+         "groupes": (3, 2), "tirage": (2, 1), "autocollant": (1, 1), "planche": (3, 2), "video": (3, 2),
+         "des": (2, 2), "chrono": (2, 1), "liste": (3, 2), "sondage": (3, 2), "image": (1, 1), "score": (3, 2), "son": (3, 2)}
 FONDS = {"sable", "sauge", "chaud", "pierre", "profond", "anime", "photo:lac", "photo:cactus", "photo:route"}
 STYLES = {"opaque", "verre", "flou", "transparent"}
 COULEURS = {"clair", "sauge", "profond", "encre"}
@@ -14,7 +15,12 @@ IMAGES = {"s%02d" % i for i in range(1, 24)}
 CHOIX = {"minuteur": {"source": {"etape", "propre"}, "affichage": {"anneau", "chiffres"}},
          "horloge": {"format": {"heure", "date", "les-deux"}},
          "feu": {"depart": {"vert", "orange", "rouge"}},
-         "autocollant": {"image": IMAGES}}
+         "autocollant": {"image": IMAGES},
+         "des": {"nombre": {1, 2, 3}},
+         "sondage": {"genre": {"meteo", "choix"}, "nombre": {2, 3, 4}},
+         "image": {"cadrage": {"contain", "cover"}},
+         "son": {"sensibilite": {"basse", "moyenne", "haute"}}}
+PHOTOS = {"photo:lac", "photo:cactus", "photo:route"}
 TEXTE = {"encreTexte": {"auto", "fonce", "clair", "sauge", "profond", "orange"}, "tailleTexte": {"auto", "grand", "moyen", "petit"}}
 erreurs, avert = [], []
 
@@ -55,14 +61,30 @@ def widgets(lieu, liste, occupe):
         r = w.get("reglages") or {}
         for k, vals in {**CHOIX.get(t, {}), **TEXTE}.items():
             if k in r and r[k] not in vals:
-                erreurs.append(f"{l} : {k} = {r[k]!r}, valeurs permises : {', '.join(sorted(vals))}")
-        if t == "consigne":
+                erreurs.append(f"{l} : {k} = {r[k]!r}, valeurs permises : {', '.join(sorted(map(str, vals)))}")
+        if t in ("consigne", "liste", "chrono"):
             longueur(l + " titre", r.get("titre"), 80); typo(l, r.get("titre"))
             lignes = r.get("lignes") or []
             if len(lignes) > 12: erreurs.append(f"{l} : {len(lignes)} lignes, 12 au plus")
             if len(lignes) > 6: avert.append(f"{l} : {len(lignes)} lignes, 6 au plus conseillé")
             for k, li in enumerate(lignes):
                 longueur(f"{l} ligne {k + 1}", li, 160); typo(f"{l} ligne {k + 1}", li)
+        if t == "sondage":
+            longueur(l + " question", r.get("question"), 80); typo(l + " question", r.get("question"))
+            ch = r.get("choix") or []
+            if len(ch) > 4: erreurs.append(f"{l} : {len(ch)} choix, 4 au plus")
+            for k, c in enumerate(ch[:4]):
+                longueur(f"{l} choix {k + 1}", c, 40); typo(f"{l} choix {k + 1}", c)
+        if t == "image":
+            im = r.get("image", "")
+            if str(im).startswith("img:"): avert.append(f"{l} : image de la bibliothèque {im!r} (absente chez l'enseignant·e) : préférer une photo")
+            elif im not in PHOTOS: erreurs.append(f"{l} : image {im!r}, valeurs permises : {', '.join(sorted(PHOTOS))}")
+            longueur(l + " description", r.get("description"), 120)
+        if t == "score":
+            eq = r.get("equipes") or []
+            if len(eq) > 6: erreurs.append(f"{l} : {len(eq)} équipes, 6 au plus")
+            for k, e in enumerate(eq):
+                longueur(f"{l} équipe {k + 1}", e, 24); typo(f"{l} équipe {k + 1}", e)
         if t == "mode":
             longueur(l, r.get("texte"), 40); typo(l, r.get("texte"))
         if t == "minuteur" and r.get("source") == "propre" and not (isinstance(r.get("minutes"), int) and 1 <= r["minutes"] <= 180):

@@ -2,9 +2,9 @@
 
 Écran de classe à projeter : une page web unique, sans compte ni serveur.
 
-Pensé pour un·e enseignant·e qui anime une séance au beamer. Chaque étape de la séance a son écran, composé de widgets posés sur une grille : consigne, minuteur, horloge, mode de travail, feu, groupes, tirage au sort, autocollant, planche de dessin, vidéo. Les étapes peuvent s’enchaîner seules (déroulé minuté) ou pas à pas. Les screens sont rangés par classe, avec la liste des élèves et des modèles réutilisables.
+Pensé pour un·e enseignant·e qui anime une séance au beamer. Chaque étape de la séance a son écran, composé de widgets posés sur une grille : consigne, minuteur, horloge, mode de travail, feu, groupes, tirage au sort, autocollant, planche de dessin, vidéo, dés, chronomètre, liste à cocher, sondage, image, points, niveau sonore. Les étapes peuvent s’enchaîner seules (déroulé minuté) ou pas à pas. Les screens sont rangés par classe, avec la liste des élèves et des modèles réutilisables.
 
-**État** : toutes les phases du plan sont construites (accueil, réglages, projection, dix widgets, fonds, sauvegarde, aide intégrée). Reste le test au vrai beamer, en classe. L’aide est accessible par le bouton « Aide » en haut de la page.
+**État** : toutes les phases du plan sont construites (accueil, réglages, projection, dix-sept widgets, fonds, sauvegarde, aide intégrée). Reste le test au vrai beamer, en classe. L’aide est accessible par le bouton « Aide » en haut de la page.
 
 En projection : flèches ou télécommande pour changer d’étape, Échap pour quitter le plein écran puis revenir aux réglages.
 
@@ -23,6 +23,14 @@ En projection : flèches ou télécommande pour changer d’étape, Échap pou
 - **Photos proposées** : trois photos de Pauline (lac de montagne, cactus en fleur, route droite) dans l’onglet Fond, fournies avec l’outil (dossier `fonds/`, réduites, sans métadonnées).
 - **Images de fond** : « Importer une image » dans l’onglet Fond. L’image est réduite et gardée dans ce navigateur, pour tous les screens et toutes les classes. Sur une image, préférez l’aspect Opaque ou Verre : le texte reste lisible.
 - **Vidéo** : collez un lien YouTube dans les réglages. En projection, « Lire la vidéo » affiche le lecteur ; appuyez ensuite sur sa touche Lecture (pas de lecture automatique : certains navigateurs bloquaient la publicité). Si une publicité ou la vidéo bloque quand même, « Ouvrir sur YouTube » l’ouvre dans un onglet. Les publicités viennent de YouTube : l’outil ne peut pas les retirer. Il faut internet et le site en ligne ou un petit serveur local.
+- **Dés** : un clic (ou Entrée) lance 1 à 3 dés ; le résultat est aussi écrit (« 4 + 2 = 6 »).
+- **Chronomètre** : il compte le temps qui passe. Un clic (ou Entrée) le démarre ou l’arrête ; il ne dépend pas du déroulé. Gardé sur toutes les étapes, il continue d’une étape à l’autre.
+- **Liste à cocher** : jusqu’à 12 tâches ; un clic coche ou décoche (coche et texte barré). Rien n’est enregistré.
+- **Sondage** : météo intérieure (soleil, nuages, pluie, orage) ou choix A à D. Un clic par main levée, Maj + clic ou clic droit pour en retirer une. Personne n’est nommé, rien n’est enregistré.
+- **Image** : une photo proposée ou une image de la bibliothèque (onglet Fond), entière ou remplissant le widget, avec une description pour les lecteurs d’écran.
+- **Points** : 1 à 6 équipes, boutons + et −, jamais en dessous de 0. Non enregistré.
+- **Niveau sonore** : « Activer le micro » demande l’accord du navigateur ; la jauge et le texte disent « Calme », « Ça monte » ou « Trop fort ». Le volume est mesuré dans le navigateur : rien n’est enregistré ni envoyé. Le micro se coupe au changement d’étape (sauf widget gardé) et en quittant la projection. Il faut le site en ligne ou un petit serveur local.
+- **Modèles fournis** : en plus des cinq premiers, « Examen » (consignes, minuteurs, autocollants de la série Examen) et « Compétences sociales » (météo intérieure, règles du groupe, activité à deux, partage, bilan).
 - **Apparence** : le bouton à côté de « Aide » passe d’automatique (comme l’ordinateur) à clair, puis à sombre. Le choix est gardé dans ce navigateur.
 
 ## Utiliser l’application

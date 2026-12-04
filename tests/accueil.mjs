@@ -24,7 +24,7 @@ await withChrome(async (p) => {
   T.ok("affichage initiales enregistré", await p.ev(`${D}.charger().classes[0].affichage==="initiales"`));
   // nouveau screen depuis un modèle
   await p.ev(`${btn("ouvrir-modeles")}.click()`); await sleep(100);
-  T.ok("5 modèles fournis proposés", (await p.ev(`document.querySelectorAll('button[data-a="creer"]').length`)) === 5);
+  T.ok("7 modèles fournis proposés", (await p.ev(`document.querySelectorAll('button[data-a="creer"]').length`)) === 7);
   await p.ev(`document.querySelector('button[data-modele="minutee"]').click()`); await sleep(400);
   let r = await p.ev(`(()=>{const s=${D}.charger().classes[0].screens[0];return {t:s.titre,m:s.minute,e:s.etapes.length,w:s.etapes[1].widgets.length,f:document.activeElement.dataset.a}})()`);
   T.ok("screen créé depuis « Séance minutée », focus sur Régler", r.t === "Séance minutée" && r.m && r.e === 3 && r.w === 3 && r.f === "regler", JSON.stringify(r));

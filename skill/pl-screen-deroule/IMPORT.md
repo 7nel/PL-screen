@@ -1,6 +1,6 @@
 # Préparer un screen PL-screen’ avec une IA
 
-**Spécification d’import, version 1** (fichier 1, format 1) · 4 décembre 2026 · pour PL-screen’ : <https://7nel.github.io/PL-screen/>
+**Spécification d’import, version 2** (fichier 1, format 1) · 4 décembre 2026 · pour PL-screen’ : <https://7nel.github.io/PL-screen/>
 
 Ce document décrit le fichier que PL-screen’ sait importer. Il sert à une IA (Claude ou une autre) qui prépare le déroulé d’une séance pour un·e enseignant·e. Il sert aussi à vérifier un fichier écrit à la main.
 
@@ -77,13 +77,13 @@ Les champs `id`, `creee`, `utilise`, `modifie` sont facultatifs. L’outil les c
 
 | Champ | Valeur |
 |---|---|
-| `type` | Un des 10 types de la partie 4. |
+| `type` | Un des 17 types de la partie 4. |
 | `x`, `y` | Case du coin en haut à gauche. `x` de 0 à 11 (colonnes), `y` de 0 à 7 (lignes). |
 | `w`, `h` | Largeur et hauteur en cases. `x + w` ≤ 12 et `y + h` ≤ 8. |
 | `z` | Plan, facultatif (0 par défaut). Plus grand = devant. |
 | `reglages` | Contenu du widget (partie 4). |
 
-## 4. Les 10 widgets
+## 4. Les 17 widgets
 
 Taille minimale : en dessous, l’outil agrandit le widget. Taille conseillée : celle que l’outil donne à un nouveau widget.
 
@@ -99,8 +99,15 @@ Taille minimale : en dessous, l’outil agrandit le widget. Taille conseillée
 | `autocollant` | 1 × 1 | 3 × 3 | `image` : un identifiant de la partie 5. |
 | `planche` | 3 × 2 | 6 × 5 | `titre` facultatif. Planche de dessin, rien n’est enregistré. |
 | `video` | 3 × 2 | 4 × 2 | `url` : lien YouTube **donné par l’enseignant·e** (n’en invente jamais) ; `titre` ; `boucle` : `true` ou `false`. Nécessite internet. |
+| `des` | 2 × 2 | 3 × 3 | `nombre` : 1 à 3 dés (défaut 2). En classe, un clic lance les dés ; le total est aussi écrit. |
+| `chrono` | 2 × 1 | 4 × 2 | `titre` facultatif (80 signes). Chronomètre : il compte le temps qui passe. En classe, un clic le démarre ou l’arrête, sans lien avec le déroulé. |
+| `liste` | 3 × 2 | 4 × 4 | `titre` (80 signes), `lignes` : 12 tâches au plus, 160 signes chacune. En classe, on coche les tâches faites ; rien n’est enregistré. |
+| `sondage` | 3 × 2 | 6 × 4 | `genre` : `"meteo"` (météo intérieure : soleil, nuages, pluie, orage) ou `"choix"` (réponses A à D) ; `question` (80 signes) ; avec `"choix"` : `nombre` (2 à 4) et `choix`, liste de 4 textes de 40 signes au plus (texte vide = la lettre seule). On compte les mains levées ; personne n’est nommé. |
+| `image` | 1 × 1 | 4 × 3 | `image` : `"photo:lac"`, `"photo:cactus"` ou `"photo:route"` ; `cadrage` : `"contain"` (image entière) ou `"cover"` (remplit le widget, bords coupés) ; `description` (120 signes), lue par les lecteurs d’écran. `"img:<id>"` désigne une image de la bibliothèque de l’enseignant·e : ne l’utilise pas. |
+| `score` | 3 × 2 | 6 × 3 | `equipes` : 1 à 6 noms d’équipe, 24 signes chacun (« Équipe A », « Les Rouges » ; jamais des prénoms). Points comptés en classe avec + et −, non enregistrés. |
+| `son` | 3 × 2 | 4 × 3 | `sensibilite` : `"basse"` (classe bruyante), `"moyenne"` (défaut) ou `"haute"` (classe calme). Jauge du niveau sonore : l’enseignant·e active le micro en classe ; rien n’est enregistré ni envoyé. |
 
-Réglages facultatifs du texte (consigne, mode, horloge, minuteur, groupes, tirage) : `encreTexte` (`"auto"`, `"fonce"`, `"clair"`, `"sauge"`, `"profond"`, `"orange"`) et `tailleTexte` (`"auto"`, `"grand"`, `"moyen"`, `"petit"`). Laisse-les de côté par défaut : « auto » est le plus lisible.
+Réglages facultatifs du texte (consigne, mode, horloge, minuteur, groupes, tirage, dés, chrono, liste, sondage, score, son) : `encreTexte` (`"auto"`, `"fonce"`, `"clair"`, `"sauge"`, `"profond"`, `"orange"`) et `tailleTexte` (`"auto"`, `"grand"`, `"moyen"`, `"petit"`). Laisse-les de côté par défaut : « auto » est le plus lisible.
 
 ## 5. Listes de valeurs
 
@@ -169,8 +176,8 @@ Vérifie chaque point et corrige avant de donner le fichier :
 2. `application` = `"PL-screen"`, `fichier` = 1, `format` = 1, `donnees.version` = 1.
 3. Somme des `duree` = durée de la séance annoncée (en minuté surtout). Donne le total en minutes à l’enseignant·e.
 4. Pour chaque widget : `x + w` ≤ 12, `y + h` ≤ 8, taille ≥ taille minimale, aucun chevauchement non voulu (gardes compris).
-5. Chaque `type`, `fond`, `style`, `couleur`, `image`, `depart`, `format`, `source` est une valeur des listes ci-dessus.
-6. Limites de texte respectées (titre 80, ligne 160, 12 lignes, mode 40).
+5. Chaque `type`, `fond`, `style`, `couleur`, `image`, `depart`, `format`, `source`, `genre`, `cadrage`, `sensibilite` est une valeur des listes ci-dessus ; `nombre` reste dans ses bornes (dés 1 à 3, sondage 2 à 4).
+6. Limites de texte respectées (titre et question 80, ligne 160, 12 lignes, mode et choix 40, équipe 24, 6 équipes, description 120).
 7. **Aucun prénom ni nom d’élève**, aucune donnée personnelle, dans tout le fichier.
 8. Pas de lien vidéo inventé.
 9. Typographie française (espaces fines, apostrophes).
@@ -459,3 +466,4 @@ Séance fictive de 45 minutes sur les fractions, en déroulé minuté (5 + 10 + 
 ## Historique
 
 - Version 1 (4 décembre 2026) : première version (format 1, fichier 1 ; 10 widgets, 23 autocollants, 3 photos).
+- Version 2 (4 décembre 2026) : 7 widgets de plus (`des`, `chrono`, `liste`, `sondage`, `image`, `score`, `son`). Format et fichier inchangés (1). Une version de PL-screen’ antérieure à ces widgets les lirait comme des consignes vides : recharger la page de l’outil avant d’importer.

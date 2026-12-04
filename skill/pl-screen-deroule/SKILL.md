@@ -5,7 +5,7 @@ description: Prépare le déroulé d’une séance de classe sous forme de fichi
 
 # Déroulé de séance pour PL-screen’
 
-Tu produis un fichier JSON que l’enseignant·e importe dans PL-screen’. La spécification complète est dans `IMPORT.md`, à côté de ce fichier (spécification d’import, version 1). Lis-la entièrement avant de construire : elle fait foi pour le format, les valeurs permises et la mise en page.
+Tu produis un fichier JSON que l’enseignant·e importe dans PL-screen’. La spécification complète est dans `IMPORT.md`, à côté de ce fichier (spécification d’import, version 2). Lis-la entièrement avant de construire : elle fait foi pour le format, les valeurs permises et la mise en page.
 
 ## Démarche
 
@@ -26,4 +26,4 @@ Tu produis un fichier JSON que l’enseignant·e importe dans PL-screen’. La s
 
 ## Version
 
-Ce skill suit la spécification d’import version 1 (PL-screen’ format 1, fichier 1). Si PL-screen’ refuse le fichier en disant qu’il vient d’une version plus récente, ou si la page https://github.com/7nel/PL-screen/blob/main/IMPORT.md annonce une version plus haute, c’est la page en ligne qui fait foi.
+Ce skill suit la spécification d’import version 2 (PL-screen’ format 1, fichier 1). Si PL-screen’ refuse le fichier en disant qu’il vient d’une version plus récente, ou si la page https://github.com/7nel/PL-screen/blob/main/IMPORT.md annonce une version plus haute, c’est la page en ligne qui fait foi.

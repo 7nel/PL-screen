@@ -320,6 +320,68 @@ body.fige .fond[data-fond="anime"]::before,body.fige .fond[data-fond="anime"]::a
 .w.minuteur.serre .act,.w.groupes.serre .act{display:none}
 .w.minuteur .act svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .w.groupes .act{margin-top:auto}
+/* ----- outils (2026-12-04) : dés, chronomètre, liste, sondage, image, points, niveau sonore -----
+   Boutons dans le texte du widget : couleur du texte du widget (currentColor), donc même contraste que le texte. */
+.w.des,.w.chrono,.w.son{align-items:center;text-align:center}
+.des-l{display:flex;gap:.4em;justify-content:center}
+.w .de{width:2.4em;height:2.4em;flex:none}
+.w .de rect{fill:var(--surface);stroke:var(--line-ctl);stroke-width:3}
+.w .de circle{fill:var(--ink)}
+.w .de text{fill:var(--ink);font:700 46px var(--num);text-anchor:middle;dominant-baseline:middle}
+.w .total{font-family:var(--num);font-weight:600;font-size:1.3em;line-height:1.2;font-variant-numeric:tabular-nums}
+@keyframes roule{from{transform:rotate(-30deg) scale(.8)}to{transform:none}}
+@media (prefers-reduced-motion:no-preference){.w.des.roule .de{animation:roule .3s ease}}
+.w .titre-c,.w .titre-s{font-weight:700;line-height:1.2}
+.w.chrono .act{align-self:center;flex:none}
+.w.chrono.serre .act{display:none}
+.w.liste{justify-content:flex-start}
+.liste-c{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.1em}
+.liste-c li>span,.liste-c button{display:flex;align-items:center;gap:.55em;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;border-radius:.4em;padding:.1em .2em;line-height:1.25;text-shadow:inherit}
+.liste-c button{min-height:44px}
+.liste-c button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.liste-c .case{flex:none;width:1em;height:1em;border:.12em solid currentColor;border-radius:.2em;display:grid;place-items:center;font-weight:700;line-height:1}
+.liste-c [aria-pressed="true"] .case::after{content:"✓"}
+.liste-c [aria-pressed="true"] .txt{text-decoration:line-through;text-decoration-thickness:.08em}
+.w.sondage{justify-content:flex-start}
+.votes{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.4em;flex:1 1 auto;min-height:0}
+.votes>div,.votes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15em;font:inherit;color:inherit;background:transparent;
+  border:.08em solid currentColor;border-radius:.6em;padding:.3em .2em;min-height:44px;min-width:0;text-shadow:inherit}
+.votes button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.votes svg{width:1.8em;height:1.8em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.votes .lettre{font-family:var(--num);font-size:1.4em;line-height:1}
+.votes .nom{font-size:.75em;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.votes .nom:empty{display:none}
+.votes .nb{font-family:var(--num);font-weight:600;font-size:1.5em;line-height:1;font-variant-numeric:tabular-nums}
+.votes .barre{display:block;width:80%;height:.3em;border-radius:999px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden}
+.votes .barre i{display:block;height:100%;background:currentColor;transform-origin:left;transform:scaleX(0)}
+.w.sondage .pied{display:flex;align-items:center;justify-content:space-between;gap:.5em;flex:none}
+.w.sondage .pied .act{align-self:auto}
+.stage .w.image{padding:.4cqw}
+.w.image img{width:100%;height:100%;display:block;object-fit:contain;border-radius:.8cqw;pointer-events:none}
+.w.image img[data-cadrage="cover"]{object-fit:cover}
+.w.image .msg{font-size:.8em;text-align:center}
+.equipes{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.5em,1fr));gap:.4em .8em}
+.equipes .eq{display:flex;flex-direction:column;align-items:center;gap:.15em;min-width:0}
+.equipes .nom{font-weight:700;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.equipes .pm{display:flex;gap:8px}
+.w .pt{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font:700 24px/1 var(--num);text-shadow:none;background:var(--surface);color:var(--ink);border-color:var(--line-ctl)}
+.w .pt:hover{background:var(--surface-2)}
+.w.score{justify-content:center}
+.w.score .act{align-self:center}
+.w .jauge{position:relative;width:100%;height:1.1em;border-radius:999px;border:.1em solid currentColor;overflow:hidden;flex:none}
+.w .jauge i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:var(--accent)}
+#grille .w.son .jauge i{transform:scaleX(.35)}
+.w.son[data-zone="monte"] .jauge i{background:var(--warn)}
+.w.son[data-zone="fort"] .jauge i{background:var(--danger)}
+.w .jauge .repere{position:absolute;top:0;bottom:0;width:.1em;background:currentColor;opacity:.7}
+.w .jauge .r1{left:40%}
+.w .jauge .r2{left:70%}
+.w .etat-son{font-family:var(--num);font-weight:600;font-size:1.6em;line-height:1.15}
+.w.son .msg{font-size:.75em}
+.w.son .act.micro{align-self:center;font-size:18px;font-weight:700;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.w.son.ecoute .act.micro{background:var(--surface);color:var(--ink);border-color:var(--line-ctl)}
+.panel .lbl-f{margin:0;color:var(--ink-2)}
+.panel .choix-img{display:flex;flex-wrap:wrap;gap:6px}
 
 .panel{background:var(--surface);border-top:3px solid var(--ink);border-radius:0 0 12px 12px;padding:14px;display:flex;flex-direction:column;gap:12px;font-size:16px}
 .panel h3{font-family:var(--num);font-weight:600;font-size:20px;margin:0}
@@ -449,6 +511,13 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li><strong>Planche de dessin</strong> : dessine au doigt ou à la souris. Le dessin n’est pas enregistré.</li>
         <li><strong>Vidéo</strong> : colle un lien YouTube dans le panneau. Elle a besoin d’internet. En projection, « Lire la vidéo » affiche le lecteur : appuie ensuite sur sa touche Lecture. Si une publicité bloque, « Ouvrir sur YouTube » ouvre la vidéo dans un onglet.</li>
         <li><strong>Fond animé</strong> : « Figer » l’arrête.</li>
+        <li><strong>Dés</strong> : clique pour lancer. Le total est aussi écrit.</li>
+        <li><strong>Chronomètre</strong> : clique pour le démarrer ou l’arrêter. Il ne dépend pas du déroulé. « Remettre à zéro » le remet à 0.</li>
+        <li><strong>Liste à cocher</strong> : clique sur une tâche pour la cocher. Les coches ne sont pas enregistrées.</li>
+        <li><strong>Sondage</strong> : clique sur une réponse pour chaque main levée. <kbd>Maj</kbd> + clic ou clic droit en retire une. Personne n’est nommé.</li>
+        <li><strong>Points</strong> : + et − pour chaque équipe. Les points ne sont pas enregistrés.</li>
+        <li><strong>Niveau sonore</strong> : « Activer le micro » demande l’accord du navigateur. La jauge montre le bruit de la classe : calme, ça monte, trop fort. Rien n’est enregistré ni envoyé.</li>
+        <li><strong>Image</strong> : une photo proposée ou une de tes images (menu Fond).</li>
       </ul>
     </section>
     <section id="aide-sauvegarde" aria-labelledby="aide-h-sauvegarde">
@@ -465,6 +534,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       <ul>
         <li>Pas de compte, pas de serveur. Aucune donnée n’est envoyée.</li>
         <li>Seule exception : une vidéo YouTube, chargée quand tu appuies sur « Lire la vidéo ».</li>
+        <li>Le micro (widget Niveau sonore) sert seulement à mesurer le bruit, sur cet ordinateur. Il s’active quand tu le demandes et se coupe en quittant la projection.</li>
         <li>Après une première visite du site en ligne, l’outil marche sans internet (sauf les vidéos).</li>
       </ul>
     </section>
@@ -571,7 +641,8 @@ var Donnees = (function () {
   var CLE_SECOURS = "pl-screen-data-v1-secours";
   var CLE_PRESENTS = "pl-screen-presents-v1";
   var COLONNES = 12, LIGNES = 8;
-  var TYPES = ["consigne", "minuteur", "horloge", "mode", "feu", "groupes", "tirage", "autocollant", "planche", "video"];
+  var TYPES = ["consigne", "minuteur", "horloge", "mode", "feu", "groupes", "tirage", "autocollant", "planche", "video",
+    "des", "chrono", "liste", "sondage", "image", "score", "son"];   /* outils ajoutés le 2026-12-04 (format inchangé : un type de plus) */
   var FONDS = ["sable", "sauge", "chaud", "pierre", "profond", "anime"];   /* images importées : « img:<id> » (base IndexedDB pl-screen-images) */
   var STYLES = ["opaque", "verre", "flou", "transparent"];
   var COULEURS = ["clair", "sauge", "profond", "encre"];
@@ -620,7 +691,8 @@ var Donnees = (function () {
   /* taille minimale (colonnes, lignes) par type : en dessous, le contenu ou les boutons ne tiennent plus.
      Appliquée à la lecture : un widget plus petit (données d'avant cette règle) est agrandi, et recalé s'il sort de la grille. */
   var MINI = { consigne: [2, 1], minuteur: [2, 2], horloge: [2, 1], mode: [2, 1], feu: [2, 2], groupes: [3, 2], tirage: [2, 1],
-    autocollant: [1, 1], planche: [3, 2], video: [3, 2] };
+    autocollant: [1, 1], planche: [3, 2], video: [3, 2],
+    des: [2, 2], chrono: [2, 1], liste: [3, 2], sondage: [3, 2], image: [1, 1], score: [3, 2], son: [3, 2] };
   function normWidget(v) {
     v = estObjet(v) ? v : {};
     var type = parmi(v.type, TYPES, "consigne"), mini = MINI[type];
@@ -833,6 +905,7 @@ window.PLScreenDonnees = Donnees;
 var MODELES_FOURNIS = (function () {
   function W(type, x, y, w, h, r) { return { type: type, x: x, y: y, w: w, h: h, reglages: r || {} }; }
   function E(nom, duree, fond, style, widgets) { return { nom: nom, duree: duree, fond: fond, style: style, couleur: "clair", widgets: widgets || [] }; }
+  var NB = "\u202f";                  /* espace fine insécable avant ? ! ; : */
   return [
     { id: "vide", nom: "Écran vide", description: "Une étape, pas à pas",
       screen: { titre: "Nouveau screen", minute: false, gardes: [], etapes: [E("Étape 1", 600, "sable", "opaque")] } },
@@ -852,7 +925,29 @@ var MODELES_FOURNIS = (function () {
       screen: { titre: "Groupe d’appui", minute: false, gardes: [W("horloge", 9, 0, 3, 2)], etapes: [
         E("Météo du jour", 300, "sauge", "opaque", [W("consigne", 0, 0, 9, 4, { titre: "Comment je me sens", lignes: ["Choisis une couleur.", "Dis un mot, si tu veux."] })]),
         E("Activité", 1200, "sable", "opaque", [W("consigne", 0, 0, 6, 5, { titre: "Activité", lignes: ["Lis la situation.", "Joue la scène à deux."] }), W("groupes", 6, 2, 6, 4, { taille: 2 })]),
-        E("Bilan", 300, "anime", "verre", [W("consigne", 0, 0, 9, 4, { titre: "Ce que je retiens", lignes: ["Une chose apprise.", "Une chose à essayer."] }), W("autocollant", 4, 4, 3, 3, { image: "s05" })])] } }
+        E("Bilan", 300, "anime", "verre", [W("consigne", 0, 0, 9, 4, { titre: "Ce que je retiens", lignes: ["Une chose apprise.", "Une chose à essayer."] }), W("autocollant", 4, 4, 3, 3, { image: "s05" })])] } },
+    /* 2026-12-04 : deux modèles transversaux demandés par Pauline (examen, compétences sociales) ; pas à pas, horloge gardée */
+    { id: "examen", nom: "Examen", description: "Consignes, minuteurs, fin d’examen",
+      screen: { titre: "Examen", minute: false, gardes: [W("horloge", 9, 0, 3, 2)], etapes: [
+        E("Avant de commencer", 300, "sauge", "opaque", [W("consigne", 0, 0, 6, 5, { titre: "Avant de commencer", lignes: ["Sur la table" + NB + ": stylo, gomme, règle.", "Range tout le reste.", "Écris ton nom sur chaque feuille."] }),
+          W("mode", 6, 0, 3, 2, { texte: "Silence" }), W("autocollant", 7, 3, 4, 4, { image: "s12" })]),
+        E("Examen", 2700, "sable", "opaque", [W("consigne", 0, 0, 6, 5, { titre: "Pendant l’examen", lignes: ["Lis toute la consigne.", "Commence par ce que tu sais.", "Bloqué·e" + NB + "? Passe et reviens."] }),
+          W("minuteur", 7, 2, 5, 4, { source: "propre", minutes: 45 }), W("feu", 0, 5, 4, 3, { depart: "rouge" }), W("autocollant", 4, 5, 3, 3, { image: "s16" })]),
+        E("Dernières minutes", 600, "chaud", "opaque", [W("consigne", 0, 0, 6, 4, { titre: "Dernières minutes", lignes: ["Relis tes réponses.", "Vérifie ton nom sur chaque feuille."] }),
+          W("minuteur", 7, 2, 5, 4, { source: "propre", minutes: 10, affichage: "chiffres" }), W("autocollant", 0, 4, 4, 4, { image: "s20" }), W("autocollant", 4, 5, 3, 3, { image: "s19" })]),
+        E("C’est fini", 300, "anime", "verre", [W("autocollant", 0, 0, 5, 5, { image: "s22" }), W("consigne", 5, 2, 7, 4, { titre: "Fin de l’examen", lignes: ["Pose ton stylo.", "Retourne ta feuille.", "Attends en silence."] }),
+          W("mode", 5, 6, 4, 2, { texte: "Silence" })])] } },
+    { id: "competences", nom: "Compétences sociales", description: "Météo, règles, activité, partage, bilan",
+      screen: { titre: "Compétences sociales", minute: false, gardes: [W("horloge", 9, 0, 3, 2)], etapes: [
+        E("Météo intérieure", 300, "sauge", "opaque", [W("sondage", 0, 0, 9, 5, { genre: "meteo", question: "Comment je me sens aujourd’hui" + NB + "?" }),
+          W("consigne", 0, 5, 9, 3, { titre: "Si tu veux", lignes: ["Lève la main pour ta météo.", "On n’est pas obligé de parler."] })]),
+        E("Nos règles", 300, "sable", "opaque", [W("liste", 0, 0, 6, 6, { titre: "Nos règles", lignes: ["On écoute celui qui parle.", "On ne se moque pas.", "Ce qui est dit ici reste ici.", "On peut passer son tour."] }),
+          W("mode", 6, 2, 4, 2, { texte: "Lever la main" })]),
+        E("Activité", 1200, "sable", "opaque", [W("consigne", 0, 0, 6, 5, { titre: "Situation", lignes: ["Lis la situation.", "À deux, cherchez une réponse.", "Jouez la scène."] }),
+          W("groupes", 6, 2, 6, 4, { taille: 2 }), W("minuteur", 0, 5, 4, 3, { source: "propre", minutes: 10 })]),
+        E("Partage", 600, "profond", "verre", [W("tirage", 0, 0, 5, 4), W("feu", 5, 0, 4, 3), W("consigne", 0, 4, 9, 4, { titre: "On partage", lignes: ["Une idée par binôme.", "On écoute jusqu’au bout."] })]),
+        E("Bilan", 300, "anime", "verre", [W("sondage", 0, 0, 6, 5, { genre: "meteo", question: "Et maintenant" + NB + "?" }),
+          W("consigne", 6, 2, 6, 4, { titre: "Ce que je retiens", lignes: ["Une chose apprise.", "Une chose à essayer cette semaine."] }), W("autocollant", 0, 5, 3, 3, { image: "s10" })])] } }
   ];
 })();
 
@@ -1565,13 +1660,18 @@ var Reglages = (function () {
   var $ = function (id) { return document.getElementById(id); };
   var COL = Donnees.COLONNES, LIG = Donnees.LIGNES;
   var NOMS = { consigne: "Consigne", minuteur: "Minuteur", horloge: "Horloge", mode: "Mode de travail", feu: "Feu", groupes: "Groupes",
-    tirage: "Tirage au sort", autocollant: "Autocollant", planche: "Planche de dessin", video: "Vidéo" };
+    tirage: "Tirage au sort", autocollant: "Autocollant", planche: "Planche de dessin", video: "Vidéo",
+    des: "Dés", chrono: "Chronomètre", liste: "Liste à cocher", sondage: "Sondage", image: "Image", score: "Points", son: "Niveau sonore" };
   var MINI = Donnees.MINI;
   var TAILLES = { consigne: [6, 4], minuteur: [5, 3], horloge: [3, 2], mode: [4, 2], feu: [4, 3], groupes: [5, 3], tirage: [4, 3],
-    autocollant: [3, 3], planche: [6, 5], video: [4, 2] };
+    autocollant: [3, 3], planche: [6, 5], video: [4, 2],
+    des: [3, 3], chrono: [4, 2], liste: [4, 4], sondage: [6, 4], image: [4, 3], score: [6, 3], son: [4, 3] };
   var DEFAUTS = { consigne: { titre: "Nouvelle consigne", lignes: ["Une action par ligne."] }, minuteur: { source: "etape", affichage: "anneau" },
     horloge: { format: "heure" }, mode: { texte: "Seul·e" }, feu: { depart: "vert" }, autocollant: { image: "s06" }, groupes: { taille: 2 },
-    tirage: { sansRepetition: true }, planche: { titre: "" }, video: { url: "", titre: "", boucle: false } };
+    tirage: { sansRepetition: true }, planche: { titre: "" }, video: { url: "", titre: "", boucle: false },
+    des: { nombre: 2 }, chrono: { titre: "" }, liste: { titre: "À faire", lignes: ["Sortir le matériel", "Lire la consigne", "Commencer"] },
+    sondage: { genre: "meteo", question: "Comment je me sens" + NBSP + "?", choix: ["", "", "", ""] }, image: { image: "", cadrage: "contain", description: "" },
+    score: { equipes: ["Équipe A", "Équipe B"] }, son: { sensibilite: "moyenne" } };
   var FONDS = [{ id: "sable", nom: "Sable", ton: "" }, { id: "sauge", nom: "Sauge", ton: "" }, { id: "chaud", nom: "Chaud", ton: "" }, { id: "pierre", nom: "Pierre", ton: "" },
     { id: "profond", nom: "Profond", ton: "sombre" }, { id: "anime", nom: "Animé doux", ton: "" }];
   var CLE_FIGE = "pl-screen-fond-fige";
@@ -1595,7 +1695,7 @@ var Reglages = (function () {
     { id: "profond", nom: "Profond", fond: "var(--deep)", encre: "var(--on-deep)" }, { id: "encre", nom: "Encre", fond: "var(--ink)", encre: "var(--bg)" }];
   /* couleur et taille du texte d'un widget (fieldset « Texte ») ; « auto » = comportement par défaut, rien d'autre n'est enregistré.
      Noir doux et blanc cassé ne changent pas avec le thème (pour les images) ; sauge, profond et orange suivent le thème. */
-  var TEXTE_REGLABLE = { consigne: 1, mode: 1, tirage: 1, groupes: 1, horloge: 1, minuteur: 1 };
+  var TEXTE_REGLABLE = { consigne: 1, mode: 1, tirage: 1, groupes: 1, horloge: 1, minuteur: 1, des: 1, chrono: 1, liste: 1, sondage: 1, score: 1, son: 1 };
   var ENCRES = [{ id: "auto", nom: "Auto (selon l’aspect et le fond)" }, { id: "fonce", nom: "Noir doux", val: "var(--photo-fonce)" },
     { id: "clair", nom: "Blanc cassé", val: "var(--photo-clair)" }, { id: "sauge", nom: "Sauge", val: "var(--accent)" },
     { id: "profond", nom: "Profond", val: "var(--deep)" }, { id: "orange", nom: "Orange", val: "var(--warn)" }];
@@ -1644,6 +1744,12 @@ var Reglages = (function () {
     if (w.type === "autocollant" && AUTOCOLLANTS[r.image]) return NOMS.autocollant + " · " + AUTOCOLLANTS[r.image];
     if ((w.type === "planche" || w.type === "video") && r.titre) return NOMS[w.type] + " · " + r.titre;
     if (w.type === "groupes") return "Groupes de " + taille(w);
+    if (w.type === "liste" && r.titre) return NOMS.liste + " · " + r.titre;
+    if (w.type === "sondage" && r.question) return NOMS.sondage + " · " + r.question;
+    if (w.type === "chrono" && r.titre) return NOMS.chrono + " · " + r.titre;
+    if (w.type === "des") return nbDes(w) > 1 ? nbDes(w) + " dés" : "1 dé";
+    if (w.type === "score") return NOMS.score + " · " + equipes(w).length + " équipe" + (equipes(w).length > 1 ? "s" : "");
+    if (w.type === "image" && r.description) return NOMS.image + " · " + r.description;
     return NOMS[w.type];
   }
 
@@ -1731,6 +1837,56 @@ var Reglages = (function () {
     var m = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([\w-]{11})(?![\w-])/.exec(u);
     return m ? m[1] : "";
   }
+  /* ----- outils ajoutés le 2026-12-04 : dés, chronomètre, liste à cocher, sondage, image, points, niveau sonore ----- */
+  function nbDes(w) { var n = Math.round(Number((w.reglages || {}).nombre)); return n >= 1 && n <= 3 ? n : 2; }
+  /* face d'un dé : points dessinés (le résultat est aussi écrit en chiffres sous les dés) ; 0 = pas encore lancé */
+  var POINTS_DE = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]],
+    5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[28, 25], [72, 25], [28, 50], [72, 50], [28, 75], [72, 75]] };
+  function faceDe(v) {
+    return '<svg class="de" viewBox="0 0 100 100" aria-hidden="true"><rect x="5" y="5" width="90" height="90" rx="18"/>' +
+      (POINTS_DE[v] || []).map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="9"/>'; }).join("") +
+      (v ? "" : '<text x="50" y="53">?</text>') + "</svg>";
+  }
+  function zoneSon(l) { return ZONES_SON.filter(function (z) { return l < z.max; })[0]; }
+  function sensibilite(w) { return parId(SENSIBILITES, (w.reglages || {}).sensibilite) || SENSIBILITES[1]; }
+  function texteDes(l) { return l.length > 1 ? l.join(" + ") + " = " + l.reduce(function (a, b) { return a + b; }, 0) : String(l[0]); }
+  function lignesListe(w) { var l = (w.reglages || {}).lignes; return Array.isArray(l) ? l.map(function (x) { return String(x).trim(); }).filter(Boolean).slice(0, 12) : []; }
+  /* sondage : météo intérieure (quatre temps) ou choix A à D ; personne n'est nommé, on compte les mains levées */
+  var METEO = [{ id: "soleil", nom: "Soleil", svg: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>' },
+    { id: "nuages", nom: "Nuages", svg: '<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 18z"/>' },
+    { id: "pluie", nom: "Pluie", svg: '<path d="M7 14h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 14z"/><path d="M8 17.5l-1 3M12 17.5l-1 3M16 17.5l-1 3"/>' },
+    { id: "orage", nom: "Orage", svg: '<path d="M7 14h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 14z"/><path d="M12.5 14.5l-2 3.5h3l-2 3.5"/>' }];
+  function nbChoix(w) { var n = Math.round(Number((w.reglages || {}).nombre)); return n >= 2 && n <= 4 ? n : 4; }
+  function optionsSondage(w) {
+    var r = w.reglages || {};
+    if (r.genre === "choix") {
+      var t = Array.isArray(r.choix) ? r.choix : [];
+      return [0, 1, 2, 3].slice(0, nbChoix(w)).map(function (i) { return { lettre: lettre(i), nom: String(t[i] || "").trim().slice(0, 40) }; });
+    }
+    return METEO.map(function (m) { return { svg: m.svg, nom: m.nom }; });
+  }
+  function equipes(w) {
+    var l = (w.reglages || {}).equipes;
+    l = Array.isArray(l) ? l.map(function (x) { return String(x).trim().slice(0, 24); }).filter(Boolean).slice(0, 6) : [];
+    return l.length ? l : ["Équipe A", "Équipe B"];
+  }
+  var SENSIBILITES = [{ id: "basse", nom: "Basse (classe bruyante)", gain: 4 }, { id: "moyenne", nom: "Moyenne", gain: 8 }, { id: "haute", nom: "Haute (classe calme)", gain: 16 }];
+  /* trois zones ; le sens est porté par le texte et la position sur la jauge, pas seulement par la couleur */
+  var ZONES_SON = [{ id: "calme", nom: "Calme", max: .4 }, { id: "monte", nom: "Ça monte", max: .7 }, { id: "fort", nom: "Trop fort", max: Infinity }];
+  /* image d'un widget : photo proposée (« photo:<id> ») ou image de la bibliothèque (« img:<id> ») */
+  function srcImage(v) {
+    var ph = photo(v), id = idImage(v);
+    if (ph) return { src: "fonds/" + ph.id + ".jpg", nom: ph.nom };
+    if (id) { var im = Images.trouver(id); return { src: im ? Images.url(id) : "", nom: im ? im.nom : "", id: id, absente: !im && Images.charge() }; }
+    return null;
+  }
+  /* la bibliothèque est lue de façon asynchrone : les <img data-img> sans source la reçoivent quand elle est prête */
+  Images.pret.then(function () {
+    Array.prototype.forEach.call(document.querySelectorAll("img[data-img]:not([src])"), function (i) {
+      if (Images.trouver(i.dataset.img)) i.src = Images.url(i.dataset.img);
+      else { var p = document.createElement("p"); p.className = "msg"; p.textContent = "Image introuvable"; i.replaceWith(p); }
+    });
+  });
   function apercu(w, s, e, c, proj) {
     var r = w.reglages || {};
     switch (w.type) {
@@ -1778,6 +1934,49 @@ var Reglages = (function () {
           (proj && id ? '<button type="button" class="act lire" data-act="lire" aria-label="Lire la vidéo"><span aria-hidden="true">▶ </span>Lire<span class="long"> la vidéo</span></button>' : "") +
           '<span class="net">nécessite internet</span>' +
           (proj ? '<p class="msg" data-msg hidden></p>' : (id ? "" : '<p class="msg">Colle le lien dans le panneau.</p>'));
+      case "des":
+        var vide = [], k;
+        for (k = 0; k < nbDes(w); k++) vide.push(0);
+        return '<div class="kind">Dés</div><div class="des-l" data-des>' + vide.map(faceDe).join("") + "</div>" +
+          '<div class="total" data-total>' + (proj ? "Appuyer pour lancer" : nbDes(w) + (nbDes(w) > 1 ? " dés" : " dé")) + "</div>";
+      case "chrono":
+        return '<div class="kind">Chronomètre</div>' + (r.titre ? '<div class="titre-c">' + esc(r.titre) + "</div>" : "") +
+          '<div class="big" data-chrono>0:00</div>' + (proj ? '<div class="kind-p" data-chrono-etat>Appuyer pour démarrer</div>' +
+          '<button type="button" class="act" data-act="chrono-zero">Remettre à zéro</button>' : "");
+      case "liste":
+        var li = lignesListe(w);
+        return '<div class="kind">Liste à cocher</div>' + (r.titre ? '<div class="titre">' + esc(r.titre) + "</div>" : "") +
+          (li.length ? '<ul class="liste-c">' + li.map(function (l, i) {
+            return "<li>" + (proj ? '<button type="button" data-act="coche" data-i="' + i + '" aria-pressed="false">' : "<span>") +
+              '<span class="case" aria-hidden="true"></span><span class="txt">' + esc(l) + "</span>" + (proj ? "</button>" : "</span>") + "</li>";
+          }).join("") + "</ul>" : (proj ? "" : '<p class="kind">Liste vide' + NBSP + ": écris-la dans le panneau.</p>"));
+      case "sondage":
+        var op = optionsSondage(w);
+        return '<div class="kind">Sondage · ' + (r.genre === "choix" ? "choix" : "météo") + "</div>" +
+          (r.question ? '<div class="titre-s">' + esc(r.question) + "</div>" : "") +
+          '<div class="votes" style="--n:' + op.length + '">' + op.map(function (o, i) {
+            var tete = o.svg ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + o.svg + "</svg>" : '<b class="lettre">' + o.lettre + "</b>";
+            var corps = tete + '<span class="nom">' + esc(o.nom) + '</span><span class="nb" data-nb="' + i + '">0</span><span class="barre" aria-hidden="true"><i data-barre="' + i + '"></i></span>';
+            return proj ? '<button type="button" data-act="vote" data-i="' + i + '">' + corps + "</button>" : "<div>" + corps + "</div>";
+          }).join("") + "</div>" +
+          (proj ? '<div class="pied"><span class="kind-p" data-total-votes>0 réponse</span><button type="button" class="act" data-act="votes-zero">Remettre à zéro</button></div>' : "");
+      case "image":
+        var si = srcImage(r.image);
+        if (!si) return '<div class="kind">Image</div>' + (proj ? "" : '<p class="msg">Choisis l’image dans le panneau.</p>');
+        if (si.absente) return '<p class="msg">Image introuvable</p>';
+        return '<img ' + (si.src ? 'src="' + esc(si.src) + '"' : 'data-img="' + esc(si.id) + '"') + ' alt="' + esc(r.description || "") + '" data-cadrage="' +
+          (r.cadrage === "cover" ? "cover" : "contain") + '" draggable="false">';
+      case "score":
+        var eq = equipes(w);
+        return '<div class="kind">Points</div><div class="equipes" style="--n:' + eq.length + '">' + eq.map(function (n, i) {
+          return '<div class="eq"><div class="nom">' + esc(n) + '</div><div class="big" data-pts="' + i + '">0</div>' +
+            (proj ? '<div class="pm"><button type="button" class="pt" data-act="point" data-i="' + i + '" data-d="-1" aria-label="Retirer un point à ' + esc(n) + '">−</button>' +
+              '<button type="button" class="pt" data-act="point" data-i="' + i + '" data-d="1" aria-label="Ajouter un point à ' + esc(n) + '">+</button></div>' : "") + "</div>";
+        }).join("") + "</div>" + (proj ? '<button type="button" class="act" data-act="points-zero">Remettre à zéro</button>' : "");
+      case "son":
+        return '<div class="kind">Niveau sonore</div><div class="jauge" aria-hidden="true"><i data-niveau></i><span class="repere r1"></span><span class="repere r2"></span></div>' +
+          '<div class="etat-son" data-etat-son>' + (proj ? "Micro coupé" : "Jauge du micro") + "</div>" +
+          (proj ? '<button type="button" class="act lire micro" data-act="micro">Activer le micro</button><p class="msg" data-msg hidden></p>' : '<p class="msg">Le micro s’active en projection.</p>');
     }
     return "";
   }
@@ -1793,7 +1992,8 @@ var Reglages = (function () {
   }
   /* taille du texte : on cherche (par dichotomie) le plus grand facteur --k pour lequel rien ne déborde.
      Plafond par type : une consigne courte ne devient pas géante. L'anneau du minuteur s'adapte seul (SVG). */
-  var AJUSTE_MAX = { consigne: 1.8, minuteur: 3, horloge: 3, mode: 3, feu: 3, groupes: 2, tirage: 3, video: 1.4 };
+  var AJUSTE_MAX = { consigne: 1.8, minuteur: 3, horloge: 3, mode: 3, feu: 3, groupes: 2, tirage: 3, video: 1.4,
+    des: 2.4, chrono: 3, liste: 1.8, sondage: 1.6, score: 2.2, son: 2 };
   function deborde(el) { return el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1; }
   /* si même la plus petite taille ne suffit pas : classe « trop » (le texte part du haut au lieu d'être coupé
      en haut et en bas ; les réglages affichent « Texte trop long ») */
@@ -1817,6 +2017,8 @@ var Reglages = (function () {
     if (deborde(el)) el.classList.add("trop");
   }
   function toutAjuster(conteneur) { Array.prototype.forEach.call(conteneur.querySelectorAll(".w"), ajuster); }
+  /* une police (ou un de ses poids) qui arrive après le premier ajustement change la taille du texte : on réajuste tout */
+  try { document.fonts.addEventListener("loadingdone", function () { ["grille", "grille-p"].forEach(function (id) { var g = $(id); if (g) toutAjuster(g); }); }); } catch (er) {}
   /* fond, ton et aspect d'une étape, posés sur un élément .stage (réglages ou projection) */
   function habiller(sc, fondEl, e) {
     var c = parId(COULEURS, e.couleur) || COULEURS[0], id = idImage(e.fond);
@@ -2136,6 +2338,47 @@ var Reglages = (function () {
           caseC("p-boucle", "boucle", "Lire en boucle", !!r.boucle) +
           note("Nécessite internet et le site en ligne ou un petit serveur local (pas en ouvrant le fichier directement). La vidéo se charge seulement quand on appuie sur « Lire la vidéo » en projection" + NBSP + ": YouTube reçoit alors la demande (adresse IP, vidéo choisie).");
         break;
+      case "des":
+        h = choix("p-nbdes", "nbDes", "Nombre de dés", String(nbDes(w)), [["1", "1 dé"], ["2", "2 dés"], ["3", "3 dés"]]) +
+          note("En projection, un clic (ou Entrée) lance les dés. Le résultat est aussi écrit en chiffres. Il n’est pas enregistré.");
+        break;
+      case "chrono":
+        h = texte("p-titre", "titre", "Titre (facultatif)", r.titre, 80) +
+          note("Il compte le temps qui passe, sans limite. En projection, un clic (ou Entrée) le démarre ou l’arrête" + NBSP + "; il ne dépend pas du déroulé. Le temps n’est pas enregistré.");
+        break;
+      case "liste":
+        h = texte("p-titre", "titre", "Titre (facultatif)", r.titre, 80) +
+          '<label class="f" for="p-lignes">Tâches, une par ligne<textarea id="p-lignes" data-champ="lignes" rows="5">' + esc(lignesListe(w).join("\n")) + "</textarea></label>" +
+          note("Douze tâches au plus. En projection, on coche en cliquant. Les coches ne sont pas enregistrées.");
+        break;
+      case "sondage":
+        h = choix("p-genre", "genre", "Genre", r.genre === "choix" ? "choix" : "meteo", [["meteo", "Météo intérieure (soleil, nuages, pluie, orage)"], ["choix", "Choix A, B, C, D"]]) +
+          texte("p-question", "question", "Question (facultative)", r.question, 80);
+        if (r.genre === "choix") {
+          h += choix("p-nbchoix", "nbChoix", "Nombre de choix", String(nbChoix(w)), [["2", "2 choix"], ["3", "3 choix"], ["4", "4 choix"]]);
+          for (var q = 0; q < nbChoix(w); q++) h += texte("p-choix" + q, "choix" + q, "Choix " + lettre(q) + " (facultatif)", (r.choix || [])[q], 40);
+        }
+        h += note("En projection, un clic sur une réponse ajoute une main levée" + NBSP + "; Maj + clic en retire une. Personne n’est nommé et rien n’est enregistré.");
+        break;
+      case "image":
+        var imgsW = Images.liste();
+        h = '<p class="lbl-f">Photos proposées</p><div class="choix-img">' + PHOTOS.map(function (ph) {
+            return '<button type="button" class="vignette" data-imgw="photo:' + ph.id + '" aria-pressed="' + (r.image === "photo:" + ph.id) + '"><img src="fonds/' + ph.id + '-mini.jpg" alt=""><span>' + ph.nom + "</span></button>";
+          }).join("") + "</div>" +
+          '<p class="lbl-f">Mes images</p>' + (imgsW.length ? '<div class="choix-img">' + imgsW.map(function (im) {
+            return '<button type="button" class="vignette" data-imgw="img:' + im.id + '" aria-pressed="' + (r.image === "img:" + im.id) + '"><img src="' + esc(Images.url(im.id)) + '" alt=""><span>' + esc(im.nom) + "</span></button>";
+          }).join("") + "</div>" : note("Aucune image. Ajoute-en dans le menu Fond, partie " + guil("Mes images") + ".")) +
+          choix("p-cadrage", "cadrage", "Cadrage", r.cadrage === "cover" ? "cover" : "contain", [["contain", "Image entière"], ["cover", "Remplir le widget (bords coupés)"]]) +
+          texte("p-description", "description", "Description (lue par les lecteurs d’écran)", r.description, 120);
+        break;
+      case "score":
+        h = '<label class="f" for="p-equipes">Équipes, une par ligne<textarea id="p-equipes" data-champ="equipes" rows="4">' + esc(equipes(w).join("\n")) + "</textarea></label>" +
+          note("Six équipes au plus. En projection, les boutons + et − comptent les points. Les points ne sont pas enregistrés.");
+        break;
+      case "son":
+        h = choix("p-sensibilite", "sensibilite", "Sensibilité", parId(SENSIBILITES, r.sensibilite) ? r.sensibilite : "moyenne", SENSIBILITES.map(function (x) { return [x.id, x.nom]; })) +
+          note("En projection, « Activer le micro » demande l’accord du navigateur. Le son est mesuré sur cet ordinateur" + NBSP + ": rien n’est enregistré ni envoyé. Le micro se coupe au changement d’étape (sauf widget gardé) et en quittant la projection.");
+        break;
     }
     return h ? "<fieldset><legend>Contenu</legend>" + h + "</fieldset>" : "";
   }
@@ -2176,6 +2419,17 @@ var Reglages = (function () {
       case "sansRepetition": r.sansRepetition = !!v; break;
       case "url": r.url = v.trim().slice(0, 300); var p = $("p-url-etat"); if (p) p.textContent = etatUrl(r.url); break;
       case "boucle": r.boucle = !!v; break;
+      case "nbDes": r.nombre = Math.max(1, Math.min(3, Math.round(Number(v)) || 2)); break;
+      case "genre": r.genre = v === "choix" ? "choix" : "meteo"; refaire = true; break;
+      case "nbChoix": r.nombre = Math.max(2, Math.min(4, Math.round(Number(v)) || 4)); refaire = true; break;
+      case "question": r.question = v.slice(0, 80); break;
+      case "choix0": case "choix1": case "choix2": case "choix3":
+        r.choix = Array.isArray(r.choix) ? r.choix.slice(0, 4) : []; while (r.choix.length < 4) r.choix.push("");
+        r.choix[Number(k.slice(5))] = v.slice(0, 40); break;
+      case "cadrage": r.cadrage = v === "cover" ? "cover" : "contain"; break;
+      case "description": r.description = v.slice(0, 120); break;
+      case "equipes": r.equipes = v.split("\n").map(function (l) { return l.trim().slice(0, 24); }).filter(Boolean).slice(0, 6); break;
+      case "sensibilite": r.sensibilite = parId(SENSIBILITES, v) ? v : "moyenne"; break;
       default: return;
     }
     sauver(); majWidget(t.w.id);
@@ -2222,6 +2476,11 @@ var Reglages = (function () {
       t.w.reglages.texte = b.dataset.mode; sauver(); majWidget(t.w.id);
       var champ = $("p-texte"); if (champ) champ.value = b.dataset.mode;
       Array.prototype.forEach.call(panneau.querySelectorAll("[data-mode]"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      return;
+    }
+    if (b.dataset.imgw) {
+      t.w.reglages.image = b.dataset.imgw; sauver(); majWidget(t.w.id);
+      Array.prototype.forEach.call(panneau.querySelectorAll("[data-imgw]"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
       return;
     }
     if (b.dataset.image) {
@@ -2486,7 +2745,8 @@ var Reglages = (function () {
   return { ouvrir: ouvrir, idOuvert: idOuvert, apercu: apercu, habiller: habiller, resume: resumeW,
     minuteurPropre: minuteurPropre, dureePropre: dureePropre, heure: heure, dateJour: dateJour,
     ajuster: ajuster, toutAjuster: toutAjuster, habillerW: habillerW, presents: presents, nomAffiche: nomAffiche, idYoutube: idYoutube,
-    FEUX: FEUX, feuDepart: feuDepart, estFige: estFige, figer: figer, mouvementReduit: mouvementReduit };
+    FEUX: FEUX, feuDepart: feuDepart, estFige: estFige, figer: figer, mouvementReduit: mouvementReduit,
+    nbDes: nbDes, faceDe: faceDe, texteDes: texteDes, zoneSon: zoneSon, sensibilite: sensibilite };
 })();
 
 /* ---------- projection (phase 4) ----------
@@ -2513,7 +2773,9 @@ var Projection = (function () {
   /* feux : état des feux (id → rang dans FEUX) ; tires : noms déjà tirés par widget de tirage ; finis : minuteurs arrivés à zéro.
      Rien de cela n'est enregistré. */
   var etat = { ouvert: false, classe: null, screen: null, cur: 0, marche: false, ecoule: 0, propres: {}, dessin: false, stylo: "ink",
-    feux: {}, tires: {}, finis: {} };
+    feux: {}, tires: {}, finis: {}, des: {}, chronos: {}, coches: {}, votes: {}, points: {} };
+  /* micros ouverts par les widgets « Niveau sonore » (id → flux, contexte audio, boucle) : coupés dès que le widget disparaît */
+  var micros = {};
   var tic = null, dernier = 0, cache = null, trace = null;
 
   function etape() { return etat.screen.etapes[etat.cur]; }
@@ -2534,6 +2796,7 @@ var Projection = (function () {
     etat.ouvert = true; etat.classe = t.classe; etat.screen = t.screen;
     etat.cur = typeof depart === "number" && depart >= 0 && depart < t.screen.etapes.length ? depart : 0;
     etat.marche = false; etat.ecoule = 0; etat.propres = {}; etat.dessin = false; etat.feux = {}; etat.tires = {}; etat.finis = {};
+    etat.des = {}; etat.chronos = {}; etat.coches = {}; etat.votes = {}; etat.points = {};
     C.marquerUsage(t.classe, t.screen); C.sauver();
     grille.innerHTML = "";
     C.montrer("projection", t.screen.titre);
@@ -2563,6 +2826,7 @@ var Projection = (function () {
     if (edition) terminer(true, false);
     etat.ouvert = false; etat.marche = false; etat.dessin = false;
     clearInterval(tic); tic = null; clearTimeout(cache);
+    Object.keys(micros).forEach(couperMicro);
     section.classList.remove("repos", "dessin");
     quitterPleinEcran();
     effacerToile();
@@ -2583,6 +2847,7 @@ var Projection = (function () {
     Array.prototype.slice.call(grille.children).forEach(function (el) {
       if (voulus[el.dataset.id]) return;
       Array.prototype.forEach.call(el.querySelectorAll("canvas"), function (cv) { if (obs) obs.unobserve(cv); });
+      if (micros[el.dataset.id]) couperMicro(el.dataset.id);
       grille.removeChild(el);
     });
     var nouveaux = [];
@@ -2594,12 +2859,13 @@ var Projection = (function () {
         el.dataset.id = x.w.id;
         el.dataset.type = x.w.type;
         /* feu et tirage : tout le widget est un bouton (clic, Entrée, Espace) */
-        if (x.w.type === "feu" || x.w.type === "tirage") { el.setAttribute("role", "button"); el.tabIndex = 0; }
+        if (x.w.type === "feu" || x.w.type === "tirage" || x.w.type === "des" || x.w.type === "chrono") { el.setAttribute("role", "button"); el.tabIndex = 0; }
         /* consigne et mode de travail : modifiables (double-clic, ou Entrée quand le widget a le focus) */
         else if (EDITABLE[x.w.type]) el.tabIndex = 0;
         el.innerHTML = Reglages.apercu(x.w, etat.screen, e, etat.classe, true);
         Reglages.habillerW(el, x.w);
         if (x.w.type === "feu" && etat.feux[x.w.id] != null) majFeu(el, etat.feux[x.w.id]);
+        restaurer(el, x.w);
         grille.appendChild(el);
         nouveaux.push(el);
       }
@@ -2622,6 +2888,8 @@ var Projection = (function () {
     var l = Reglages.resume(w);
     if (w.type === "feu") { var i = etat.feux[w.id] != null ? etat.feux[w.id] : Reglages.feuDepart(w); l = "Feu " + Reglages.FEUX[i].nom.toLowerCase() + NBSP + ": " + Reglages.FEUX[i].texte + ". Appuyer pour changer."; }
     else if (w.type === "tirage") l = "Tirage au sort. Appuyer pour tirer un nom.";
+    else if (w.type === "des") l = Reglages.resume(w) + (etat.des[w.id] ? NBSP + ": " + Reglages.texteDes(etat.des[w.id]) : "") + ". Appuyer pour lancer.";
+    else if (w.type === "chrono") l = "Chronomètre" + ((etat.chronos[w.id] || {}).marche ? ", en marche. Appuyer pour l’arrêter." : ", arrêté. Appuyer pour le démarrer.");
     else if (EDITABLE[w.type]) l += ". Double-clic ou Entrée pour modifier le texte.";
     el.setAttribute("aria-label", l);
   }
@@ -2630,9 +2898,10 @@ var Projection = (function () {
   }
 
   /* ----- actions dans les widgets ----- */
-  function agir(el, act) {
+  function agir(el, act, b, ev) {
     var w = trouverAffiche(el.dataset.id); if (!w) return;
     var r = w.reglages || {};
+    if (agirOutil(el, w, act, b, ev)) return;
     if (act === "widget" && w.type === "feu") {
       var i = etat.feux[w.id] != null ? etat.feux[w.id] : Reglages.feuDepart(w);
       i = (i + 2) % 3;                                   /* vert → orange → rouge → vert */
@@ -2654,6 +2923,123 @@ var Projection = (function () {
     } else if (act === "lire") {
       lireVideo(w, r, el);
     }
+  }
+  /* ----- outils (dés, chronomètre, liste, sondage, points, niveau sonore) : état gardé le temps de la projection, jamais enregistré ----- */
+  function fmtChrono(ms) {
+    var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return (h ? h + ":" + ("0" + m).slice(-2) : m) + ":" + ("0" + x).slice(-2);
+  }
+  function majDes(el, l) {
+    el.querySelector("[data-des]").innerHTML = l.map(Reglages.faceDe).join("");
+    el.querySelector("[data-total]").textContent = Reglages.texteDes(l);
+  }
+  function majChrono(el, ch) {
+    el.querySelector("[data-chrono]").textContent = fmtChrono(ch.ms);
+    var t = el.querySelector("[data-chrono-etat]");
+    if (t) t.textContent = ch.marche ? "En marche" : (ch.ms ? "Arrêté" : "Appuyer pour démarrer");
+    el.classList.toggle("marche", ch.marche);
+  }
+  function majVotes(el, v) {
+    var max = Math.max.apply(null, v.concat([1])), tot = v.reduce(function (a, b) { return a + b; }, 0);
+    Array.prototype.forEach.call(el.querySelectorAll('[data-act="vote"]'), function (b, i) {
+      var n = v[i] || 0;
+      b.querySelector("[data-nb]").textContent = n;
+      /* barre : transform (pas de mise en page), proportionnelle au plus grand nombre */
+      b.querySelector("[data-barre]").style.transform = "scaleX(" + (n / max).toFixed(3) + ")";
+      b.setAttribute("aria-label", (b.querySelector(".nom").textContent || "Choix " + (b.querySelector(".lettre") || {}).textContent) + NBSP + ": " + n + (n > 1 ? " mains levées" : " main levée"));
+    });
+    var t = el.querySelector("[data-total-votes]"); if (t) t.textContent = tot + (tot > 1 ? " réponses" : " réponse");
+  }
+  function majPoints(el, p) { Array.prototype.forEach.call(el.querySelectorAll("[data-pts]"), function (n, i) { n.textContent = p[i] || 0; }); }
+  /* un widget reconstruit (retour à une étape, widget gardé déjà vu) retrouve son état */
+  function restaurer(el, w) {
+    var id = w.id;
+    if (w.type === "des" && etat.des[id]) majDes(el, etat.des[id]);
+    else if (w.type === "chrono" && etat.chronos[id]) majChrono(el, etat.chronos[id]);
+    else if (w.type === "liste" && etat.coches[id]) Array.prototype.forEach.call(el.querySelectorAll('[data-act="coche"]'), function (b) { b.setAttribute("aria-pressed", String(!!etat.coches[id][b.dataset.i])); });
+    else if (w.type === "sondage") majVotes(el, etat.votes[id] || []);
+    else if (w.type === "score" && etat.points[id]) majPoints(el, etat.points[id]);
+  }
+  function agirOutil(el, w, act, b, ev) {
+    var id = w.id;
+    if (act === "widget" && w.type === "des") {
+      var l = [], n = Reglages.nbDes(w);
+      for (var i = 0; i < n; i++) l.push(1 + Math.floor(Math.random() * 6));
+      etat.des[id] = l; majDes(el, l);
+      el.classList.remove("roule"); void el.offsetWidth; el.classList.add("roule");
+      Reglages.ajuster(el); libeller(el, w);
+      annoncer((n > 1 ? "Dés" : "Dé") + NBSP + ": " + Reglages.texteDes(l) + ".");
+    } else if (act === "widget" && w.type === "chrono") {
+      var ch = etat.chronos[id] || (etat.chronos[id] = { ms: 0, marche: false });
+      ch.marche = !ch.marche; majChrono(el, ch); libeller(el, w);
+      annoncer(ch.marche ? "Chronomètre démarré." : "Chronomètre arrêté à " + fmtChrono(ch.ms) + ".");
+    } else if (act === "chrono-zero") {
+      etat.chronos[id] = { ms: 0, marche: false }; majChrono(el, etat.chronos[id]); libeller(el, w);
+      annoncer("Chronomètre remis à zéro.");
+    } else if (act === "coche") {
+      var c = etat.coches[id] || (etat.coches[id] = {}), k = b.dataset.i;
+      c[k] = !c[k]; b.setAttribute("aria-pressed", String(c[k]));
+      annoncer((c[k] ? "Fait" : "À faire") + NBSP + ": " + b.textContent.trim() + ".");
+    } else if (act === "vote") {
+      var v = etat.votes[id] || (etat.votes[id] = []), j = Number(b.dataset.i), d = ev && (ev.shiftKey || ev.type === "contextmenu") ? -1 : 1;
+      v[j] = Math.max(0, (v[j] || 0) + d); majVotes(el, v);
+      annoncer(b.getAttribute("aria-label") + ".");
+    } else if (act === "votes-zero") {
+      etat.votes[id] = []; majVotes(el, []); annoncer("Sondage remis à zéro.");
+    } else if (act === "point") {
+      var p = etat.points[id] || (etat.points[id] = []), q = Number(b.dataset.i);
+      p[q] = Math.max(0, Math.min(999, (p[q] || 0) + Number(b.dataset.d))); majPoints(el, p); Reglages.ajuster(el);
+      annoncer(el.querySelectorAll(".eq .nom")[q].textContent + NBSP + ": " + p[q] + (p[q] > 1 ? " points." : " point."));
+    } else if (act === "points-zero") {
+      etat.points[id] = []; majPoints(el, []); annoncer("Points remis à zéro.");
+    } else if (act === "micro") {
+      micro(w, el);
+    } else return false;
+    return true;
+  }
+  /* niveau sonore : le micro est ouvert seulement sur demande ; on mesure le volume (moyenne quadratique) dans cet
+     ordinateur, sans rien enregistrer ni envoyer. Le texte de la zone change au plus toutes les 0,6 s (pas de clignotement). */
+  function messageSon(el, t) { var m = el.querySelector("[data-msg]"); if (m) { m.textContent = t; m.hidden = !t; } if (t) annoncer(t); }
+  function micro(w, el) {
+    if (micros[w.id]) { couperMicro(w.id); annoncer("Micro coupé."); return; }
+    var md = navigator.mediaDevices, AC = window.AudioContext || window.webkitAudioContext;
+    if (!md || !md.getUserMedia || !AC) { messageSon(el, "Le micro n’est pas disponible ici. Utilise le site en ligne ou un petit serveur local (voir le README)."); return; }
+    micros[w.id] = { attente: true };
+    md.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false }).then(function (flux) {
+      if (!micros[w.id] || !etat.ouvert || !el.isConnected) { flux.getTracks().forEach(function (t) { t.stop(); }); delete micros[w.id]; return; }
+      var ac = new AC(), an = ac.createAnalyser();
+      an.fftSize = 1024; ac.createMediaStreamSource(flux).connect(an);
+      var buf = new Float32Array(an.fftSize), gain = Reglages.sensibilite(w).gain, m = { flux: flux, ac: ac, lvl: 0, zone: "", depuis: 0, raf: 0 };
+      var jauge = el.querySelector("[data-niveau]"), texte = el.querySelector("[data-etat-son]"), b = el.querySelector('[data-act="micro"]');
+      micros[w.id] = m; el.classList.add("ecoute"); messageSon(el, "");
+      if (b) b.textContent = "Couper le micro";
+      (function boucle() {
+        an.getFloatTimeDomainData(buf);
+        var s2 = 0; for (var i = 0; i < buf.length; i++) s2 += buf[i] * buf[i];
+        var v = Math.min(1, Math.sqrt(s2 / buf.length) * gain);
+        m.lvl = v > m.lvl ? m.lvl * .6 + v * .4 : m.lvl * .97 + v * .03;   /* monte vite, redescend doucement */
+        jauge.style.transform = "scaleX(" + m.lvl.toFixed(3) + ")";
+        var z = Reglages.zoneSon(m.lvl), t = Date.now();
+        if (z.id !== m.zone && t - m.depuis > 600) { m.zone = z.id; m.depuis = t; el.dataset.zone = z.id; texte.textContent = z.nom; }
+        m.raf = requestAnimationFrame(boucle);
+      })();
+      annoncer("Micro activé. Rien n’est enregistré.");
+    }, function (er) {
+      delete micros[w.id];
+      messageSon(el, er && er.name === "NotAllowedError" ? "Micro refusé. Autorise-le dans le navigateur pour utiliser la jauge." : "Aucun micro trouvé.");
+    });
+  }
+  function couperMicro(id) {
+    var m = micros[id]; delete micros[id];
+    if (!m) return;
+    if (m.raf) cancelAnimationFrame(m.raf);
+    if (m.flux) m.flux.getTracks().forEach(function (t) { t.stop(); });
+    try { if (m.ac) m.ac.close(); } catch (e) {}
+    var el = grille.querySelector('[data-id="' + id + '"]'); if (!el) return;
+    el.classList.remove("ecoute"); delete el.dataset.zone;
+    var j = el.querySelector("[data-niveau]"); if (j) j.style.transform = "";
+    var t = el.querySelector("[data-etat-son]"); if (t) t.textContent = "Micro coupé";
+    var b = el.querySelector('[data-act="micro"]'); if (b) b.textContent = "Activer le micro";
   }
   /* sans répétition : on tire parmi ceux qui ne sont pas encore passés ; quand tout le monde est passé, on recommence */
   function tirer(w, r, el) {
@@ -2680,7 +3066,7 @@ var Projection = (function () {
     if (ed) { terminer(ed.dataset.ed === "valider", true); return; }
     if (el.classList.contains("edition")) return;
     var b = e.target.closest("[data-act]");
-    if (b) agir(el, b.dataset.act);
+    if (b) agir(el, b.dataset.act, b, e);
     else if (el.getAttribute("role") === "button") agir(el, "widget");
   });
   grille.addEventListener("keydown", function (e) {
@@ -2693,6 +3079,12 @@ var Projection = (function () {
     if (!e.target.classList.contains("w")) return;
     if ((e.key === "Enter" || e.key === " ") && e.target.getAttribute("role") === "button") { e.preventDefault(); agir(e.target, "widget"); }
     else if (e.key === "Enter" && EDITABLE[e.target.dataset.type]) { e.preventDefault(); editer(e.target); }
+  });
+  /* sondage : clic droit = retirer une main levée (comme Maj + clic) */
+  grille.addEventListener("contextmenu", function (e) {
+    var b = e.target.closest('[data-act="vote"]'), el = b && b.closest(".w");
+    if (!el) return;
+    e.preventDefault(); agir(el, "vote", b, e);
   });
   grille.addEventListener("dblclick", function (e) {
     var el = e.target.closest(".w");
@@ -2769,6 +3161,12 @@ var Projection = (function () {
   function tictac() {
     var maintenant = Date.now(), dt = maintenant - dernier;
     dernier = maintenant;
+    /* chronomètres : indépendants du déroulé (démarrés et arrêtés dans le widget) */
+    Object.keys(etat.chronos).forEach(function (id) {
+      var ch = etat.chronos[id]; if (!ch.marche) return;
+      ch.ms += dt;
+      var el = grille.querySelector('[data-id="' + id + '"] [data-chrono]'); if (el) el.textContent = fmtChrono(ch.ms);
+    });
     if (etat.marche) {
       etat.ecoule += dt;
       affiches().forEach(function (x) {
