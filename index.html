@@ -181,6 +181,19 @@ legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
 .bar input[type=number]{font-size:18px;width:90px;background:var(--surface);border:1.5px solid var(--line-ctl);border-radius:10px;padding:8px 10px;min-height:44px}
 .bar select{border-radius:10px}
 .bar .groupe{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+/* « + Ajouter un widget » : menu déroulant posé par-dessus la scène, 4 familles en colonnes */
+.ajout{position:relative}
+.ajout summary{list-style:none;display:inline-flex;align-items:center;font-size:16px;min-height:44px;padding:6px 18px;border-radius:999px;border:1.5px solid var(--accent);cursor:pointer;user-select:none}
+.ajout summary::-webkit-details-marker{display:none}
+.ajout summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ajout[open] summary{filter:brightness(1.08)}
+.familles{position:absolute;z-index:20;top:calc(100% + 8px);left:0;display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:4px 18px;
+  width:max-content;max-width:min(92vw,820px);padding:16px 18px 18px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-panel);box-shadow:var(--shadow)}
+.famille{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.famille h4{font-family:var(--num);font-weight:600;font-size:16px;color:var(--ink-2);margin:0 0 2px;padding-left:4px}
+.famille button{text-align:left;border-color:transparent;background:transparent;padding:6px 12px}
+.famille button:hover{background:var(--surface-2)}
+@media (max-width:700px){.familles{grid-template-columns:repeat(2,minmax(130px,1fr));max-width:calc(100vw - 40px)}}
 .vignette{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;max-width:240px}
 .vignette img{width:56px;height:34px;object-fit:cover;border-radius:999px;display:block;flex:none}
 .vignette span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -196,7 +209,10 @@ label.file input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidde
 .etapes button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 .etapes small{font-family:var(--num);font-size:16px;opacity:.85;margin-left:6px}
 .work{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start;margin-top:12px}
-@media (max-width:1000px){.work{grid-template-columns:minmax(0,1fr)}}
+/* le panneau reste à côté de la scène, et visible quand on défile */
+.work .panel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}
+@media (max-width:1000px){.work{grid-template-columns:minmax(0,1fr) 280px}}
+@media (max-width:760px){.work{grid-template-columns:minmax(0,1fr)}.work .panel{position:static;max-height:none}}
 
 /* écran projeté : 16:9, grille 12 × 8 ; les tailles suivent la largeur de l'écran (unités cqw) */
 .stage{position:relative;aspect-ratio:16/9;width:100%;border-radius:12px;overflow:hidden;container-type:inline-size;isolation:isolate;
@@ -401,7 +417,7 @@ body.fige .fond[data-fond="anime"]::before,body.fige .fond[data-fond="anime"]::a
 .panel h3:focus{outline:none}
 .panel .sub{color:var(--ink-2);margin:-6px 0 0}
 .panel .row button{flex:1 1 auto}
-.panel fieldset{border:none;border-top:1px solid var(--line);margin:0;padding:10px 0 0;display:flex;flex-direction:column;gap:8px}
+.panel fieldset{border:none;border-top:1px solid var(--line);margin:0;padding:10px 0 0;display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .panel legend{padding:0;color:var(--ink-2);font-size:16px}
 .panel .liste-w{display:flex;flex-direction:column;gap:6px}
 .panel .liste-w button{text-align:left;border-radius:12px;width:100%}
@@ -464,10 +480,10 @@ body[data-vue="projection"] header,body[data-vue="projection"] footer,body[data-
    Étapes passées pleines, étape en cours remplie au fil du temps (minuté) ou pleine (pas à pas). */
 .repere{position:absolute;z-index:8;left:1.2cqw;bottom:1.2cqw;display:flex;gap:.45cqw;align-items:center;padding:.55cqw .7cqw;border-radius:999px;pointer-events:none;
   background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(0,0,0,.14)}
-.repere span{width:2.6cqw;height:max(5px,.42cqw);border-radius:999px;background:color-mix(in srgb,var(--ink) 18%,transparent);overflow:hidden;display:block}
+.repere span{width:2.6cqw;height:max(6px,.5cqw);border-radius:999px;background:color-mix(in srgb,var(--ink) 22%,transparent);overflow:hidden;display:block}
 .repere i{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit}
 .repere .fait i{width:100%}
-.repere .cur{width:4.2cqw}
+.repere .cur{width:4.6cqw;background:color-mix(in srgb,var(--accent) 30%,transparent);box-shadow:inset 0 0 0 1.5px var(--accent)}
 .repere.fin i{background:var(--ink-2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.pastille{transition:none}}
@@ -504,7 +520,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       <h3 id="aide-h-reglages">Régler un screen</h3>
       <ul>
         <li>Une étape, c’est un écran. La rangée d’étapes est sous les menus. « + Étape » en ajoute une.</li>
-        <li><strong>Widgets</strong> : ajoute un widget. Choisis l’aspect des widgets de l’étape : opaque, verre, flou ou transparent.</li>
+        <li><strong>Widgets</strong> : « + Ajouter un widget » ouvre la liste, rangée en quatre familles (Afficher, Temps, Classe, Ambiance). Choisis aussi l’aspect des widgets de l’étape : opaque, verre, flou ou transparent.</li>
         <li>Clique sur un widget pour le choisir. Glisse-le pour le déplacer. Tire son coin pour l’agrandir.</li>
         <li>Le panneau règle aussi la couleur et la taille du texte. Sous la couleur, il dit si le texte est lisible. « Auto » garde le réglage habituel.</li>
         <li>Si le texte ne tient pas, le widget est encadré en pointillé (« Texte trop long »). Agrandis le widget ou raccourcis le texte.</li>
@@ -513,7 +529,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li><strong>Déroulé</strong> : le titre, minuté ou pas à pas, le nom et la durée des étapes.</li>
         <li><strong>Élèves</strong> : les présents du jour, prénoms ou initiales au beamer.</li>
         <li>Au clavier : <kbd>Tab</kbd> choisit un widget, les flèches le déplacent, <kbd>Maj</kbd> + flèches l’agrandissent, <kbd>Suppr</kbd> le retire, <kbd>Échap</kbd> le désélectionne.</li>
-        <li>Un widget retiré par erreur : « Annuler le retrait » (en haut, quelques secondes) ou <kbd>Cmd</kbd> + <kbd>Z</kbd> le remet.</li>
+        <li>Un widget retiré par erreur : « Annuler le retrait » (en haut, quelques secondes) ou <kbd>Cmd</kbd> + <kbd>Z</kbd> le remet.</li>
       </ul>
     </section>
     <section id="aide-projection" aria-labelledby="aide-h-projection">
@@ -1839,6 +1855,12 @@ var Reglages = (function () {
   var C = Commun, esc = C.esc, NBSP = C.NBSP, guil = C.guil, pluriel = C.pluriel, sauver = C.sauver;
   var $ = function (id) { return document.getElementById(id); };
   var COL = Donnees.COLONNES, LIG = Donnees.LIGNES;
+  /* familles du menu « + Ajouter un widget » : chaque type une seule fois */
+  var FAMILLES = [
+    { id: "afficher", nom: "Afficher", types: ["consigne", "mode", "image", "pdf", "video", "autocollant"] },
+    { id: "temps", nom: "Temps", types: ["minuteur", "chrono", "horloge"] },
+    { id: "classe", nom: "Classe", types: ["groupes", "tirage", "des", "score", "sondage", "liste"] },
+    { id: "ambiance", nom: "Ambiance", types: ["feu", "son", "planche"] }];
   var NOMS = { consigne: "Consigne", minuteur: "Minuteur", horloge: "Horloge", mode: "Mode de travail", feu: "Feu", groupes: "Groupes",
     tirage: "Tirage au sort", autocollant: "Autocollant", planche: "Planche de dessin", video: "Vidéo",
     des: "Dés", chrono: "Chronomètre", liste: "Liste à cocher", sondage: "Sondage", image: "Image", score: "Points", son: "Niveau sonore", pdf: "PDF" };
@@ -2841,9 +2863,14 @@ var Reglages = (function () {
   function rendreOnglet() {
     var e = etape(), s = etat.screen, h = "";
     if (etat.onglet === "widgets") {
-      h = '<span class="lbl">Ajouter' + NBSP + ":</span><span class=\"groupe\">" + Object.keys(NOMS).map(function (k) {
-        return '<button type="button" data-ajouter="' + k + '">' + NOMS[k] + "</button>";
-      }).join("") + '</span><span class="sep"></span><span class="lbl">Aspect des widgets de l’étape' + NBSP + ":</span><span class=\"groupe\">" +
+      /* ajouter : un seul bouton, qui ouvre les 18 widgets rangés en 4 familles (la scène reste visible dès le premier écran) */
+      h = '<details class="ajout" id="ajout"' + (etat.ajoutOuvert ? " open" : "") + '><summary class="primary">+ Ajouter un widget</summary><div class="familles">' +
+        FAMILLES.map(function (f) {
+          return '<div class="famille" role="group" aria-labelledby="fam-' + f.id + '"><h4 id="fam-' + f.id + '">' + f.nom + "</h4>" + f.types.map(function (k) {
+            return '<button type="button" data-ajouter="' + k + '">' + NOMS[k] + "</button>";
+          }).join("") + "</div>";
+        }).join("") + "</div></details>" +
+        '<span class="sep"></span><span class="lbl" id="lbl-aspect">Aspect de l’étape' + NBSP + ":</span><span class=\"groupe\" role=\"group\" aria-labelledby=\"lbl-aspect\">" +
         STYLES.map(function (x) { return '<button type="button" data-style="' + x.id + '" aria-pressed="' + (e.style === x.id) + '">' + x.nom + "</button>"; }).join("") + "</span>";
       if (e.style === "opaque") {
         h += '<span class="lbl">Couleur' + NBSP + ":</span><span class=\"groupe\">" + COULEURS.map(function (x) {
@@ -2899,7 +2926,7 @@ var Reglages = (function () {
   onglet.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     var s = etat.screen, en = etape(), n = s.etapes.length, o = b.dataset.o;
-    if (b.dataset.ajouter) { ajouter(b.dataset.ajouter); return; }
+    if (b.dataset.ajouter) { etat.ajoutOuvert = false; var d = $("ajout"); if (d) d.open = false; ajouter(b.dataset.ajouter); return; }
     if (b.dataset.style) { en.style = b.dataset.style; sauver(); rendreScene(); apresOnglet('[data-style="' + en.style + '"]'); return; }
     if (b.dataset.couleur) { en.couleur = b.dataset.couleur; sauver(); rendreScene(); apresOnglet('[data-couleur="' + en.couleur + '"]'); return; }
     if (b.dataset.fond) { en.fond = b.dataset.fond; sauver(); rendreScene(); apresOnglet('[data-fond="' + en.fond + '"]'); return; }
@@ -3007,6 +3034,14 @@ var Reglages = (function () {
       rendreScene();
     }
   });
+  /* menu d'ajout : Échap le ferme (focus rendu au bouton), un clic ailleurs aussi ; son état survit au rendu de la barre */
+  onglet.addEventListener("toggle", function (e) { if (e.target.id === "ajout") etat.ajoutOuvert = e.target.open; }, true);
+  document.addEventListener("keydown", function (e) {
+    var d = $("ajout");
+    if (e.key !== "Escape" || !d || !d.open || document.body.dataset.vue !== "reglages") return;
+    e.preventDefault(); e.stopImmediatePropagation(); d.open = false; d.querySelector("summary").focus();
+  }, true);
+  document.addEventListener("pointerdown", function (e) { var d = $("ajout"); if (d && d.open && !d.contains(e.target)) d.open = false; });
   var menu = document.querySelector("#reglages .menu");
   menu.addEventListener("click", function (e) { var b = e.target.closest("[data-onglet]"); if (b) choisirOnglet(b.dataset.onglet, false); });
   menu.addEventListener("keydown", function (e) {
