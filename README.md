@@ -67,7 +67,7 @@ Le fichier contient les prénoms des élèves : gardez-le sur votre ordinateur
 
 ## Polices et images
 
-Les polices Atkinson Hyperlegible et Lexend sont fournies dans `fonts/` : aucune requête vers Google ni vers un autre service. Les autocollants de `stickers/` ont été composés par Pauline Lentes sur Canva ; la licence des éléments Canva n’a pas été vérifiée.
+Les polices Atkinson Hyperlegible et Lexend sont fournies dans `fonts/` : aucune requête vers Google ni vers un autre service. Les autocollants de `stickers/` ont été créés par Pauline Lentes avec Claude (IA d’Anthropic).
 
 ## Licence
 
