@@ -41,6 +41,13 @@ await withChrome(async (p) => {
   T.ok("fond animé : animation en marche", (await p.ev(`${anim}.animationName`)) === "derive1" && (await p.ev(`${anim}.animationPlayState`)) === "running");
   await p.click('[data-o="figer"]'); await sleep(100);
   T.ok("« Figer l’animation » : arrêtée, bouton pressé, préférence mémorisée", (await p.ev(`${anim}.animationPlayState`)) === "paused" && (await p.ev(`document.querySelector('[data-o="figer"]').getAttribute("aria-pressed")`)) === "true" && (await p.ev(`localStorage.getItem("pl-screen-fond-fige")`)) === "1");
+  // photos proposées (fichiers du dépôt)
+  await p.click('[data-etape="0"]'); await p.click("#onglet-fond"); await sleep(150);
+  T.ok("trois photos proposées, vignettes chargées", await p.ev(`(async()=>{const v=[...document.querySelectorAll('.vignette[data-fond^="photo:"] img')];await Promise.all(v.map(i=>i.decode()));return v.length===3&&v.every(i=>i.naturalWidth>0)})()`));
+  await p.click('.vignette[data-fond="photo:lac"]'); await sleep(450);
+  T.ok("photo « Lac de montagne » : fond photo:lac, image du dépôt, texte clair", (await p.ev(`${etapes}[0].fond`)) === "photo:lac" && (await p.ev(fondR)) === "image" && (await p.ev(`document.getElementById("fond").style.backgroundImage`)) === 'url("fonds/lac.jpg")' && (await p.ev(`document.getElementById("scene").dataset.ton`)) === "img-sombre");
+  T.ok("photo : vignette pressée, image chargeable", (await p.ev(`document.querySelector('.vignette[data-fond="photo:lac"]').getAttribute("aria-pressed")`)) === "true" && (await p.ev(`fetch("fonds/lac.jpg").then(r=>r.ok)`)));
+  T.ok("format : fond photo:<id> accepté à la lecture, valeur invalide → sable", (await p.ev(`(()=>{const D=${D};const d=D.charger();const e=d.classes[0].screens[0].etapes;e[1].fond="photo:inconnue";e[2]&&(e[2].fond="photo:../x");D.enregistrer(d);const r=D.charger().classes[0].screens[0].etapes;return r[1].fond+","+(r[2]?r[2].fond:"sable")})()`)) === "photo:inconnue,sable");
   // import d'une image sombre, grande : réduite à 2560 px, JPEG, texte clair
   await p.click('[data-etape="0"]'); await p.click("#onglet-fond"); await sleep(150);
   T.ok("bouton « Importer une image » (champ de fichier au clavier)", await p.ev(`!!document.querySelector('label.file input#f-image')`));
@@ -58,7 +65,7 @@ await withChrome(async (p) => {
   await p.ev(importer("#f3efe0", 800, 600, "Papier.png")); await sleep(1200);
   l = await p.ev(base);
   T.ok("image claire → texte foncé (ton img-clair)", l.length === 2 && l[1].ton === "" && (await p.ev(`document.getElementById("scene").dataset.ton`)) === "img-clair");
-  T.ok("bibliothèque commune : 2 vignettes", (await p.ev(`document.querySelectorAll("#onglet .vignette").length`)) === 2);
+  T.ok("bibliothèque commune : 2 vignettes", (await p.ev(`document.querySelectorAll('#onglet .vignette[data-fond^="img:"]').length`)) === 2);
   // mauvais format
   await p.ev(importer("#000", 10, 10, "notes.txt", "text/plain")); await sleep(300);
   T.ok("fichier qui n’est pas une image : message, rien d’importé", ((await p.text("#statut-reglages")) || "").includes("Format non pris en charge") && (await p.ev(base)).length === 2);

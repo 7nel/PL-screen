@@ -20,13 +20,14 @@ En projection : flèches ou télécommande pour changer d’étape, Échap pou
 - **Groupes** et **tirage au sort** : avec les élèves présents du jour (prénoms ou initiales). « Nouveaux groupes » mélange à nouveau. Le tirage ne répète personne avant que tout le monde soit passé.
 - **Planche de dessin** : on dessine au doigt ou à la souris. Le dessin n’est pas enregistré.
 - **Fond animé** : il bouge très lentement. Le bouton « Figer » (onglet Fond, ou pastille en projection) l’arrête. Il ne bouge pas si l’ordinateur demande de réduire les animations.
+- **Photos proposées** : trois photos de Pauline (lac de montagne, cactus en fleur, route droite) dans l’onglet Fond, fournies avec l’outil (dossier `fonds/`, réduites, sans métadonnées).
 - **Images de fond** : « Importer une image » dans l’onglet Fond. L’image est réduite et gardée dans ce navigateur, pour tous les screens et toutes les classes. Sur une image, préférez l’aspect Opaque ou Verre : le texte reste lisible.
-- **Vidéo** : collez un lien YouTube dans les réglages. En projection, la vidéo se charge seulement quand vous appuyez sur « Lire la vidéo ». Il faut internet et le site en ligne ou un petit serveur local.
+- **Vidéo** : collez un lien YouTube dans les réglages. En projection, « Lire la vidéo » affiche le lecteur ; appuyez ensuite sur sa touche Lecture (pas de lecture automatique : certains navigateurs bloquaient la publicité). Si une publicité ou la vidéo bloque quand même, « Ouvrir sur YouTube » l’ouvre dans un onglet. Les publicités viennent de YouTube : l’outil ne peut pas les retirer. Il faut internet et le site en ligne ou un petit serveur local.
 - **Apparence** : le bouton à côté de « Aide » passe d’automatique (comme l’ordinateur) à clair, puis à sombre. Le choix est gardé dans ce navigateur.
 
 ## Utiliser l’application
 
-**En local** : ouvrez `index.html` dans un navigateur (double-clic). Gardez les dossiers `fonts/` et `stickers/` à côté du fichier.
+**En local** : ouvrez `index.html` dans un navigateur (double-clic). Gardez les dossiers `fonts/`, `stickers/` et `fonds/` à côté du fichier.
 
 **Avec un petit serveur local** (nécessaire pour le mode hors ligne et pour les vidéos YouTube) : dans le dossier, lancez `python3 -m http.server 8000`, puis ouvrez `http://localhost:8000`.
 
@@ -68,7 +69,7 @@ Le fichier contient les prénoms des élèves : gardez-le sur votre ordinateur
 
 ## Polices et images
 
-Les polices Atkinson Hyperlegible et Lexend sont fournies dans `fonts/` : aucune requête vers Google ni vers un autre service. Les autocollants de `stickers/` ont été créés par Pauline Lentes avec Claude (IA d’Anthropic).
+Les polices Atkinson Hyperlegible et Lexend sont fournies dans `fonts/` : aucune requête vers Google ni vers un autre service. Les autocollants de `stickers/` (dont la série « Examen », `s12` à `s23`) ont été créés par Pauline Lentes avec Claude (IA d’Anthropic). Les photos de `fonds/` sont de Pauline Lentes.
 
 ## Licence
 

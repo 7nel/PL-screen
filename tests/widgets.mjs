@@ -55,7 +55,7 @@ await withChrome(async (p) => {
   T.ok("mode : bouton « Silence » → texte et champ mis à jour", (await p.ev(`${W1("mode")}.querySelector(".big").textContent`)) === "Silence" && (await p.ev(`document.getElementById("p-texte").value`)) === "Silence" && (await p.ev(`document.querySelector('[data-mode="Silence"]').getAttribute("aria-pressed")`)) === "true");
 
   await p.ev(choisir("autocollant")); await sleep(100);
-  T.ok("autocollant : 11 images au choix", (await p.ev(`document.querySelectorAll("#panneau [data-image]").length`)) === 11);
+  T.ok("autocollant : 23 images au choix", (await p.ev(`document.querySelectorAll("#panneau [data-image]").length`)) === 23);
   await p.click('[data-image="s03"]'); await sleep(50);
   T.ok("autocollant : s03 choisi, texte alternatif", (await p.ev(`${W1("autocollant")}.querySelector("img").getAttribute("src")`)) === "stickers/s03.png" && (await p.ev(`${W1("autocollant")}.querySelector("img").alt`)) === "On ne lâche rien");
 
@@ -161,6 +161,8 @@ await withChrome(async (p) => {
   await p.click('#grille-p [data-act="lire"]'); await sleep(100);
   const src = await p.ev(`document.querySelector("#grille-p iframe")?.dataset.src`);
   T.ok("vidéo : iframe youtube-nocookie, rel=0, après le clic seulement", (src || "").startsWith("https://www.youtube-nocookie.com/embed/" + VID + "?") && src.includes("rel=0") && !src.includes("loop"), src);
+  T.ok("vidéo : pas de lecture automatique (on appuie sur Lecture dans le lecteur)", !(src || "").includes("autoplay"), src);
+  T.ok("vidéo : lien de secours « Ouvrir sur YouTube », nouvel onglet", await p.ev(`(()=>{const a=document.querySelector("#grille-p .act.yt");return !!a&&a.href==="https://www.youtube.com/watch?v=${VID}"&&a.target==="_blank"&&/noopener/.test(a.rel)})()`));
   T.ok("vidéo : iframe avec titre et referrerpolicy", (await p.ev(`(()=>{const f=document.querySelector("#grille-p iframe");return f.title.includes("Le cycle de l’eau")&&f.getAttribute("referrerpolicy")==="strict-origin-when-cross-origin"})()`)));
   await p.ev(`document.querySelector("#grille-p iframe").dataset.marque="1"`);
   await p.right(); await sleep(200);
