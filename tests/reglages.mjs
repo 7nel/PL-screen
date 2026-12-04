@@ -101,7 +101,7 @@ await withChrome(async (p) => {
   await p.ev(`document.querySelector('[data-r="ajouter-etape"]').click()`); await sleep(400);
   T.ok("+ Étape : insérée après l’étape réglée, champ nom en focus", (await p.ev(lire("s.etapes.length"))) === 4 && (await p.ev(`document.activeElement.id`)) === "d-etape" && (await p.ev(`document.querySelector('[data-etape="1"]').getAttribute("aria-pressed")`)) === "true");
   await p.ev(`document.querySelector('[data-o="avant"]').click()`); await sleep(400);
-  T.ok("↑ Avant : la nouvelle étape devient la 1re", (await p.ev(lire("s.etapes[0].nom"))) === "Étape 4");
+  T.ok("← Avant : la nouvelle étape devient la 1re", (await p.ev(lire("s.etapes[0].nom"))) === "Étape 4");
   await p.ev(`document.querySelector('[data-o="dupliquer-etape"]').click()`); await sleep(400);
   T.ok("Dupliquer l’étape", (await p.ev(lire("s.etapes.length+':'+s.etapes[1].nom"))) === "5:Étape 4 (copie)");
   await p.ev(`document.querySelector('[data-o="retirer-etape"]').click()`); await p.ev(`document.querySelector('[data-o="retirer-etape"]').click()`); await sleep(400);

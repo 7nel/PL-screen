@@ -181,6 +181,13 @@ legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
 .bar input[type=number]{font-size:18px;width:90px;background:var(--surface);border:1.5px solid var(--line-ctl);border-radius:10px;padding:8px 10px;min-height:44px}
 .bar select{border-radius:10px}
 .bar .groupe{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+/* menu Déroulé : une ligne pour le screen, une pour l'étape */
+.bar .ligne{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.bar .ligne+.ligne{border-top:1px solid var(--line);padding-top:10px}
+.bar .lg{font-family:var(--num);font-weight:600;font-size:16px;padding-right:6px}
+.bar .ligne input[type=text]{width:220px}
+.bar .duree{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+@media (max-width:640px){.bar .lg{width:100%}}
 /* « + Ajouter un widget » : menu déroulant posé par-dessus la scène, 4 familles en colonnes */
 .ajout{position:relative}
 .ajout summary{list-style:none;display:inline-flex;align-items:center;font-size:16px;min-height:44px;padding:6px 18px;border-radius:999px;border:1.5px solid var(--accent);cursor:pointer;user-select:none}
@@ -526,7 +533,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li>Si le texte ne tient pas, le widget est encadré en pointillé (« Texte trop long »). Agrandis le widget ou raccourcis le texte.</li>
         <li>Le panneau de droite règle le contenu du widget choisi. « Garder sur toutes les étapes » le laisse à l’écran d’une étape à l’autre.</li>
         <li><strong>Fond</strong> : une couleur, le fond animé ou une image importée.</li>
-        <li><strong>Déroulé</strong> : le titre, minuté ou pas à pas, le nom et la durée des étapes.</li>
+        <li><strong>Déroulé</strong> : une ligne pour le screen (titre, minuté ou pas à pas, repère des étapes, modèle), une ligne pour l’étape réglée (nom, durée, place, dupliquer, retirer).</li>
         <li><strong>Élèves</strong> : les présents du jour, prénoms ou initiales au beamer.</li>
         <li>Au clavier : <kbd>Tab</kbd> choisit un widget, les flèches le déplacent, <kbd>Maj</kbd> + flèches l’agrandissent, <kbd>Suppr</kbd> le retire, <kbd>Échap</kbd> le désélectionne.</li>
         <li>Un widget retiré par erreur : « Annuler le retrait » (en haut, quelques secondes) ou <kbd>Cmd</kbd> + <kbd>Z</kbd> le remet.</li>
@@ -2899,17 +2906,19 @@ var Reglages = (function () {
         '<span class="sep"></span><button type="button" data-o="fond-partout">Appliquer à toutes les étapes</button>' +
         (idCourant || photo(e.fond) ? '<span class="note">Sur une image, le contraste du texte n’est garanti qu’avec l’aspect Opaque ou Verre.</span>' : "");
     } else if (etat.onglet === "deroule") {
-      h = '<label class="lbl" for="d-titre">Titre</label><input type="text" id="d-titre" maxlength="80" value="' + esc(s.titre) + '">' +
+      /* deux lignes : ce qui vaut pour tout le screen, puis l'étape réglée (le même ordre que la rangée d'étapes, de gauche à droite) */
+      h = '<div class="ligne" role="group" aria-labelledby="lg-screen"><span class="lg" id="lg-screen">Screen</span>' +
+        '<label class="lbl" for="d-titre">Titre</label><input type="text" id="d-titre" maxlength="80" value="' + esc(s.titre) + '">' +
         '<label class="lbl" for="d-mode">Déroulé</label><select id="d-mode"><option value="minute"' + (s.minute ? " selected" : "") + '>Minuté (passage automatique)</option><option value="pas"' + (s.minute ? "" : " selected") + ">Pas à pas</option></select>" +
-        '<span class="sep"></span><span class="lbl">Étape ' + (etat.cur + 1) + NBSP + ":</span>" +
-        '<input type="text" id="d-etape" aria-label="Nom de l’étape" maxlength="80" value="' + esc(e.nom) + '">' +
-        (s.minute ? '<input type="number" id="d-duree" aria-label="Durée de l’étape en minutes" min="1" max="180" value="' + Math.max(1, Math.round(e.duree / 60)) + '"><span class="note">min</span>' : "") +
-        '<button type="button" data-o="avant"' + (etat.cur === 0 ? " disabled" : "") + '>↑ Avant</button>' +
-        '<button type="button" data-o="apres"' + (etat.cur === s.etapes.length - 1 ? " disabled" : "") + ">↓ Après</button>" +
+        '<label class="chk"><input type="checkbox" id="d-repere"' + (C.lirePref("pl-screen-repere", "1") !== "0" ? " checked" : "") + '> Repère des étapes en projection</label>' +
+        '<button type="button" data-o="modele">Enregistrer comme modèle</button></div>' +
+        '<div class="ligne" role="group" aria-labelledby="lg-etape"><span class="lg" id="lg-etape">Étape ' + (etat.cur + 1) + " sur " + s.etapes.length + "</span>" +
+        '<label class="lbl" for="d-etape">Nom</label><input type="text" id="d-etape" maxlength="80" value="' + esc(e.nom) + '">' +
+        (s.minute ? '<span class="duree"><label class="lbl" for="d-duree">Durée</label><input type="number" id="d-duree" aria-describedby="d-min" min="1" max="180" value="' + Math.max(1, Math.round(e.duree / 60)) + '"><span class="lbl" id="d-min">min</span></span>' : "") +
+        '<span class="groupe"><button type="button" data-o="avant" aria-label="Déplacer l’étape avant"' + (etat.cur === 0 ? " disabled" : "") + '>← Avant</button>' +
+        '<button type="button" data-o="apres" aria-label="Déplacer l’étape après"' + (etat.cur === s.etapes.length - 1 ? " disabled" : "") + ">Après →</button></span>" +
         '<button type="button" data-o="dupliquer-etape">Dupliquer l’étape</button>' +
-        (s.etapes.length > 1 ? '<button type="button" class="danger" data-o="retirer-etape">' + (etat.arme === "retirer-etape" ? "Confirmer" + NBSP + ": retirer l’étape" : "Retirer l’étape") + "</button>" : "") +
-        '<span class="sep"></span><button type="button" data-o="modele">Enregistrer comme modèle</button>' +
-        '<label class="chk"><input type="checkbox" id="d-repere"' + (C.lirePref("pl-screen-repere", "1") !== "0" ? " checked" : "") + '> Repère des étapes en projection</label>';
+        (s.etapes.length > 1 ? '<button type="button" class="danger" data-o="retirer-etape">' + (etat.arme === "retirer-etape" ? "Confirmer" + NBSP + ": retirer l’étape" : "Retirer l’étape") + "</button>" : "") + "</div>";
     } else {
       var pr = presentsClasse(), el = etat.classe.eleves;
       h = '<span class="lbl">Présents aujourd’hui' + NBSP + ":</span>" + (el.length ? el.map(function (n, i) {
