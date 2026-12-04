@@ -153,6 +153,16 @@ label.f{display:flex;flex-direction:column;gap:4px;color:var(--ink-2);font-size:
 .models .m{display:flex;flex-direction:column;gap:4px}
 .models .m > button:first-child{border-radius:12px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;flex:1}
 .models small{font-size:16px;color:var(--ink-2)}
+/* vignette d'un modèle : 16:9, fond de la 1re étape, widgets en blocs (teintes du socle, comme les fonds de la scène) */
+.vign{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;margin-bottom:6px;background:var(--bg) center/cover;box-shadow:inset 0 0 0 1px var(--line)}
+.vign[data-fond="sauge"],.teinte[data-teinte="sauge"]{background-color:color-mix(in srgb,var(--accent) 28%,var(--bg))}
+.vign[data-fond="chaud"],.teinte[data-teinte="chaud"]{background-color:var(--warn-soft)}
+.vign[data-fond="pierre"],.vign[data-fond="img"],.teinte[data-teinte="pierre"]{background-color:var(--surface-2)}
+.vign[data-fond="profond"],.teinte[data-teinte="profond"]{background-color:var(--deep)}
+.vign[data-fond="anime"],.teinte[data-teinte="anime"]{background-color:color-mix(in srgb,var(--accent) 14%,var(--bg))}
+.teinte{display:inline-block;width:18px;height:18px;border-radius:50%;background-color:var(--bg);box-shadow:0 0 0 1.5px var(--line-ctl);vertical-align:-3px;margin-right:6px}
+.vign i{position:absolute;box-sizing:border-box;border:2px solid transparent;background-clip:padding-box;background-color:var(--surface);border-radius:5px;box-shadow:inset 0 0 0 1px var(--line-strong)}
+.vign[data-fond="profond"] i,.vign[data-fond="photo"] i{background-color:color-mix(in srgb,var(--surface) 82%,transparent)}
 .models button:hover small{color:var(--ink)}
 fieldset{border:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
 legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
@@ -425,7 +435,8 @@ body.fige .fond[data-fond="anime"]::before,body.fige .fond[data-fond="anime"]::a
 .panel .sub{color:var(--ink-2);margin:-6px 0 0}
 .panel .row button{flex:1 1 auto}
 .panel fieldset{border:none;border-top:1px solid var(--line);margin:0;padding:10px 0 0;display:flex;flex-direction:column;gap:8px;align-items:stretch}
-.panel legend{padding:0;color:var(--ink-2);font-size:16px}
+.panel legend{padding:0;color:var(--ink);font-family:var(--num);font-weight:600;font-size:16px;margin-bottom:2px}
+.panel .chk{padding-left:0;align-self:flex-start}
 .panel .liste-w{display:flex;flex-direction:column;gap:6px}
 .panel .liste-w button{text-align:left;border-radius:12px;width:100%}
 .panel select{border-radius:10px;width:100%}
@@ -983,7 +994,7 @@ var MODELES_FOURNIS = (function () {
         E("Bilan", 300, "anime", "verre", [W("consigne", 0, 0, 8, 4, { titre: "Ce que je retiens", lignes: ["Une chose apprise."] }), W("autocollant", 8, 4, 3, 3, { image: "s04" })])] } },
     { id: "groupes", nom: "Travail en groupes", description: "Groupes, minuteur, mise en commun",
       screen: { titre: "Travail en groupes", minute: true, gardes: [], etapes: [
-        E("En groupes", 900, "sable", "opaque", [W("consigne", 0, 0, 6, 4, { titre: "En groupe", lignes: ["Lisez la situation.", "Répondez ensemble."] }), W("groupes", 6, 0, 6, 4), W("minuteur", 0, 4, 6, 4, { source: "etape" }), W("mode", 6, 4, 6, 2, { texte: "En groupe" })]),
+        E("En groupes", 900, "sable", "opaque", [W("consigne", 0, 0, 6, 4, { titre: "La situation", lignes: ["Lisez la situation.", "Répondez ensemble."] }), W("groupes", 6, 0, 6, 4), W("minuteur", 0, 4, 6, 4, { source: "etape" }), W("mode", 6, 4, 6, 4, { texte: "En groupe" })]),
         E("Mise en commun", 600, "profond", "verre", [W("consigne", 0, 0, 8, 4, { titre: "On partage", lignes: ["Une idée par groupe."] }), W("feu", 8, 0, 4, 4), W("tirage", 0, 4, 5, 4)])] } },
     { id: "appui", nom: "Accueil · activité · bilan", description: "Pas à pas, horloge gardée",
       screen: { titre: "Groupe d’appui", minute: false, gardes: [W("horloge", 9, 0, 3, 2)], etapes: [
@@ -1610,14 +1621,24 @@ var Accueil = (function () {
     return h + "</li>";
   }
 
+  /* vignette d'un modèle : fond et place des widgets de la 1re étape (plan schématique, le texte serait illisible à cette taille) */
+  function vignette(sc) {
+    var e = sc && sc.etapes && sc.etapes[0]; if (!e) return "";
+    var f = String(e.fond || "sable"), ph = /^photo:([a-z]+)$/.exec(f);
+    var ws = (e.widgets || []).concat(sc.gardes || []);
+    return '<span class="vign" aria-hidden="true" data-fond="' + (ph ? "photo" : /^img:/.test(f) ? "img" : esc(f)) + '"' +
+      (ph ? ' style="background-image:url(fonds/' + ph[1] + '-mini.jpg)"' : "") + ">" + ws.map(function (w) {
+        return '<i style="left:' + (w.x / 12 * 100).toFixed(2) + "%;top:" + (w.y / 8 * 100).toFixed(2) + "%;width:" + (w.w / 12 * 100).toFixed(2) + "%;height:" + (w.h / 8 * 100).toFixed(2) + '%"></i>';
+      }).join("") + "</span>";
+  }
   function panneauModeles(c) {
     var h = '<div class="more" id="modeles-' + c.id + '"><h4>Partir d’un modèle</h4><div class="models">' +
       MODELES_FOURNIS.map(function (m) {
-        return '<div class="m"><button type="button" data-a="creer" data-id="' + c.id + '" data-modele="' + m.id + '">' + esc(m.nom) + "<small>" + esc(m.description) + "</small></button></div>";
+        return '<div class="m"><button type="button" data-a="creer" data-id="' + c.id + '" data-modele="' + m.id + '">' + vignette(m.screen) + esc(m.nom) + "<small>" + esc(m.description) + "</small></button></div>";
       }).join("") + "</div>";
     if (donnees.modeles.length) {
       h += "<h4>Mes modèles</h4><div class=\"models\">" + donnees.modeles.map(function (m) {
-        return '<div class="m"><button type="button" data-a="creer-mien" data-id="' + c.id + '" data-modele="' + m.id + '">' + esc(m.nom) +
+        return '<div class="m"><button type="button" data-a="creer-mien" data-id="' + c.id + '" data-modele="' + m.id + '">' + vignette(m.screen) + esc(m.nom) +
           "<small>" + esc(m.description || metaScreen(m.screen)) + "</small></button>" +
           boutonDanger("supprimer-modele", m.id, "Retirer", "Confirmer", "le modèle " + m.nom) + "</div>";
       }).join("") + "</div>";
@@ -2890,15 +2911,15 @@ var Reglages = (function () {
     } else if (etat.onglet === "fond") {
       var imgs = Images.liste(), idCourant = idImage(e.fond);
       h = '<span class="lbl">Fond de l’étape' + NBSP + ":</span><span class=\"groupe\">" + FONDS.map(function (x) {
-        return '<button type="button" data-fond="' + x.id + '" aria-pressed="' + (e.fond === x.id) + '">' + x.nom + "</button>";
+        return '<button type="button" data-fond="' + x.id + '" aria-pressed="' + (e.fond === x.id) + '"><span class="teinte" data-teinte="' + x.id + '" aria-hidden="true"></span>' + x.nom + "</button>";
       }).join("") + "</span>" +
         (e.fond === "anime" ? (mouvementReduit()
           ? '<span class="note">Animation arrêtée' + NBSP + ": l’ordinateur demande de réduire les animations.</span>"
           : '<button type="button" data-o="figer" aria-pressed="' + estFige() + '">Figer l’animation</button>') : "") +
-        '<span class="sep"></span><span class="lbl">Photos' + NBSP + ":</span><span class=\"groupe\">" + PHOTOS.map(function (ph) {
+        '<span class="sep"></span><span class="groupe"><span class="lbl">Photos' + NBSP + ":</span>" + PHOTOS.map(function (ph) {
           return '<button type="button" class="vignette" data-fond="photo:' + ph.id + '" aria-pressed="' + (e.fond === "photo:" + ph.id) + '"><img src="fonds/' + ph.id + '-mini.jpg" alt=""><span>' + ph.nom + "</span></button>";
         }).join("") + "</span>" +
-        '<span class="sep"></span><span class="lbl">Mes images' + NBSP + ":</span><span class=\"groupe\">" + imgs.map(function (im) {
+        '<span class="sep"></span><span class="groupe"><span class="lbl">Mes images' + NBSP + ":</span>" + imgs.map(function (im) {
           return '<button type="button" class="vignette" data-fond="img:' + im.id + '" aria-pressed="' + (idCourant === im.id) + '"><img src="' + Images.url(im.id) + '" alt=""><span>' + esc(im.nom) + "</span></button>";
         }).join("") +
         (Images.dispo() ? '<label class="file">Importer une image<input type="file" id="f-image" accept="image/png,image/jpeg,image/webp,image/gif"></label>'
