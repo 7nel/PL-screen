@@ -75,7 +75,7 @@ En bas de l’accueil, **Exporter une sauvegarde** télécharge un fichier `pl-s
 - **Ajouter à mes données** : vos classes restent, celles du fichier s’ajoutent.
 - **Remplacer mes données** : vos classes et vos modèles sont remplacés (confirmation demandée). Juste après, un bouton permet de revenir aux données d’avant.
 
-Un rappel s’affiche en haut de l’accueil quand des changements n’ont pas été sauvegardés depuis plus d’une semaine.
+Un rappel s’affiche en haut de l’accueil quand des changements n’ont pas été sauvegardés depuis plus d’une semaine. Sans aucune sauvegarde, il attend qu’il y ait un vrai travail à perdre (une classe avec des élèves et un screen, ou un modèle à soi).
 
 Le fichier contient les prénoms des élèves : gardez-le sur votre ordinateur ou une clé de l’école, ne l’envoyez pas par courriel ni sur un service en ligne.
 

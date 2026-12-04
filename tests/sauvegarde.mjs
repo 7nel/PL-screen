@@ -95,6 +95,11 @@ await withChrome(async (p) => {
 await withChrome(async (p) => {
   await p.goto(U, { wait: 1000 });
   T.ok("profil vierge : pas de rappel (rien à sauvegarder)", await p.ev(`document.getElementById("rappel-sauvegarde").hidden`));
+  // une classe toute neuve, sans élèves : pas encore de rappel (critique 2026-12-04)
+  await p.ev(`(()=>{const D=${D};const d=D.charger();d.classes.push(D.nouvelleClasse("Nouvelle classe"));D.enregistrer(d)})()`);
+  await p.goto(U + "?neuve", { wait: 900 });
+  T.ok("classe neuve sans élèves : pas de rappel", await p.ev(`document.getElementById("rappel-sauvegarde").hidden`));
+  await p.ev(`localStorage.removeItem("pl-screen-data-v1")`); await p.goto(U + "?vierge", { wait: 900 });
   await p.ev(importer(fichier)); await sleep(400);
   await p.click('[data-s="ajouter"]'); await sleep(900);
   const cl = await p.ev(classes);

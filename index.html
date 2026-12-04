@@ -971,7 +971,7 @@ var MODELES_FOURNIS = (function () {
   function E(nom, duree, fond, style, widgets) { return { nom: nom, duree: duree, fond: fond, style: style, couleur: "clair", widgets: widgets || [] }; }
   var NB = "\u202f";                  /* espace fine insécable avant ? ! ; : */
   return [
-    { id: "vide", nom: "Écran vide", description: "Une étape, pas à pas",
+    { id: "vide", nom: "Screen vide", description: "Une étape, pas à pas",
       screen: { titre: "Nouveau screen", minute: false, gardes: [], etapes: [E("Étape 1", 600, "sable", "opaque")] } },
     { id: "unique", nom: "Cours en une étape", description: "Consigne, planche, minuteur",
       screen: { titre: "Cours", minute: false, gardes: [], etapes: [
@@ -1380,6 +1380,9 @@ var Sauvegarde = (function () {
   function aRappeler() {
     var d = C.donnees, t = derniere();
     if (!d.classes.length && !d.modeles.length) return false;
+    /* jamais exporté : on attend qu'il y ait un vrai travail à perdre (une classe avec élèves et screen, ou un modèle à soi),
+       pas une classe tout juste créée et pas encore nommée */
+    if (!t && !d.modeles.length && !d.classes.some(function (c) { return c.eleves.length && c.screens.length; })) return false;
     if (t && d.modifie && d.modifie <= t) return false;
     return !t || Date.now() - t > JOURS * 864e5;
   }
@@ -1391,7 +1394,7 @@ var Sauvegarde = (function () {
       (po ? " Les PDF de la bibliothèque (" + mo(po) + ") seront inclus" + NBSP + ": le fichier sera plus lourd (environ " + mo(po * 1.37) + " de plus)." : "");
     var rap = aRappeler();
     r.hidden = !rap;
-    if (rap) r.innerHTML = "<span>" + (t ? "Dernière sauvegarde " + ilYa(t) + ". Des changements ne sont pas encore sauvegardés." : "Tes classes ne sont que dans ce navigateur. Exporte une sauvegarde pour ne pas les perdre.") +
+    if (rap) r.innerHTML = "<span>" + (t ? "Dernière sauvegarde " + ilYa(t) + ". Des changements ne sont pas encore sauvegardés." : "Tes classes sont enregistrées dans ce navigateur seulement. Une sauvegarde les garde à l’abri.") +
       '</span><button type="button" data-s="exporter">Exporter maintenant</button>';
     $("f-sauvegarde").disabled = Donnees.etat.lectureSeule;
     var avant = lireAvant();
