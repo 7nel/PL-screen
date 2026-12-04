@@ -11,6 +11,8 @@ En projection : flèches ou télécommande pour changer d’étape, Échap pou
 ## Les widgets en projection
 
 - **Consigne**, **mode de travail**, **horloge** et **autocollant** s’affichent ; le texte prend la plus grande taille qui tient dans le widget.
+- **Texte trop long** : si le texte ne tient pas même en petit, le widget est encadré en pointillé dans les réglages, avec « Texte trop long », et le panneau le dit. Agrandissez le widget ou raccourcissez le texte. Chaque widget a une taille minimale (par exemple 2 × 2 cases pour le minuteur, 3 × 2 pour les groupes et la vidéo).
+- **Petit écran** : sur un écran étroit (téléphone), le minuteur et les groupes retirent leur bouton quand il couvrirait le contenu.
 - **Minuteur** : il suit le temps de l’étape, ou compte sa propre durée (bouton Lecture de la pastille). « Recommencer » le remet au début. Pas de sonnerie.
 - **Feu** : un clic (ou Entrée) passe de vert à orange puis à rouge. Le texte dit l’état : « On peut parler », « Voix basse », « Silence ».
 - **Groupes** et **tirage au sort** : avec les élèves présents du jour (prénoms ou initiales). « Nouveaux groupes » mélange à nouveau. Le tirage ne répète personne avant que tout le monde soit passé.

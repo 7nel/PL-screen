@@ -21,7 +21,8 @@ await withChrome(async (p) => {
   T.ok("champs manquants remplis par défaut", r.nc === 2 && r.aff === "prenoms" && r.et === "Étape 1" && r.du === 600 && r.c1 === "Nouvelle classe", JSON.stringify(r));
   T.ok("prénoms nettoyés (vides et doublons retirés)", JSON.stringify(r.el) === JSON.stringify(["Léa","5","Noé B"]), JSON.stringify(r.el));
   T.ok("screen sans étape → une étape", r.s2 === 1);
-  T.ok("widget ramené dans la grille 12 × 8", r.w0.type === "consigne" && r.w0.x === 11 && r.w0.y === 0 && r.w0.w === 1 && r.w0.h === 1, JSON.stringify(r.w0));
+  // taille bornée (taille minimale du type, au plus la grille), puis position recalée pour que le widget tienne
+  T.ok("widget ramené dans la grille 12 × 8, taille minimale respectée", r.w0.type === "consigne" && r.w0.w === 12 && r.w0.h === 1 && r.w0.x === 0 && r.w0.y === 0, JSON.stringify(r.w0));
   T.ok("réglages inconnus d'un widget gardés", r.w0.reglages.futur === 1);
   T.ok("ids en double remplacés", r.ids);
   // 4. écriture + rechargement

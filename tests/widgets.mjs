@@ -198,4 +198,40 @@ await withChrome(async (p) => {
   T.ok("file:// : vidéo → message « serveur local », pas de lecteur, 0 erreur",
     (await p.ev(`document.querySelectorAll("#grille-p iframe").length`)) === 0 && ((await p.ev(`document.querySelector('#grille-p [data-msg]').textContent`)) || "").includes("serveur local") && p.errors.length === 0, JSON.stringify(p.errors));
 });
+// débordements : widgets à leur taille minimale, texte trop long signalé, ajustement après redimensionnement
+await withChrome(async (p) => {
+  await p.goto(U, { wait: 900 });
+  const sid = await p.ev(`(()=>{localStorage.clear();const D=${D};const d=D.charger();const c=D.nouvelleClasse("9e D");c.eleves=${JSON.stringify(ELEVES)};
+    const s=D.nouveauScreen("Mini");const W=(t,x,y,w,h,r)=>D.nouveauWidget(t,x,y,w,h,r||{});
+    s.etapes[0].widgets.push(W("consigne",0,0,1,1,{titre:"Lis la consigne"}),W("mode",2,0,1,1,{texte:"Travail individuel silencieux"}),W("horloge",4,0,1,1,{format:"les-deux"}),
+      W("tirage",6,0,1,1),W("minuteur",0,2,1,1,{minutes:120,affichage:"chiffres"}),W("minuteur",2,2,2,2,{minutes:120}),W("feu",4,2,1,1),
+      W("video",0,4,1,1,{url:"${VID}",titre:"Un titre de vidéo vraiment très long"}),W("groupes",4,4,1,1,{taille:3}),W("planche",7,4,1,1));
+    c.screens.push(s);d.classes.push(c);D.enregistrer(d);return s.id})()`);
+  T.ok("tailles minimales appliquées à la lecture (consigne 2 × 1, minuteur 2 × 2, groupes 3 × 2, vidéo 3 × 2)",
+    (await p.ev(`(()=>{const w=${D}.charger().classes[0].screens[0].etapes[0].widgets;const t=x=>w.find(v=>v.type===x);return [t("consigne").w,t("consigne").h,t("minuteur").w,t("minuteur").h,t("groupes").w,t("groupes").h,t("video").w,t("video").h].join()})()`)) === "2,1,2,2,3,2,3,2");
+  for (const [w, h] of [[1440, 900], [500, 900]]) {
+    await p.goto(U + "?m" + w + "#reglages/" + sid, { w, h, wait: 1000 });
+    T.ok(`réglages ${w} px : aucun widget minimal ne déborde`, (await p.ev(debord("#grille"))).length === 0, JSON.stringify(await p.ev(debord("#grille"))));
+    await p.goto(U + "?n" + w + "#projection/" + sid, { w, h, wait: 1000 });
+    await p.ev(`document.querySelector('#grille-p .w[data-type="tirage"]').click()`); await sleep(100);
+    T.ok(`projection ${w} px : aucun widget minimal ne déborde`, (await p.ev(debord("#grille-p"))).length === 0, JSON.stringify(await p.ev(debord("#grille-p"))));
+    // le bouton du minuteur ne couvre jamais les chiffres : retiré quand le widget est trop petit
+    const vis = await p.ev(`[...document.querySelectorAll('#grille-p .w[data-type="minuteur"] [data-act="recommencer"]')].map(b=>b.getClientRects().length>0)`);
+    T.ok(`projection ${w} px : bouton « Recommencer » ${w === 500 ? "retiré" : "présent"}`, vis.length === 2 && vis.every(v => v === (w !== 500)), JSON.stringify(vis));
+    if (CAPT) await p.shot(`${CAPT}/widgets-minimaux-${w}.png`);
+  }
+  // texte trop long : mention sur le widget et dans le panneau
+  await p.goto(U + "?l#reglages/" + sid, { w: 1440, h: 900, wait: 1000 });
+  await p.ev(`(()=>{const d=${D}.charger();const w=d.classes[0].screens[0].etapes[0].widgets[0];w.reglages.lignes=Array(8).fill("Lis attentivement l’énoncé, souligne les mots importants, puis réponds en phrases complètes.");${D}.enregistrer(d)})()`);
+  await p.goto(U + "?l2#reglages/" + sid, { w: 1440, h: 900, wait: 1000 });
+  T.ok("texte trop long : widget marqué « trop »", await p.ev(`document.querySelector('#grille .w[data-type="consigne"]').classList.contains("trop")`));
+  await p.ev(`(()=>{const e=document.querySelector('#grille .w[data-type="consigne"]');e.focus();e.dispatchEvent(new FocusEvent("focusin",{bubbles:true}))})()`); await sleep(150);
+  T.ok("texte trop long : avertissement dans le panneau", await p.ev(`(()=>{const e=document.getElementById("p-trop");return !!e&&e.getClientRects().length>0})()`));
+  // agrandir au clavier (Maj + flèches) réajuste le texte : l'avertissement disparaît
+  for (let i = 0; i < 4; i++) await p.key("ArrowRight", "ArrowRight", 39, 8);
+  for (let i = 0; i < 4; i++) await p.key("ArrowDown", "ArrowDown", 40, 8);
+  await sleep(200);
+  T.ok("agrandi : texte réajusté, plus marqué « trop »", !(await p.ev(`document.querySelector('#grille .w[data-type="consigne"]').classList.contains("trop")`)) && !(await p.ev(`(()=>{const e=document.getElementById("p-trop");return !!e&&e.getClientRects().length>0})()`)));
+  T.ok("débordements : 0 erreur console", p.errors.length === 0, JSON.stringify(p.errors));
+});
 T.fin();

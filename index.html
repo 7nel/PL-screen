@@ -277,7 +277,11 @@ body.fige .fond[data-fond="anime"]::before,body.fige .fond[data-fond="anime"]::a
 .groupes-l li{margin:0;line-height:1.25}
 .groupes-l b{font-family:var(--num)}
 .w.groupes{justify-content:flex-start}
-.w.tirage .big{overflow-wrap:anywhere}
+.w.trop{justify-content:flex-start}
+/* réglages : repère « Texte trop long » (fond --warn, texte --bg : 5,5:1 en clair, 9:1 en sombre, calcul) */
+#grille .w.trop{outline:2px dashed var(--warn);outline-offset:-2px}
+#grille .w.trop::after{content:"Texte trop long";position:absolute;left:.4cqw;bottom:.4cqw;z-index:2;font:16px/1 var(--ui);padding:3px 8px;border-radius:999px;background:var(--warn);color:var(--bg);text-shadow:none}
+.panel .avert{color:var(--warn);font-weight:700}
 .w.planche{justify-content:flex-start}
 .w.planche .surface{position:relative;flex:1;min-height:0;border-radius:.8cqw;background:color-mix(in srgb,var(--surface) 88%,transparent)}
 .w.planche canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
@@ -287,8 +291,11 @@ body.fige .fond[data-fond="anime"]::before,body.fige .fond[data-fond="anime"]::a
 /* dans le widget vidéo (conteneur), les tailles internes sont en em : cqw s'y rapporterait au widget, pas à l'écran */
 .w.video .net{font-size:.6em;padding:.1em .6em}
 /* petit widget vidéo : on garde le bouton de lecture, on retire d'abord la mention puis le titre */
-@container (max-height:110px){.w.video .net{display:none}}
+@container (max-height:150px){.w.video .net{display:none}}
 @container (max-height:75px){.w.video .titre-v{display:none}}
+/* widget vidéo étroit : « Lire » seul, sur une ligne */
+@container (max-width:150px){.w.video .act.lire .long{display:none}}
+.w.video .act.lire{white-space:nowrap}
 .w.video .titre-v{font-weight:700;line-height:1.25}
 .w.video .msg{font-size:.75em}
 .w.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;background:#000}
@@ -296,8 +303,12 @@ body.fige .fond[data-fond="anime"]::before,body.fige .fond[data-fond="anime"]::a
 /* boutons dans un widget (projection seulement) : discrets, cachés avec la pastille */
 .w .act{align-self:flex-start;font-size:16px;min-height:44px;padding:4px 14px;text-shadow:none;background:var(--surface);color:var(--ink);border-color:var(--line-ctl)}
 .w .act:hover{background:var(--surface-2)}
-.w.video .act.lire{font-size:18px;padding:0 16px;box-sizing:border-box;font-weight:700;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.w.minuteur .act,.w.planche .act{position:absolute;right:.6cqw;bottom:.6cqw;z-index:2}
+.w.video .act.lire{font-size:18px;padding:0 16px;box-sizing:border-box;height:44px;line-height:1;flex:none;font-weight:700;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.w.planche .act{position:absolute;right:.6cqw;bottom:.6cqw;z-index:2}
+/* minuteur : bouton rond (icône) dans le coin, là où l'anneau, centré et carré, laisse de la place */
+.w.minuteur .act{position:absolute;right:.5cqw;bottom:.5cqw;z-index:2;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+.w.minuteur.serre .act,.w.groupes.serre .act{display:none}
+.w.minuteur .act svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .w.groupes .act{margin-top:auto}
 
 .panel{background:var(--surface);border-top:3px solid var(--ink);border-radius:0 0 12px 12px;padding:14px;display:flex;flex-direction:column;gap:12px;font-size:16px}
@@ -381,6 +392,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li>Une étape, c’est un écran. La rangée d’étapes est sous les menus. « + Étape » en ajoute une.</li>
         <li><strong>Widgets</strong> : ajoute un widget. Choisis l’aspect des widgets de l’étape : opaque, verre, flou ou transparent.</li>
         <li>Clique sur un widget pour le choisir. Glisse-le pour le déplacer. Tire son coin pour l’agrandir.</li>
+        <li>Si le texte ne tient pas, le widget est encadré en pointillé (« Texte trop long »). Agrandis le widget ou raccourcis le texte.</li>
         <li>Le panneau de droite règle le contenu du widget choisi. « Garder sur toutes les étapes » le laisse à l’écran d’une étape à l’autre.</li>
         <li><strong>Fond</strong> : une couleur, le fond animé ou une image importée.</li>
         <li><strong>Déroulé</strong> : le titre, minuté ou pas à pas, le nom et la durée des étapes.</li>
@@ -576,15 +588,21 @@ var Donnees = (function () {
   }
 
   /* ----- normalisation : chaque objet sort complet, avec des valeurs dans les bornes ----- */
+  /* taille minimale (colonnes, lignes) par type : en dessous, le contenu ou les boutons ne tiennent plus.
+     Appliquée à la lecture : un widget plus petit (données d'avant cette règle) est agrandi, et recalé s'il sort de la grille. */
+  var MINI = { consigne: [2, 1], minuteur: [2, 2], horloge: [2, 1], mode: [2, 1], feu: [2, 2], groupes: [3, 2], tirage: [2, 1],
+    autocollant: [1, 1], planche: [3, 2], video: [3, 2] };
   function normWidget(v) {
     v = estObjet(v) ? v : {};
-    var x = entier(v.x, 0, 0, COLONNES - 1), y = entier(v.y, 0, 0, LIGNES - 1);
+    var type = parmi(v.type, TYPES, "consigne"), mini = MINI[type];
+    var w = entier(v.w, 3, mini[0], COLONNES), h = entier(v.h, 2, mini[1], LIGNES);
+    var x = entier(v.x, 0, 0, COLONNES - w), y = entier(v.y, 0, 0, LIGNES - h);
     return {
       id: idUnique(v.id, "w"),
-      type: parmi(v.type, TYPES, "consigne"),
+      type: type,
       x: x, y: y,
-      w: entier(v.w, 3, 1, COLONNES - x),
-      h: entier(v.h, 2, 1, LIGNES - y),
+      w: w,
+      h: h,
       z: entier(v.z, 0, 0, 999),
       reglages: estObjet(v.reglages) ? v.reglages : {}
     };
@@ -766,7 +784,7 @@ var Donnees = (function () {
   }
 
   return {
-    FORMAT: FORMAT, COLONNES: COLONNES, LIGNES: LIGNES, TYPES: TYPES,
+    FORMAT: FORMAT, COLONNES: COLONNES, LIGNES: LIGNES, TYPES: TYPES, MINI: MINI,
     CLES: { donnees: CLE_DONNEES, secours: CLE_SECOURS, presents: CLE_PRESENTS },
     etat: etat,
     charger: charger, enregistrer: enregistrer, vide: vide, normaliser: normDonnees,
@@ -1515,6 +1533,7 @@ var Reglages = (function () {
   var COL = Donnees.COLONNES, LIG = Donnees.LIGNES;
   var NOMS = { consigne: "Consigne", minuteur: "Minuteur", horloge: "Horloge", mode: "Mode de travail", feu: "Feu", groupes: "Groupes",
     tirage: "Tirage au sort", autocollant: "Autocollant", planche: "Planche de dessin", video: "Vidéo" };
+  var MINI = Donnees.MINI;
   var TAILLES = { consigne: [6, 4], minuteur: [5, 3], horloge: [3, 2], mode: [4, 2], feu: [4, 3], groupes: [5, 3], tirage: [4, 3],
     autocollant: [3, 3], planche: [6, 5], video: [4, 2] };
   var DEFAUTS = { consigne: { titre: "Nouvelle consigne", lignes: ["Une action par ligne."] }, minuteur: { source: "etape", affichage: "anneau" },
@@ -1677,7 +1696,7 @@ var Reglages = (function () {
             : '<svg class="anneau" viewBox="0 0 100 100" aria-hidden="true"><circle class="piste" cx="50" cy="50" r="44"/>' +
               '<circle class="prog" data-anneau cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 50 50)"/>' +
               '<text class="chiffre" x="50" y="50" data-temps>' + t + '</text><text class="fin" x="50" y="71" data-fin>Temps écoulé</text></svg>') +
-          (proj && propre ? '<button type="button" class="act" data-act="recommencer">Recommencer</button>' : "");
+          (proj && propre ? '<button type="button" class="act" data-act="recommencer" aria-label="Recommencer le minuteur" title="Recommencer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>' : "");
       case "horloge":
         var f = r.format === "date" || r.format === "les-deux" ? r.format : "heure";
         return '<div class="kind">Horloge</div>' + (f !== "date" ? '<div class="big" data-heure>' + heure() + "</div>" : "") +
@@ -1705,7 +1724,7 @@ var Reglages = (function () {
       case "video":
         var id = idYoutube(r.url);
         return '<div class="kind">Vidéo</div><div class="titre-v">' + esc(r.titre || (id ? "Vidéo YouTube" : "Aucune vidéo choisie")) + "</div>" +
-          (proj && id ? '<button type="button" class="act lire" data-act="lire"><span aria-hidden="true">▶ </span>Lire la vidéo</button>' : "") +
+          (proj && id ? '<button type="button" class="act lire" data-act="lire" aria-label="Lire la vidéo"><span aria-hidden="true">▶ </span>Lire<span class="long"> la vidéo</span></button>' : "") +
           '<span class="net">nécessite internet</span>' +
           (proj ? '<p class="msg" data-msg hidden></p>' : (id ? "" : '<p class="msg">Colle le lien dans le panneau.</p>'));
     }
@@ -1723,11 +1742,16 @@ var Reglages = (function () {
   }
   /* taille du texte : on cherche (par dichotomie) le plus grand facteur --k pour lequel rien ne déborde.
      Plafond par type : une consigne courte ne devient pas géante. L'anneau du minuteur s'adapte seul (SVG). */
-  var AJUSTE_MAX = { consigne: 1.8, minuteur: 3, horloge: 3, mode: 3, feu: 3, groupes: 2, tirage: 3 };
+  var AJUSTE_MAX = { consigne: 1.8, minuteur: 3, horloge: 3, mode: 3, feu: 3, groupes: 2, tirage: 3, video: 1.4 };
   function deborde(el) { return el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1; }
+  /* si même la plus petite taille ne suffit pas : classe « trop » (le texte part du haut au lieu d'être coupé
+     en haut et en bas ; les réglages affichent « Texte trop long ») */
   function ajuster(el) {
     var max = AJUSTE_MAX[el.dataset.type];
     if (!max || !el.clientWidth) return;
+    el.classList.remove("trop");
+    /* trop petit pour un bouton de 44 px sans couvrir le contenu (téléphone, très petit widget) : minuteur et groupes retirent leur bouton */
+    el.classList.toggle("serre", el.clientHeight < 130 || el.clientWidth < 130);
     if (el.querySelector(".anneau")) { el.style.setProperty("--k", "1"); return; }
     var bas = .3, haut = max;
     el.style.setProperty("--k", String(max));
@@ -1738,6 +1762,7 @@ var Reglages = (function () {
       if (deborde(el)) haut = m; else bas = m;
     }
     el.style.setProperty("--k", bas.toFixed(3));
+    if (deborde(el)) el.classList.add("trop");
   }
   function toutAjuster(conteneur) { Array.prototype.forEach.call(conteneur.querySelectorAll(".w"), ajuster); }
   /* fond, ton et aspect d'une étape, posés sur un élément .stage (réglages ou projection) */
@@ -1783,6 +1808,7 @@ var Reglages = (function () {
       placer(el, x.w);
     });
     toutAjuster(grille);
+    majTrop();
     if (focusId) focusW(focusId);
   }
   function contenuW(x) {
@@ -1795,6 +1821,12 @@ var Reglages = (function () {
     el.innerHTML = contenuW(t);
     placer(el, t.w);
     ajuster(el);
+    majTrop();
+  }
+  /* avertissement dans le panneau quand le texte du widget choisi ne tient pas */
+  function majTrop() {
+    var p = $("p-trop"), el = etat.sel && grille.querySelector('[data-id="' + etat.sel + '"]');
+    if (p) p.hidden = !(el && el.classList.contains("trop"));
   }
   /* la scène change de taille (fenêtre, panneau) : on réajuste les textes */
   if (window.ResizeObserver) new ResizeObserver(function () { if (etat.screen) toutAjuster(grille); }).observe(scene);
@@ -1808,15 +1840,17 @@ var Reglages = (function () {
     rendrePanneau();
   }
   function borner(w, c) {
-    c.w = Math.max(1, Math.min(COL, c.w)); c.h = Math.max(1, Math.min(LIG, c.h));
+    var mini = MINI[w.type] || [1, 1];
+    c.w = Math.max(mini[0], Math.min(COL, c.w)); c.h = Math.max(mini[1], Math.min(LIG, c.h));
     c.x = Math.max(0, Math.min(COL - c.w, c.x)); c.y = Math.max(0, Math.min(LIG - c.h, c.y));
     return c;
   }
   function deplacer(w, c, el) {
     c = borner(w, c);
     if (c.x === w.x && c.y === w.y && c.w === w.w && c.h === w.h) return false;
+    var taille = c.w !== w.w || c.h !== w.h;
     w.x = c.x; w.y = c.y; w.w = c.w; w.h = c.h;
-    if (el) placer(el, w);
+    if (el) { placer(el, w); if (taille) { ajuster(el); majTrop(); } }
     return true;
   }
   function majPosPanneau(w) { var p = $("pos-w"); if (p) p.textContent = "Position" + NBSP + ": " + libellePos(w) + "."; }
@@ -2027,6 +2061,7 @@ var Reglages = (function () {
     var w = t.w;
     h = '<h3 id="panneau-titre" tabindex="-1">' + NOMS[w.type] + "</h3>" +
       '<p class="sub">' + (t.garde ? "Gardé sur toutes les étapes" : "Étape" + NBSP + ": " + esc(e.nom)) + "</p>" +
+      '<p class="note avert" id="p-trop" role="status" hidden>Le texte ne tient pas dans le widget' + NBSP + ": agrandis-le ou raccourcis le texte.</p>" +
       champsContenu(t) +
       '<label class="chk"><input type="checkbox" id="p-garder"' + (t.garde ? " checked" : "") + "> Garder sur toutes les étapes</label>" +
       '<p class="note" id="pos-w">Position' + NBSP + ": " + libellePos(w) + ".</p>" +
@@ -2037,6 +2072,7 @@ var Reglages = (function () {
       '<button type="button" class="danger" data-p="retirer">' + (etat.arme === "retirer" ? "Confirmer" : "Retirer") + "</button></div></fieldset>" +
       '<button type="button" data-p="deselect">Fermer · voir tous les widgets</button>';
     panneau.innerHTML = h;
+    majTrop();
   }
   panneau.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
