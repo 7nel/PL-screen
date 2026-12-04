@@ -6,7 +6,7 @@ Pensé pour un·e enseignant·e qui anime une séance au beamer. Chaque étape d
 
 **État** : toutes les phases du plan sont construites (accueil, réglages, projection, dix-huit widgets, fonds, sauvegarde, aide intégrée). Reste le test au vrai beamer, en classe. L’aide est accessible par le bouton « Aide » en haut de la page.
 
-En projection : flèches ou télécommande pour changer d’étape, Échap pour quitter le plein écran puis revenir aux réglages.
+En projection : flèches ou télécommande pour changer d’étape, Espace pour lancer ou mettre en pause, Échap pour quitter le plein écran puis revenir aux réglages.
 
 ## Les widgets en projection
 
@@ -50,6 +50,7 @@ En projection : flèches ou télécommande pour changer d’étape, Échap pou
 - Lire depuis le fond de la classe : consigne, minuteur, groupes, tirage.
 - La télécommande change d’étape (touches Page précédente et Page suivante).
 - La pastille se cache après quelques secondes et revient quand on bouge la souris.
+- Le repère des étapes (en bas à gauche) se voit sans gêner ; la barre d’espace lance et met en pause.
 - Le fond animé reste discret ; « Figer » l’arrête.
 - Les couleurs du feu se distinguent au beamer.
 - Une vidéo YouTube se lance (connexion de l’école, site en ligne).

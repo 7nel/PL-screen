@@ -31,12 +31,16 @@ await withChrome(async (p) => {
   T.ok("en-tête et pied de page masqués", await p.ev(`getComputedStyle(document.querySelector("header")).display==="none" && getComputedStyle(document.querySelector("footer")).display==="none"`));
   T.ok("étape 1, minuteur d’étape à 0:02, pastille visible", (await p.ev(etapeP)) === "1" && (await p.ev(`[...document.querySelectorAll('#grille-p .w.minuteur')].find(e=>e.textContent.includes("durée de l’étape")).querySelector("[data-temps]").textContent`)) === "0:02" && !(await p.ev(off)));
   T.ok("lecture : « Lancer le déroulé »", (await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`)) === "Lancer le déroulé");
+  // repère du déroulé (critique 2026-12-04) : un segment par étape, étape en cours marquée ; position écrite dans la pastille
+  T.ok("repère : 3 segments, le 1er en cours, visible", (await p.ev(`(()=>{const r=document.getElementById("repere");return !r.hidden && r.children.length===3 && r.children[0].classList.contains("cur")})()`)));
+  T.ok("pastille : « 1/3 · Un »", (await p.text("#pos-etape")) === "1/3 · Un", await p.text("#pos-etape"));
   await sleep(2900);
   T.ok("pastille cachée après 2,5 s, curseur caché", (await p.ev(off)) && (await p.ev(`document.getElementById("projection").classList.contains("repos")`)));
   // flèches et télécommande sans montrer la pastille
   const garde = await p.ev(`(()=>{const e=document.querySelector('#grille-p .w.horloge');e.dataset.marque="1";return !!e})()`);
   await p.right(); await sleep(150);
   T.ok("flèche droite : étape 2, pastille toujours cachée", (await p.ev(etapeP)) === "2" && (await p.ev(off)));
+  T.ok("repère : étape 1 faite, étape 2 en cours", await p.ev(`(()=>{const c=document.getElementById("repere").children;return c[0].classList.contains("fait") && c[1].classList.contains("cur") && !c[2].classList.contains("fait")})()`));
   T.ok("widget gardé non reconstruit au changement d’étape", garde && (await p.ev(`document.querySelector('#grille-p .w.horloge').dataset.marque==="1"`)));
   T.ok("widgets de l’étape remplacés", (await p.ev(`[...document.querySelectorAll('#grille-p .w.consigne')].map(e=>e.textContent).join()`)).includes("Étape deux"));
   await p.key("PageUp", "PageUp", 33); await sleep(150);
@@ -55,10 +59,17 @@ await withChrome(async (p) => {
   T.ok("passage automatique à l’étape 3", (await p.ev(etapeP)) === "3");
   T.ok("étape 3 : fond profond, aspect verre", await p.ev(`document.getElementById("fond-p").dataset.fond==="profond" && document.getElementById("scene-p").dataset.style==="verre"`));
   await sleep(2400);
-  T.ok("dernière étape : arrêt (lecture repasse à « Lancer le déroulé »), on reste à l’étape 3", (await p.ev(etapeP)) === "3" && (await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`)) === "Lancer le déroulé");
+  T.ok("dernière étape : arrêt (lecture « Relancer la dernière étape »), on reste à l’étape 3", (await p.ev(etapeP)) === "3" && (await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`)) === "Relancer la dernière étape");
+  T.ok("fin : repère terminé, pastille « Fin du déroulé » et visible", (await p.ev(`(()=>{const r=document.getElementById("repere");return r.classList.contains("fin") && [...r.children].every(x=>x.classList.contains("fait"))})()`)) && (await p.text("#pos-etape")) === "Fin du déroulé" && !(await p.ev(off)));
   T.ok("annonce « Fin du déroulé. »", (await p.text("#annonce-p")) === "Fin du déroulé.");
   const tg = await p.ev(`[...document.querySelectorAll('#grille-p .w.minuteur')].find(e=>e.textContent.includes("durée propre"))?.querySelector("[data-temps]").textContent`);
   T.ok("minuteur gardé (durée propre 1 min) : a tourné ~6 s et continue d’une étape à l’autre", tg === "0:54" || tg === "0:53" || tg === "0:55", tg);
+  // Espace : lecture/pause quand le focus est sur l'écran
+  await p.ev(`document.getElementById("scene-p").focus()`);
+  await p.key(" ", "Space", 32); await sleep(100);
+  T.ok("Espace : relance (Pause proposée), fin effacée", (await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`)) === "Pause" && !(await p.ev(`document.getElementById("repere").classList.contains("fin")`)));
+  await p.key(" ", "Space", 32); await sleep(100);
+  T.ok("Espace : pause", (await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`)) !== "Pause");
   // annotation
   await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 300, y: 300 });
   await p.click('[data-p="annoter"]'); await sleep(100);
@@ -91,6 +102,7 @@ await withChrome(async (p) => {
   T.ok("Retour du navigateur : quitte la projection", await p.ev(`document.getElementById("projection").hidden`));
   // pas à pas, une seule étape
   await p.goto(U + "?s#projection/" + ids[1], { wait: 900 });
+  T.ok("une seule étape : pas de repère ni de position", (await p.ev(`document.getElementById("repere").hidden`)) && (await p.text("#pos-etape")) === "");
   T.ok("pas à pas : « Lancer les minuteurs », flèches d’étape masquées (1 étape)", (await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`)) === "Lancer les minuteurs" && (await p.ev(`document.querySelector('[data-p="suivante"]').hidden`)));
   await p.click('[data-p="lecture"]'); await sleep(1300);
   T.ok("pas à pas : le minuteur tourne", (await p.ev(`document.querySelector('#grille-p [data-temps]').textContent`)) === "0:59");
