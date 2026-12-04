@@ -67,6 +67,12 @@ Un rappel s’affiche en haut de l’accueil quand des changements n’ont pas �
 
 Le fichier contient les prénoms des élèves : gardez-le sur votre ordinateur ou une clé de l’école, ne l’envoyez pas par courriel ni sur un service en ligne.
 
+## Préparer un screen avec une IA
+
+[`IMPORT.md`](IMPORT.md) décrit le fichier que PL-screen’ importe : format, widgets, mise en page, questions à poser, vérification et un exemple complet. Donnez ce lien à une IA (« lis cette page et prépare mon déroulé de jeudi »), puis importez le fichier obtenu avec **Importer une sauvegarde** → **Ajouter à mes données**. Le screen arrive dans « Mes modèles » de chaque classe.
+
+Le même contenu existe en skill pour Claude : dossier [`skill/pl-screen-deroule/`](skill/pl-screen-deroule/), ou l’archive `skill/pl-screen-deroule.zip` à téléverser dans les réglages de Claude, rubrique des skills (l’intitulé exact du menu peut varier). Le skill contient aussi `verifier.py`, qui contrôle un fichier avant l’import.
+
 ## Polices et images
 
 Les polices Atkinson Hyperlegible et Lexend sont fournies dans `fonts/` : aucune requête vers Google ni vers un autre service. Les autocollants de `stickers/` (dont la série « Examen », `s12` à `s23`) ont été créés par Pauline Lentes avec Claude (IA d’Anthropic). Les photos de `fonds/` sont de Pauline Lentes.

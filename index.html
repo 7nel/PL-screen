@@ -96,6 +96,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .pl-logo:hover .pl-mark{transform:scale(1.08)}
 .pl-name{font-family:var(--num);font-weight:600;font-size:1em;margin:0;line-height:1.2}
 a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+/* lien dans l'aide : sauge souligné (5,78:1 sur --surface en clair, 6,50:1 en sombre) */
+.aide a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
 
 /* ---------- contrôles communs ---------- */
 button,select,input,textarea{font:inherit;color:var(--ink)}
@@ -455,6 +457,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li>Tout reste dans ce navigateur, sur cet ordinateur.</li>
         <li>En bas de l’accueil, « Exporter une sauvegarde » crée un fichier. Il contient les prénoms : garde-le en lieu sûr.</li>
         <li>Sur un autre ordinateur, « Importer une sauvegarde » reprend tout.</li>
+        <li>Préparer un screen avec une IA (Claude ou une autre) : donne-lui la page <a href="https://github.com/7nel/PL-screen/blob/main/IMPORT.md" target="_blank" rel="noopener">IMPORT.md</a>. Elle produit un fichier à importer avec « Ajouter à mes données ». Le screen arrive dans « Mes modèles ».</li>
       </ul>
     </section>
     <section id="aide-confidentialite" aria-labelledby="aide-h-confidentialite">
@@ -1178,7 +1181,10 @@ var Sauvegarde = (function () {
       d.classes.push(k);
     });
     lu.donnees.modeles.forEach(function (m) { d.modeles.push(Donnees.nouveauModele(m.nom, m.description, m.screen)); });
-    apresImport(n + (n > 1 ? " classes ajoutées." : " classe ajoutée."));
+    /* un fichier peut ne contenir qu'un modèle (screen préparé avec IMPORT.md) : il rejoint « Mes modèles » de toutes les classes */
+    var nm = lu.donnees.modeles.length;
+    apresImport([n ? n + (n > 1 ? " classes ajoutées" : " classe ajoutée") : "",
+      nm ? nm + (nm > 1 ? " modèles ajoutés" : " modèle ajouté") + " (" + C.guil("Mes modèles") + ", sous " + C.guil("+ Nouveau screen") + " dans chaque classe)" : ""].filter(Boolean).join(", ") + ".");
   }
   /* remplacer : les données d'avant sont mises de côté ; l'objet en mémoire est modifié, jamais réaffecté */
   function remplacer() {
@@ -2602,8 +2608,10 @@ var Projection = (function () {
       el.style.gridRow = (x.w.y + 1) + " / span " + x.w.h;
       libeller(el, x.w);
     });
-    /* une fois placés : taille du texte, planches de dessin */
-    nouveaux.forEach(function (el) { Reglages.ajuster(el); var cv = el.querySelector("canvas"); if (cv) initPlanche(cv); });
+    /* une fois placés : taille du texte de tous les widgets (un widget gardé change d'aspect avec l'étape, sans être reconstruit),
+       planches de dessin des nouveaux */
+    Reglages.toutAjuster(grille);
+    nouveaux.forEach(function (el) { var cv = el.querySelector("canvas"); if (cv) initPlanche(cv); });
     scene.setAttribute("aria-label", "Écran projeté, " + libelleEtape());
     majTemps();
   }

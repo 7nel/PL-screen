@@ -29,6 +29,7 @@ Ce fichier guide Claude Code pour travailler sur ce dépôt. Il complète la cha
 - Débordements (2026-12-04) : taille minimale par type (`Donnees.MINI`, appliquée à la lecture et au redimensionnement) ; texte qui ne tient pas même à `--k` = 0,3 → classe `trop` (pointillé `--warn` et « Texte trop long » dans les réglages, note `#p-trop` dans le panneau) ; redimensionner réajuste le texte ; widget de moins de 130 px (`serre`) : minuteur et groupes retirent leur bouton. Tests dans `tests/widgets.mjs`.
 - Texte des widgets (2026-12-04) : fieldset « Texte » du panneau (consigne, mode, horloge, minuteur, groupes, tirage) : `reglages.encreTexte` (auto, fonce = `--photo-fonce`, clair = `--photo-clair`, sauge, profond, orange = `--warn`) et `reglages.tailleTexte` (auto, grand, moyen, petit = plafond de `--k` à 85, 65, 45 % du maximum du type). Champs facultatifs, valeur inconnue = auto, format inchangé. Contraste calculé sur les couleurs affichées (`contrasteW`, formule WCAG ; fond animé : pire cas aux cœurs des taches ; image : non calculé ; flou d'arrière-plan ignoré), « Peu lisible » sous 4,5:1, sans blocage. Édition en projection : consigne et mode (double-clic ou Entrée ; `editer` / `terminer` dans `Projection`), mêmes bornes que le panneau, enregistrée ; changement d'étape ou sortie de la projection → validée ; flèches ignorées pendant la saisie. Limite : en plein écran, Échap quitte aussi le plein écran (navigateur). Tests : `tests/texte.mjs`.
 - Ajouts du 2026-12-04 (soir) : série d'autocollants « Examen » (`s12`–`s23`, renommés selon la charte depuis les fichiers de Pauline) ; photos proposées en fond (`PHOTOS` dans `Reglages`, fond `photo:<id>`, ton fixé par le même calcul que `tonDe` : les trois sont sombres → texte clair) ; vidéo sans `autoplay` (le lecteur s'affiche, on appuie sur sa touche Lecture : Pauline restait bloquée sur une publicité qui ne démarrait pas ; cause non reproduite ici, Chromium sans publicité) et lien « Ouvrir sur YouTube » ; boutons des widgets cachés avec la pastille aussi inactifs (`pointer-events:none`). `CACHE` = `plscreen-v3`.
+- Import par une IA (2026-12-04) : `IMPORT.md` (spécification version 1) et skill `skill/pl-screen-deroule/`. Le screen est livré dans `donnees.modeles` (classes vides) : « Ajouter à mes données » le met dans « Mes modèles », sans classe en double ; message d'import adapté. **Contrat** : tout changement du format, d'un type de widget, d'une valeur permise (fonds, autocollants, modes…) ou des tailles minimales se reporte dans `IMPORT.md`, puis `cp IMPORT.md skill/pl-screen-deroule/`, `verifier.py` si besoin, et l'archive (`cd skill && rm pl-screen-deroule.zip && zip -X -q -r pl-screen-deroule.zip pl-screen-deroule`) ; incrémenter la version de la spécification. `tests/import.mjs` échoue si la copie ou l'archive ne suivent pas. Au passage : la projection réajuste le texte de tous les widgets à chaque étape (un widget gardé change d'aspect sans être reconstruit).
 - Écarts connus, non corrigés : dans l'aperçu des réglages à 500 px, les petites mentions des widgets (« Consigne », « Minuteur · durée propre ») tombent sous 16 px, car l'aperçu est une réduction de l'écran projeté ; en projection elles sont masquées.
 
 ## Modèle de données (format 1)
@@ -60,6 +61,8 @@ fonts/           # Atkinson Hyperlegible (400, 400 italique, 700), Lexend
 stickers/        # s01.png à s23.png : autocollants de Pauline (512 × 512, PNG transparents ; s12–s23 : série « Examen »)
 fonds/           # photos proposées en fond (lac, cactus, route) : <id>.jpg 2560 px max et <id>-mini.jpg 480 px, réencodées sans métadonnées
 tests/           # tests Chrome sans fenêtre (node), hors cache du service worker
+IMPORT.md        # spécification d'import pour une IA (version 1) : format, widgets, mise en page, questions, vérification, exemple
+skill/           # skill Claude pl-screen-deroule (SKILL.md, copie d'IMPORT.md, verifier.py) et son archive pl-screen-deroule.zip
 README.md, LICENSE, CLAUDE.md
 ```
 
@@ -100,6 +103,7 @@ node tests/fonds.mjs                # idem (images fabriquées dans la page)
 node tests/sauvegarde.mjs           # idem (téléchargement intercepté, réimport dans un profil vierge)
 node tests/finitions.mjs            # idem (aide, typographie, polices, aucune requête externe)
 node tests/texte.mjs                # idem (couleur, taille, édition du texte en projection)
+node tests/import.mjs               # IMPORT.md : l'exemple s'importe sans correction ; skill et archive à jour
 
 git status && git log --oneline
 ```
