@@ -89,8 +89,8 @@ await withChrome(async (p) => {
   T.ok("Appliquer à toutes les étapes", (await p.ev(lire("s.etapes.map(e=>e.fond).join()"))) === "profond,profond,profond");
   await p.ev(`document.getElementById("onglet-widgets").click()`);
   await p.ev(`document.querySelector('[data-style="verre"]').click()`); await sleep(400);
-  T.ok("aspect Verre ; couleurs masquées hors Opaque", (await p.ev(lire("s.etapes[0].style"))) === "verre" && !(await p.ev(`!!document.querySelector("[data-couleur]")`)));
-  await p.ev(`document.querySelector('[data-style="opaque"]').click()`); await p.ev(`document.querySelector('[data-couleur="encre"]').click()`); await sleep(400);
+  T.ok("aspect Verre ; couleurs masquées hors Opaque", (await p.ev(lire("s.etapes[0].style"))) === "verre" && !(await p.ev(`!!document.getElementById("w-couleur")`)));
+  await p.ev(`document.querySelector('[data-style="opaque"]').click()`); await p.ev(`(()=>{const s=document.getElementById("w-couleur");s.value="encre";s.dispatchEvent(new Event("change",{bubbles:true}))})()`); await sleep(400);
   T.ok("couleur Encre", (await p.ev(lire("s.etapes[0].couleur"))) === "encre");
   // déroulé
   await p.ev(`document.getElementById("onglet-deroule").click()`); await sleep(50);
@@ -102,6 +102,9 @@ await withChrome(async (p) => {
   T.ok("+ Étape : insérée après l’étape réglée, champ nom en focus", (await p.ev(lire("s.etapes.length"))) === 4 && (await p.ev(`document.activeElement.id`)) === "d-etape" && (await p.ev(`document.querySelector('[data-etape="1"]').getAttribute("aria-pressed")`)) === "true");
   await p.ev(`document.querySelector('[data-o="avant"]').click()`); await sleep(400);
   T.ok("← Avant : la nouvelle étape devient la 1re", (await p.ev(lire("s.etapes[0].nom"))) === "Nouvelle étape");
+  T.ok("Dupliquer et Retirer rangés sous « Plus »", !(await p.ev(`!!document.querySelector('[data-o="dupliquer-etape"]')`)));
+  await p.ev(`document.querySelector('[data-o="plus-etape"]').click()`); await sleep(100);
+  T.ok("« Plus » : Dupliquer et Retirer affichés, aria-expanded", (await p.ev(`document.querySelector('[data-o="plus-etape"]').getAttribute("aria-expanded")`)) === "true" && (await p.ev(`!!document.querySelector('[data-o="dupliquer-etape"]') && !!document.querySelector('[data-o="retirer-etape"]')`)));
   await p.ev(`document.querySelector('[data-o="dupliquer-etape"]').click()`); await sleep(400);
   T.ok("Dupliquer l’étape", (await p.ev(lire("s.etapes.length+':'+s.etapes[1].nom"))) === "5:Nouvelle étape (copie)");
   await p.ev(`document.querySelector('[data-o="retirer-etape"]').click()`); await p.ev(`document.querySelector('[data-o="retirer-etape"]').click()`); await sleep(400);

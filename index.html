@@ -134,7 +134,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .primary:hover{background:var(--accent);filter:brightness(1.08)}
 .danger{border-color:var(--danger);color:var(--danger)}
 .danger:hover{background:var(--danger-soft)}
-button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+button[aria-pressed="true"],button[aria-expanded="true"]:not(summary){background:var(--accent-soft);border-color:var(--accent)}
 input[type=text],input[type=search],textarea{font-size:18px;background:var(--surface);border:1.5px solid var(--line-ctl);border-radius:10px;padding:8px 12px;min-height:44px;width:100%}
 textarea{min-height:160px;resize:vertical;line-height:1.5}
 label.f{display:flex;flex-direction:column;gap:4px;color:var(--ink-2);font-size:16px}
@@ -250,6 +250,8 @@ label.file{position:relative;display:inline-flex;align-items:center;font-size:16
 label.file:hover{background:var(--surface-2)}
 label.file:focus-within{outline:3px solid var(--accent);outline-offset:2px}
 label.file input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+.couleur-choix{display:inline-flex;align-items:center;gap:8px}
+.couleur-choix .puce{margin-right:0;width:22px;height:22px}
 .puce{display:inline-block;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1.5px var(--line-ctl);vertical-align:-3px;margin-right:6px}
 .chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;border-radius:10px;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--accent);margin:0}
@@ -597,7 +599,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li>Si le texte ne tient pas, le widget est encadré en pointillé (« Texte trop long »). Agrandis le widget ou raccourcis le texte.</li>
         <li>Le panneau de droite règle le contenu du widget choisi. « Garder sur toutes les étapes » le laisse à l’écran d’une étape à l’autre.</li>
         <li><strong>Fond</strong> : une couleur, le fond animé ou une image importée.</li>
-        <li><strong>Déroulé</strong> : une ligne pour le screen (titre, minuté ou pas à pas, écran clair ou sombre, repère et annonce des étapes, modèle), une ligne pour l’étape réglée (nom, durée, place, dupliquer, retirer).</li>
+        <li><strong>Déroulé</strong> : une ligne pour le screen (titre, minuté ou pas à pas, écran clair ou sombre, repère et annonce des étapes, modèle), une ligne pour l’étape réglée (nom, durée, place ; « Plus » pour la dupliquer ou la retirer).</li>
         <li><strong>Élèves</strong> : les présents du jour, prénoms ou initiales au beamer.</li>
         <li>Au clavier : <kbd>Tab</kbd> choisit un widget, les flèches le déplacent, <kbd>Maj</kbd> + flèches l’agrandissent, <kbd>Suppr</kbd> le retire, <kbd>Échap</kbd> le désélectionne.</li>
         <li>Un widget retiré par erreur : « Annuler le retrait » (en haut, quelques secondes) ou <kbd>Cmd</kbd> + <kbd>Z</kbd> le remet.</li>
@@ -2963,9 +2965,10 @@ var Reglages = (function () {
         '<span class="sep"></span><span class="lbl" id="lbl-aspect">Aspect de l’étape' + NBSP + ":</span><span class=\"groupe\" role=\"group\" aria-labelledby=\"lbl-aspect\">" +
         STYLES.map(function (x) { return '<button type="button" data-style="' + x.id + '" aria-pressed="' + (e.style === x.id) + '">' + x.nom + "</button>"; }).join("") + "</span>";
       if (e.style === "opaque") {
-        h += '<span class="lbl">Couleur' + NBSP + ":</span><span class=\"groupe\">" + COULEURS.map(function (x) {
-          return '<button type="button" data-couleur="' + x.id + '" aria-pressed="' + (e.couleur === x.id) + '"><span class="puce" data-ecran="' + s.ecran + '" style="background:' + x.fond + '" aria-hidden="true"></span>' + x.nom + "</button>";
-        }).join("") + "</span>";
+        /* couleur : un seul sélecteur (4 boutons de plus sur la ligne, c'était trop) ; la pastille montre la couleur choisie, au ton de l'écran */
+        var cc = parId(COULEURS, e.couleur) || COULEURS[0];
+        h += '<label class="lbl" for="w-couleur">Couleur</label><span class="couleur-choix"><span class="puce" data-ecran="' + s.ecran + '" style="background:' + cc.fond + '" aria-hidden="true"></span>' +
+          '<select id="w-couleur">' + COULEURS.map(function (x) { return '<option value="' + x.id + '"' + (e.couleur === x.id ? " selected" : "") + ">" + x.nom + "</option>"; }).join("") + "</select></span>";
       }
     } else if (etat.onglet === "fond") {
       var imgs = Images.liste(), idCourant = idImage(e.fond);
@@ -3001,8 +3004,10 @@ var Reglages = (function () {
         (s.minute ? '<span class="duree"><label class="lbl" for="d-duree">Durée</label><input type="number" id="d-duree" aria-describedby="d-min" min="1" max="180" value="' + Math.max(1, Math.round(e.duree / 60)) + '"><span class="lbl" id="d-min">min</span></span>' : "") +
         '<span class="groupe"><button type="button" data-o="avant" aria-label="Déplacer l’étape avant"' + (etat.cur === 0 ? " disabled" : "") + '>← Avant</button>' +
         '<button type="button" data-o="apres" aria-label="Déplacer l’étape après"' + (etat.cur === s.etapes.length - 1 ? " disabled" : "") + ">Après →</button></span>" +
-        '<button type="button" data-o="dupliquer-etape">Dupliquer l’étape</button>' +
-        (s.etapes.length > 1 ? '<button type="button" class="danger" data-o="retirer-etape">' + (etat.arme === "retirer-etape" ? "Confirmer" + NBSP + ": retirer l’étape" : "Retirer l’étape") + "</button>" : "") + "</div>";
+        /* actions rares de l'étape derrière « Plus » (même geste que « Plus » des screens à l'accueil) */
+        '<button type="button" data-o="plus-etape" aria-expanded="' + !!etat.plusEtape + '" aria-controls="plus-etape">Plus</button>' +
+        (etat.plusEtape ? '<span class="groupe" id="plus-etape"><button type="button" data-o="dupliquer-etape">Dupliquer l’étape</button>' +
+          (s.etapes.length > 1 ? '<button type="button" class="danger" data-o="retirer-etape">' + (etat.arme === "retirer-etape" ? "Confirmer" + NBSP + ": retirer l’étape" : "Retirer l’étape") + "</button>" : "") + "</span>" : "") + "</div>";
     } else {
       var pr = presentsClasse(), el = etat.classe.eleves;
       h = '<span class="lbl">Présents aujourd’hui' + NBSP + ":</span>" + (el.length ? el.map(function (n, i) {
@@ -3021,7 +3026,6 @@ var Reglages = (function () {
     var s = etat.screen, en = etape(), n = s.etapes.length, o = b.dataset.o;
     if (b.dataset.ajouter) { etat.ajoutOuvert = false; var d = $("ajout"); if (d) d.open = false; ajouter(b.dataset.ajouter); return; }
     if (b.dataset.style) { en.style = b.dataset.style; sauver(); rendreScene(); apresOnglet('[data-style="' + en.style + '"]'); return; }
-    if (b.dataset.couleur) { en.couleur = b.dataset.couleur; sauver(); rendreScene(); apresOnglet('[data-couleur="' + en.couleur + '"]'); return; }
     if (b.dataset.fond) { en.fond = b.dataset.fond; sauver(); rendreScene(); apresOnglet('[data-fond="' + en.fond + '"]'); return; }
     if (b.classList.contains("danger") && etat.arme !== o) { etat.arme = o; apresOnglet('[data-o="' + o + '"]'); return; }
     etat.arme = "";
@@ -3034,6 +3038,9 @@ var Reglages = (function () {
         var k = remplacerFond("img:" + idr, "sable"); sauver(); rendreScene(); apresOnglet('[data-fond="sable"]');
         dire("Image " + guil(nomr) + " retirée. " + (k > 1 ? k + " étapes repassent" : "L’étape repasse") + " au fond Sable.");
       }).catch(function () { dire("L’image n’a pas pu être retirée."); rendreOnglet(); });
+    } else if (o === "plus-etape") {
+      etat.plusEtape = !etat.plusEtape; if (!etat.plusEtape && etat.arme === "retirer-etape") etat.arme = "";
+      rendreOnglet(); apresOnglet(etat.plusEtape ? '[data-o="dupliquer-etape"]' : '[data-o="plus-etape"]'); return;
     } else if (o === "fond-partout") {
       s.etapes.forEach(function (x) { x.fond = en.fond; }); sauver();
       dire("Fond " + guil(nomFond(en.fond)) + " appliqué aux " + pluriel(n, "étape") + ".");
@@ -3108,6 +3115,11 @@ var Reglages = (function () {
           "L’image n’a pas pu être importée (stockage plein ou image illisible).");
         rendreOnglet();
       });
+      return;
+    }
+    if (t.id === "w-couleur") {
+      etape().couleur = parId(COULEURS, t.value) ? t.value : "clair"; sauver(); rendreScene(); apresOnglet("#w-couleur");
+      dire("Couleur des widgets" + NBSP + ": " + (parId(COULEURS, etape().couleur) || COULEURS[0]).nom + ".");
       return;
     }
     if (t.id === "d-mode") {
