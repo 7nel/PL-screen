@@ -48,7 +48,7 @@ Dans les réglages : un widget retiré par erreur se remet avec « Annuler le 
 
 À faire une fois en classe, depuis l’ordinateur habituel :
 
-- Projeter un screen : le plein écran s’ouvre, sans bandes autres que noires.
+- Projeter un screen : le plein écran s’ouvre, sans bandes autres que noires. La projection part toujours de la première étape ; dans les réglages, « Projeter cette étape » part de l’étape réglée.
 - Lire depuis le fond de la classe : consigne, minuteur, groupes, tirage.
 - La télécommande change d’étape (touches Page précédente et Page suivante).
 - La pastille se cache après quelques secondes et revient quand on bouge la souris.

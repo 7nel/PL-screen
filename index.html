@@ -593,7 +593,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
     <section id="aide-projection" aria-labelledby="aide-h-projection">
       <h3 id="aide-h-projection">Projeter</h3>
       <ul>
-        <li>« Projeter » passe en plein écran.</li>
+        <li>« Projeter » passe en plein écran, à partir de la première étape. Dans les réglages, « Projeter cette étape » part de l’étape réglée (utile pour vérifier une étape ou reprendre après une pause).</li>
         <li>Les flèches ou la télécommande changent d’étape.</li>
         <li>Bouge la souris : la pastille apparaît en bas à droite. Elle donne les réglages, le crayon, les étapes et la lecture.</li>
         <li>Déroulé minuté : la lecture lance le temps. À la fin d’une étape, la suivante arrive seule.</li>
@@ -677,6 +677,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       <div class="where"><h2 id="titre-screen" tabindex="-1"></h2><span id="classe-screen"></span></div>
       <span id="statut-reglages" class="note" role="status" aria-live="polite"></span>
       <button type="button" id="annuler-retrait" data-r="annuler-retrait" hidden>Annuler le retrait</button>
+      <button type="button" id="projeter-etape" data-r="projeter-etape" hidden>Projeter cette étape</button>
       <button type="button" class="primary" data-r="projeter">Projeter</button>
     </div>
     <div class="menu" role="tablist" aria-label="Réglages du screen">
@@ -2058,6 +2059,7 @@ var Reglages = (function () {
       return '<button type="button" data-etape="' + i + '" aria-pressed="' + (i === etat.cur) + '">' + esc(e.nom) +
         (s.minute ? "<small>" + Math.round(e.duree / 60) + NBSP + "min</small>" : "") + "</button>";
     }).join("");
+    $("projeter-etape").hidden = etat.cur === 0;
   }
 
   /* ----- scène ----- */
@@ -3148,7 +3150,9 @@ var Reglages = (function () {
     var r = b.dataset.r;
     if (r === "accueil") { C.sauverMaintenant(); location.hash = ""; }
     else if (r === "annuler-retrait") annulerRetrait();
-    else if (r === "projeter") { C.sauverMaintenant(); Projection.lancer(etat.screen.id, etat.cur); }
+    /* « Projeter » part toujours du début ; « Projeter cette étape » (proposé hors de l'étape 1) part de l'étape réglée */
+    else if (r === "projeter") { C.sauverMaintenant(); Projection.lancer(etat.screen.id, 0); }
+    else if (r === "projeter-etape") { C.sauverMaintenant(); Projection.lancer(etat.screen.id, etat.cur); }
     else if (r === "ajouter-etape") {
       var en = etape(), n = Donnees.nouvelleEtape("Étape " + (etat.screen.etapes.length + 1), 600);
       n.fond = en.fond; n.style = en.style; n.couleur = en.couleur;
