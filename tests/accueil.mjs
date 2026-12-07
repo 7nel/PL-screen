@@ -11,6 +11,7 @@ await withChrome(async (p) => {
   await p.goto(U, { wait: 1200 });
   await p.ev("localStorage.clear()"); await p.goto(U + "?vide", { wait: 900 });
   T.ok("premier lancement : message d’accueil et 0 erreur", (await p.text(".vide-accueil h3")) === "Bienvenue" && p.errors.length === 0, JSON.stringify(p.errors));
+  T.ok("accueil vide : ni recherche, ni tri, ni archives, un seul « + Nouvelle classe »", await p.ev(`document.querySelector("#accueil .outils").hidden && [...document.querySelectorAll('button[data-a="nouvelle-classe"]')].filter(b=>b.offsetParent).length===1`));
   // créer une classe
   await p.ev(`${btn("nouvelle-classe")}.click()`); await sleep(100);
   T.ok("nouvelle classe : le champ nom a le focus", await p.ev("document.activeElement && document.activeElement.dataset.champ==='nom'"));
@@ -19,6 +20,7 @@ await withChrome(async (p) => {
   await sleep(400);
   T.ok("titre et compte mis à jour sans reconstruire", (await p.text(".cls-head h3")) === "9e A" && (await p.text(".meta")).startsWith("3 élèves"), await p.text(".meta"));
   T.ok("doublon de prénom signalé", ((await p.text(".doublons")) || "").includes("élève un"), await p.text(".doublons"));
+  T.ok("une classe : « + Nouvelle classe » en haut, toujours pas de recherche", await p.ev(`!document.getElementById("btn-nouvelle-classe").hidden && document.getElementById("champ-recherche").hidden`));
   T.ok("enregistré : 3 prénoms", await p.ev(`${D}.charger().classes[0].eleves.length===3`));
   await p.ev(`document.querySelector('input[value="initiales"]').click()`); await sleep(400);
   T.ok("affichage initiales enregistré", await p.ev(`${D}.charger().classes[0].affichage==="initiales"`));
@@ -49,6 +51,7 @@ await withChrome(async (p) => {
   r = await p.ev(`(()=>{const d=${D}.charger();return {n:d.classes[1].screens.length,diff:d.classes[1].screens[0].id!==d.classes[0].screens[0].id}})()`);
   T.ok("copier vers une autre classe (nouveaux ids)", r.n === 1 && r.diff, JSON.stringify(r));
   // recherche
+  T.ok("deux classes : recherche et tri affichés", await p.ev(`!document.getElementById("champ-recherche").hidden && !document.getElementById("champ-tri").hidden`));
   await p.ev(`(()=>{const i=document.getElementById("recherche");i.value="appui";i.dispatchEvent(new Event("input",{bubbles:true}))})()`); await sleep(100);
   r = await p.ev(`[...document.querySelectorAll(".cls h3")].map(h=>h.textContent)`);
   const lignes = await p.ev(`[...document.querySelectorAll(".cls")].map(c=>c.querySelectorAll("li[data-screen]").length)`);

@@ -229,6 +229,7 @@ legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
 .bar .ligne{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
 .bar .ligne+.ligne{border-top:1px solid var(--line);padding-top:10px}
 .bar .lg{font-family:var(--num);font-weight:600;font-size:16px;padding-right:6px}
+.bar .a-droite{margin-left:auto}
 .bar .ligne input[type=text]{width:200px}
 .bar .duree{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 @media (max-width:640px){.bar .lg{width:100%}}
@@ -482,7 +483,9 @@ body.fige .fond[data-fond="anime"]::before,body.fige .fond[data-fond="anime"]::a
 .panel .stickers button{padding:4px;border-radius:12px;aspect-ratio:1;min-height:44px}
 .panel .stickers button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
 .panel .stickers img{width:100%;height:100%;object-fit:contain;display:block}
-.aide-clavier{margin-top:10px}
+.aide-clavier{margin-top:10px;color:var(--ink-2);font-size:16px}
+.aide-clavier summary{cursor:pointer;width:max-content;max-width:100%;min-height:44px;display:flex;align-items:center}
+.aide-clavier p{margin:2px 0 0}
 kbd{font-family:var(--num);font-size:16px;border:1px solid var(--line-ctl);border-radius:6px;padding:0 5px}
 /* ---------- projection (phase 4) ----------
    L'écran projeté seul, aussi grand que possible en 16:9. Les bandes autour sont noires (#000, aucune lumière
@@ -679,11 +682,11 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
   <main id="accueil" aria-labelledby="titre-accueil">
     <div class="home-head">
       <div><h2 id="titre-accueil">Mes classes</h2><p id="sous-titre-accueil">Choisis un screen pour le régler ou le projeter.</p></div>
-      <button class="primary" type="button" data-a="nouvelle-classe">+ Nouvelle classe</button>
+      <button class="primary" type="button" id="btn-nouvelle-classe" data-a="nouvelle-classe">+ Nouvelle classe</button>
     </div>
     <div class="outils" role="search">
-      <label class="f">Rechercher une classe ou un screen<input type="search" id="recherche" autocomplete="off" maxlength="80"></label>
-      <label class="f" style="flex:0 1 auto">Trier<select id="tri"><option value="usage">Utilisés récemment</option><option value="nom">Par nom</option></select></label>
+      <label class="f" id="champ-recherche">Rechercher une classe ou un screen<input type="search" id="recherche" autocomplete="off" maxlength="80"></label>
+      <label class="f" id="champ-tri" style="flex:0 1 auto">Trier<select id="tri"><option value="usage">Utilisés récemment</option><option value="nom">Par nom</option></select></label>
       <button type="button" id="btn-archives" data-a="archives" aria-pressed="false">Archives</button>
     </div>
     <p id="rappel-sauvegarde" class="rappel" hidden></p>
@@ -729,7 +732,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       </div>
       <aside class="panel" id="panneau" aria-label="Réglages du widget"></aside>
     </div>
-    <p class="note aide-clavier" id="aide-grille">Clique sur un widget pour le choisir, glisse-le pour le déplacer, tire le coin pour l’agrandir. Au clavier&#8239;: <kbd>Tab</kbd> pour choisir, flèches pour déplacer, <kbd>Maj</kbd> + flèches pour redimensionner, <kbd>Suppr</kbd> pour retirer (<kbd>Cmd</kbd> + <kbd>Z</kbd> pour annuler), <kbd>Échap</kbd> pour désélectionner.</p>
+    <details class="aide-clavier"><summary>Déplacer et agrandir les widgets</summary><p class="note" id="aide-grille">Clique sur un widget pour le choisir, glisse-le pour le déplacer, tire le coin pour l’agrandir. Au clavier&#8239;: <kbd>Tab</kbd> pour choisir, flèches pour déplacer, <kbd>Maj</kbd> + flèches pour redimensionner, <kbd>Suppr</kbd> pour retirer (<kbd>Cmd</kbd> + <kbd>Z</kbd> pour annuler), <kbd>Échap</kbd> pour désélectionner.</p></details>
   </section>
   <section id="projection" aria-label="Projection" hidden>
     <div class="stage" id="scene-p" tabindex="-1" role="region" aria-roledescription="écran projeté" aria-label="Écran projeté">
@@ -1780,6 +1783,15 @@ var Accueil = (function () {
     $("titre-accueil").textContent = vue.archives ? "Archives" : "Mes classes";
     $("sous-titre-accueil").textContent = vue.archives ? "Restaure ou supprime ce qui est archivé." : "Choisis un screen pour le régler ou le projeter.";
     $("tri").value = vue.tri;
+    /* outils seulement quand ils servent : recherche et tri à partir de 2 classes ou 6 screens, Archives s'il y a des archives ;
+       sans aucune classe, le seul « + Nouvelle classe » est celui de l'accueil vide */
+    var nbC = donnees.classes.filter(function (c) { return !c.archivee; }).length, nbS = 0;
+    donnees.classes.forEach(function (c) { nbS += c.screens.length; });
+    var chercher = nbC >= 2 || nbS >= 6 || !!vue.recherche;
+    $("champ-recherche").hidden = $("champ-tri").hidden = !chercher;
+    ba.hidden = !n && !vue.archives;
+    document.querySelector("#accueil .outils").hidden = !chercher && ba.hidden;
+    $("btn-nouvelle-classe").hidden = !nbC && !vue.archives;
     var q = plat(vue.recherche.trim()), h = "";
 
     if (vue.archives) {
@@ -3004,16 +3016,18 @@ var Reglages = (function () {
       }
     } else if (etat.onglet === "fond") {
       var imgs = Images.liste(), idCourant = idImage(e.fond);
-      h = '<span class="lbl">Fond de l’étape' + NBSP + ":</span><span class=\"groupe\">" + FONDS.map(function (x) {
+      /* deux lignes, comme le Déroulé : les couleurs (et ce qui vaut pour toutes les étapes), puis les images */
+      h = '<div class="ligne" role="group" aria-labelledby="lg-couleurs"><span class="lg" id="lg-couleurs">Couleurs</span><span class="groupe">' + FONDS.map(function (x) {
         return '<button type="button" data-fond="' + x.id + '" aria-pressed="' + (e.fond === x.id) + '"><span class="teinte" data-teinte="' + x.id + '" data-ecran="' + s.ecran + '" aria-hidden="true"></span>' + x.nom + "</button>";
       }).join("") + "</span>" +
         (e.fond === "anime" ? (mouvementReduit()
           ? '<span class="note">Animation arrêtée' + NBSP + ": l’ordinateur demande de réduire les animations.</span>"
           : '<button type="button" data-o="figer" aria-pressed="' + estFige() + '">Figer l’animation</button>') : "") +
-        '<span class="sep"></span><span class="groupe"><span class="lbl">Photos' + NBSP + ":</span>" + PHOTOS.map(function (ph) {
+        '<button type="button" data-o="fond-partout" class="a-droite">Appliquer à toutes les étapes</button></div>' +
+        '<div class="ligne" role="group" aria-labelledby="lg-images"><span class="lg" id="lg-images">Images</span><span class="groupe">' + PHOTOS.map(function (ph) {
           return '<button type="button" class="vignette" data-fond="photo:' + ph.id + '" aria-pressed="' + (e.fond === "photo:" + ph.id) + '"><img src="fonds/' + ph.id + '-mini.jpg" alt=""><span>' + ph.nom + "</span></button>";
         }).join("") + "</span>" +
-        '<span class="sep"></span><span class="groupe"><span class="lbl">Mes images' + NBSP + ":</span>" + imgs.map(function (im) {
+        '<span class="groupe">' + imgs.map(function (im) {
           return '<button type="button" class="vignette" data-fond="img:' + im.id + '" aria-pressed="' + (idCourant === im.id) + '"><img src="' + Images.url(im.id) + '" alt=""><span>' + esc(im.nom) + "</span></button>";
         }).join("") +
         (Images.dispo() ? '<label class="file">Importer une image<input type="file" id="f-image" accept="image/png,image/jpeg,image/webp,image/gif"></label>'
@@ -3021,8 +3035,7 @@ var Reglages = (function () {
         (idCourant && Images.trouver(idCourant) ? '<button type="button" class="danger" data-o="retirer-image">' + (etat.arme === "retirer-image" ? "Confirmer" + NBSP + ": retirer l’image" : "Retirer l’image de la bibliothèque") + "</button>" +
           (etat.arme === "retirer-image" ? '<span class="note">' + texteUsages(idCourant) + "</span>" : "") : "") +
         (idCourant && !Images.trouver(idCourant) && Images.charge() ? '<span class="note">L’image de cette étape n’est plus dans ce navigateur' + NBSP + ": le fond Sable s’affiche.</span>" : "") +
-        '<span class="sep"></span><button type="button" data-o="fond-partout">Appliquer à toutes les étapes</button>' +
-        (idCourant || photo(e.fond) ? '<span class="note">Sur une image, le contraste du texte n’est garanti qu’avec l’aspect Opaque ou Verre.</span>' : "");
+        (idCourant || photo(e.fond) ? '<span class="note">Sur une image, le contraste du texte n’est garanti qu’avec l’aspect Opaque ou Verre.</span>' : "") + "</div>";
     } else if (etat.onglet === "deroule") {
       /* deux lignes : ce qui vaut pour tout le screen, puis l'étape réglée (le même ordre que la rangée d'étapes, de gauche à droite) */
       h = '<div class="ligne" role="group" aria-labelledby="lg-screen"><span class="lg" id="lg-screen">Screen</span>' +
