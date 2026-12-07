@@ -6,7 +6,7 @@ Pensé pour un·e enseignant·e qui anime une séance au beamer. Chaque étape d
 
 **État** : toutes les phases du plan sont construites (accueil, réglages, projection, dix-huit widgets, fonds, sauvegarde, aide intégrée). Reste le test au vrai beamer, en classe. L’aide est accessible par le bouton « Aide » en haut de la page.
 
-En projection : flèches ou télécommande pour changer d’étape, Espace pour lancer ou mettre en pause, Échap pour quitter le plein écran puis revenir aux réglages.
+En projection : flèches ou télécommande pour changer d’étape, Début et Fin pour la première et la dernière étape, Espace pour lancer ou mettre en pause (sauf sur un bouton), Échap pour quitter le plein écran puis revenir aux réglages. Une étape sans widget affiche son nom au milieu de l’écran.
 
 Dans les réglages : un widget retiré par erreur se remet avec « Annuler le retrait » (en haut, 12 secondes) ou Cmd + Z.
 
