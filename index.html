@@ -227,7 +227,7 @@ legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
 .bar .ligne{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
 .bar .ligne+.ligne{border-top:1px solid var(--line);padding-top:10px}
 .bar .lg{font-family:var(--num);font-weight:600;font-size:16px;padding-right:6px}
-.bar .ligne input[type=text]{width:220px}
+.bar .ligne input[type=text]{width:200px}
 .bar .duree{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 @media (max-width:640px){.bar .lg{width:100%}}
 /* « + Ajouter un widget » : menu déroulant posé par-dessus la scène, 4 familles en colonnes */
@@ -239,7 +239,7 @@ legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
 .familles{position:absolute;z-index:20;top:calc(100% + 8px);left:0;display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:4px 18px;
   width:max-content;max-width:min(92vw,820px);padding:16px 18px 18px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-panel);box-shadow:var(--shadow)}
 .famille{display:flex;flex-direction:column;gap:6px;align-items:stretch}
-.famille h4{font-family:var(--num);font-weight:600;font-size:16px;color:var(--ink-2);margin:0 0 2px;padding-left:4px}
+.famille h3{font-family:var(--num);font-weight:600;font-size:16px;color:var(--ink-2);margin:0 0 2px;padding-left:4px}
 .famille button{text-align:left;border-color:transparent;background:transparent;padding:6px 12px}
 .famille button:hover{background:var(--surface-2)}
 @media (max-width:700px){.familles{grid-template-columns:repeat(2,minmax(130px,1fr));max-width:calc(100vw - 40px)}}
@@ -605,7 +605,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li>Déroulé minuté : la lecture lance le temps. À la fin d’une étape, la suivante arrive seule.</li>
         <li>Pas à pas : la lecture fait tourner les minuteurs.</li>
         <li><kbd>Espace</kbd> lance ou met en pause, sans montrer la pastille.</li>
-        <li>En bas à gauche, un repère montre les étapes faites et celle qui se déroule ; à la fin du déroulé minuté, il est plein et écrit « Fini ». À chaque changement d’étape, son nom s’affiche en grand en haut de l’écran pendant 3 secondes (« Étape 2/4 · Lecture · 10 min »), pour que les élèves sachent où on en est. La pastille écrit aussi l’étape (« 2/3 · Travail ») et, à la fin, propose le retour aux réglages. « Repère et annonce des étapes en projection » (menu Déroulé) enlève le repère et l’annonce.</li>
+        <li>En bas à gauche, un repère montre les étapes faites et celle qui se déroule ; à la fin du déroulé minuté, il est plein et écrit « Fini ». À chaque changement d’étape, son nom s’affiche en grand en haut de l’écran pendant 3 secondes (« Étape 2/4 · Lecture · 10 min »), pour que les élèves sachent où on en est. La pastille écrit aussi l’étape (« 2/3 · Travail ») et, à la fin, propose le retour aux réglages. « Repère et annonce des étapes » (menu Déroulé) enlève le repère et l’annonce.</li>
         <li>À la fin d’un déroulé minuté, la dernière étape reste à l’écran et la pastille affiche « Fin du déroulé ».</li>
         <li>Consigne et mode de travail : double-clic (ou <kbd>Entrée</kbd>) pour changer le texte. « Valider » l’enregistre, « Annuler » le laisse tel quel. En plein écran, <kbd>Échap</kbd> annule mais quitte aussi le plein écran : préfère « Annuler ».</li>
         <li><kbd>Échap</kbd> quitte le plein écran. Un second <kbd>Échap</kbd> revient aux réglages.</li>
@@ -2062,7 +2062,7 @@ var Reglages = (function () {
   function rendreEtapes() {
     var s = etat.screen;
     $("liste-etapes").innerHTML = s.etapes.map(function (e, i) {
-      return '<button type="button" data-etape="' + i + '" aria-pressed="' + (i === etat.cur) + '">' + esc(e.nom) +
+      return '<button type="button" data-etape="' + i + '" aria-pressed="' + (i === etat.cur) + '" aria-label="Étape ' + (i + 1) + " sur " + s.etapes.length + NBSP + ": " + esc(e.nom) + (s.minute ? ", " + Math.round(e.duree / 60) + NBSP + "min" : "") + '">' + esc(e.nom) +
         (s.minute ? "<small>" + Math.round(e.duree / 60) + NBSP + "min</small>" : "") + "</button>";
     }).join("");
     /* à l'étape 1, le bouton ferait comme « Projeter » : invisible, mais il garde sa place (la barre ne bouge pas) */
@@ -2949,7 +2949,7 @@ var Reglages = (function () {
       /* ajouter : un seul bouton, qui ouvre les 18 widgets rangés en 4 familles (la scène reste visible dès le premier écran) */
       h = '<details class="ajout" id="ajout"' + (etat.ajoutOuvert ? " open" : "") + '><summary class="primary">+ Ajouter un widget</summary><div class="familles">' +
         FAMILLES.map(function (f) {
-          return '<div class="famille" role="group" aria-labelledby="fam-' + f.id + '"><h4 id="fam-' + f.id + '">' + f.nom + "</h4>" + f.types.map(function (k) {
+          return '<div class="famille" role="group" aria-labelledby="fam-' + f.id + '"><h3 id="fam-' + f.id + '">' + f.nom + "</h3>" + f.types.map(function (k) {
             return '<button type="button" data-ajouter="' + k + '">' + NOMS[k] + "</button>";
           }).join("") + "</div>";
         }).join("") + "</div></details>" +
@@ -2985,9 +2985,9 @@ var Reglages = (function () {
       /* deux lignes : ce qui vaut pour tout le screen, puis l'étape réglée (le même ordre que la rangée d'étapes, de gauche à droite) */
       h = '<div class="ligne" role="group" aria-labelledby="lg-screen"><span class="lg" id="lg-screen">Screen</span>' +
         '<label class="lbl" for="d-titre">Titre</label><input type="text" id="d-titre" maxlength="80" value="' + esc(s.titre) + '">' +
-        '<label class="lbl" for="d-mode">Déroulé</label><select id="d-mode"><option value="minute"' + (s.minute ? " selected" : "") + '>Minuté (passage automatique)</option><option value="pas"' + (s.minute ? "" : " selected") + ">Pas à pas</option></select>" +
+        '<label class="lbl" for="d-mode">Déroulé</label><select id="d-mode"><option value="minute"' + (s.minute ? " selected" : "") + '>Minuté</option><option value="pas"' + (s.minute ? "" : " selected") + ">Pas à pas</option></select>" +
         '<label class="lbl" for="d-ecran">Écran</label><select id="d-ecran"><option value="clair"' + (s.ecran === "sombre" ? "" : " selected") + '>Clair</option><option value="sombre"' + (s.ecran === "sombre" ? " selected" : "") + ">Sombre</option></select>" +
-        '<label class="chk"><input type="checkbox" id="d-repere"' + (C.lirePref("pl-screen-repere", "1") !== "0" ? " checked" : "") + '> Repère et annonce des étapes en projection</label>' +
+        '<label class="chk"><input type="checkbox" id="d-repere"' + (C.lirePref("pl-screen-repere", "1") !== "0" ? " checked" : "") + '> Repère et annonce des étapes</label>' +
         '<button type="button" data-o="modele">Enregistrer comme modèle</button></div>' +
         '<div class="ligne" role="group" aria-labelledby="lg-etape"><span class="lg" id="lg-etape">Étape ' + (etat.cur + 1) + " sur " + s.etapes.length + "</span>" +
         '<label class="lbl" for="d-etape">Nom</label><input type="text" id="d-etape" maxlength="80" value="' + esc(e.nom) + '">' +
@@ -3076,7 +3076,10 @@ var Reglages = (function () {
   onglet.addEventListener("input", function (e) {
     var t = e.target, s = etat.screen, en = etape();
     if (t.id === "d-titre") { s.titre = t.value.slice(0, 80) || "Screen sans titre"; rendreEntete(); sauver(); }
-    else if (t.id === "d-etape") { en.nom = t.value.slice(0, 80) || "Étape " + (etat.cur + 1); rendreEtapes(); sauver(); }
+    else if (t.id === "d-etape") {
+      en.nom = t.value.slice(0, 80) || "Étape " + (etat.cur + 1); rendreEtapes(); sauver();
+      var pt = $("panneau-titre"); if (pt && !etat.sel) pt.textContent = "Étape " + (etat.cur + 1) + NBSP + ": " + en.nom;   /* le panneau suit le nouveau nom */
+    }
     else if (t.id === "d-duree") {
       var m = Math.round(Number(t.value));
       if (isFinite(m) && m >= 1) { en.duree = Math.min(180, m) * 60; rendreEtapes(); rendreScene(); sauver(); }
@@ -3161,7 +3164,7 @@ var Reglages = (function () {
     else if (r === "projeter") { C.sauverMaintenant(); Projection.lancer(etat.screen.id, 0); }
     else if (r === "projeter-etape") { C.sauverMaintenant(); Projection.lancer(etat.screen.id, etat.cur); }
     else if (r === "ajouter-etape") {
-      var en = etape(), n = Donnees.nouvelleEtape("Étape " + (etat.screen.etapes.length + 1), 600);
+      var en = etape(), n = Donnees.nouvelleEtape("Nouvelle étape", 600);   /* nom neutre : elle s'insère après l'étape réglée */
       n.fond = en.fond; n.style = en.style; n.couleur = en.couleur;
       etat.screen.etapes.splice(etat.cur + 1, 0, n); sauver();
       choisirOnglet("deroule", false);

@@ -101,11 +101,16 @@ await withChrome(async (p) => {
   await p.ev(`document.querySelector('[data-r="ajouter-etape"]').click()`); await sleep(400);
   T.ok("+ Étape : insérée après l’étape réglée, champ nom en focus", (await p.ev(lire("s.etapes.length"))) === 4 && (await p.ev(`document.activeElement.id`)) === "d-etape" && (await p.ev(`document.querySelector('[data-etape="1"]').getAttribute("aria-pressed")`)) === "true");
   await p.ev(`document.querySelector('[data-o="avant"]').click()`); await sleep(400);
-  T.ok("← Avant : la nouvelle étape devient la 1re", (await p.ev(lire("s.etapes[0].nom"))) === "Étape 4");
+  T.ok("← Avant : la nouvelle étape devient la 1re", (await p.ev(lire("s.etapes[0].nom"))) === "Nouvelle étape");
   await p.ev(`document.querySelector('[data-o="dupliquer-etape"]').click()`); await sleep(400);
-  T.ok("Dupliquer l’étape", (await p.ev(lire("s.etapes.length+':'+s.etapes[1].nom"))) === "5:Étape 4 (copie)");
+  T.ok("Dupliquer l’étape", (await p.ev(lire("s.etapes.length+':'+s.etapes[1].nom"))) === "5:Nouvelle étape (copie)");
   await p.ev(`document.querySelector('[data-o="retirer-etape"]').click()`); await p.ev(`document.querySelector('[data-o="retirer-etape"]').click()`); await sleep(400);
   T.ok("Retirer l’étape (2 clics)", (await p.ev(lire("s.etapes.length"))) === 4);
+  // renommer : le titre du panneau suit ; les boutons d'étape disent leur position (critique 2026-12-07)
+  await p.ev(`(()=>{const i=document.getElementById("d-etape");i.value="Lecture";i.dispatchEvent(new Event("input",{bubbles:true}))})()`); await sleep(400);
+  T.ok("nom de l’étape : le titre du panneau suit", ((await p.text("#panneau-titre")) || "").endsWith("Lecture"), await p.text("#panneau-titre"));
+  T.ok("bouton d’étape : « Étape n sur 4 » pour le lecteur d’écran", /^Étape \d sur 4/.test(await p.ev(`document.querySelector('[data-etape="0"]').getAttribute("aria-label")`)));
+  T.ok("menu d’ajout : titres de famille en h3 (pas de saut depuis h2)", await p.ev(`(()=>{document.getElementById("onglet-widgets").click();const ok=!!document.querySelector("#fam-afficher") && document.querySelector("#fam-afficher").tagName==="H3";document.getElementById("onglet-deroule").click();return ok})()`));
   await p.ev(`(()=>{const s=document.getElementById("d-mode");s.value="pas";s.dispatchEvent(new Event("change",{bubbles:true}))})()`); await sleep(400);
   T.ok("pas à pas : durées masquées", (await p.ev(lire("s.minute"))) === false && !(await p.ev(`!!document.getElementById("d-duree")`)));
   // ton de l'écran projeté (critique 2026-12-07) : propre au screen, clair par défaut
