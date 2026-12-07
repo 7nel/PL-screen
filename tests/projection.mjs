@@ -34,8 +34,11 @@ await withChrome(async (p) => {
   // repère du déroulé (critique 2026-12-04) : un segment par étape, étape en cours marquée ; position écrite dans la pastille
   T.ok("repère : 3 segments, le 1er en cours, visible", (await p.ev(`(()=>{const r=document.getElementById("repere");return !r.hidden && r.children.length===3 && r.children[0].classList.contains("cur")})()`)));
   T.ok("pastille : « 1/3 · Un »", (await p.text("#pos-etape")) === "1/3 · Un", await p.text("#pos-etape"));
+  // minuté ouvert en pause (critique 2026-12-07, 3e passage) : la pastille reste visible tant qu'on n'a pas lancé
   await sleep(2900);
-  T.ok("pastille cachée après 2,5 s, curseur caché", (await p.ev(off)) && (await p.ev(`document.getElementById("projection").classList.contains("repos")`)));
+  T.ok("minuté pas encore lancé : pastille toujours visible, lecture proposée", !(await p.ev(off)) && (await p.ev(`document.querySelector('[data-p="lecture"]').classList.contains("propose")`)));
+  await p.ev(`document.getElementById("scene-p").focus()`); await p.key(" ", "Space", 32); await p.key(" ", "Space", 32); await sleep(2900);
+  T.ok("une fois lancé, pastille cachée après 2,5 s, curseur caché", (await p.ev(off)) && (await p.ev(`document.getElementById("projection").classList.contains("repos")`)));
   // flèches et télécommande sans montrer la pastille
   const garde = await p.ev(`(()=>{const e=document.querySelector('#grille-p .w.horloge');e.dataset.marque="1";return !!e})()`);
   await p.right(); await sleep(150);
@@ -129,10 +132,19 @@ await withChrome(async (p) => {
   await p.ev(`(()=>{const D=${D};const d=D.charger();d.classes[0].screens[1].ecran="sombre";D.enregistrer(d)})()`);
   await p.goto(U + "?u#projection/" + ids[1], { scheme: "light", wait: 800 });
   T.ok("ordinateur en clair, screen sombre : l’écran projeté est sombre", (await p.ev(bgP)) === "#1e2220");
+  // → sur la dernière étape : fin du déroulé, dans tout mode ; « Fin du déroulé » reste jusqu'au prochain geste
+  await p.goto(U + "?f#projection/" + ids[0], { scheme: "light", wait: 800 });
+  await p.ev(`document.getElementById("scene-p").focus()`);
+  await p.right(); await p.right(); await sleep(100);
+  T.ok("dernière étape : → s’appelle « Terminer le déroulé »", (await p.ev(`document.querySelector('[data-p="suivante"]').getAttribute("aria-label")`)) === "Terminer le déroulé");
+  await p.right(); await sleep(4600);
+  T.ok("→ sur la dernière étape : fin, « Fin du déroulé » encore affiché après 4,6 s, pastille visible", (await p.ev(`document.getElementById("repere").classList.contains("fin")`)) && (await p.ev(`(()=>{const b=document.getElementById("bandeau");return !b.hidden && b.textContent})()`)) === "Fin du déroulé" && !(await p.ev(off)));
+  await p.key("ArrowLeft", "ArrowLeft", 37); await sleep(150);
+  T.ok("← depuis la fin : étape 2, fin effacée, bandeau d’étape", (await p.ev(etapeP)) === "2" && !(await p.ev(`document.getElementById("repere").classList.contains("fin")`)) && ((await p.text("#bandeau")) || "").startsWith("Étape 2/3"));
   T.ok("0 erreur console", p.errors.length === 0, JSON.stringify(p.errors));
   for (const [w, h] of [[1440, 900], [500, 900]]) for (const scheme of ["light", "dark"]) {
     await p.goto(U + "?c#projection/" + ids[0], { w, h, scheme, wait: 800 });
-    if (w === 1440 && scheme === "light") { await sleep(2800); T.ok("après rechargement aussi, la pastille se cache", await p.ev(off)); await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 200, y: 200 }); }
+    if (w === 1440 && scheme === "light") { await sleep(2800); T.ok("après rechargement d’un minuté non lancé : pastille visible", !(await p.ev(off))); await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 200, y: 200 }); }
     T.ok(`${w} px ${scheme} : pas de défilement`, !(await p.ev("document.documentElement.scrollWidth>innerWidth || document.documentElement.scrollHeight>innerHeight")));
     if (CAPT) await p.shot(`${CAPT}/projection-${w}-${scheme}.png`);
   }

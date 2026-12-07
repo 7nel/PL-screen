@@ -601,11 +601,11 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       <ul>
         <li>« Projeter » passe en plein écran, à partir de la première étape. Dans les réglages, « Projeter cette étape » part de l’étape réglée (utile pour vérifier une étape ou reprendre après une pause).</li>
         <li>Les flèches ou la télécommande changent d’étape.</li>
-        <li>Bouge la souris : la pastille apparaît en bas à droite. Elle donne les réglages, le crayon, les étapes et la lecture.</li>
+        <li>Bouge la souris : la pastille apparaît en bas à droite. Elle donne les réglages, le crayon, les étapes et la lecture. Un déroulé minuté s’ouvre en pause : la pastille reste alors affichée, lecture en vert, jusqu’au premier lancement.</li>
         <li>Déroulé minuté : la lecture lance le temps. À la fin d’une étape, la suivante arrive seule.</li>
         <li>Pas à pas : la lecture fait tourner les minuteurs.</li>
         <li><kbd>Espace</kbd> lance ou met en pause, sans montrer la pastille.</li>
-        <li>En bas à gauche, un repère montre les étapes faites et celle qui se déroule ; à la fin du déroulé minuté, il est plein et écrit « Fini ». À chaque changement d’étape, son nom s’affiche en grand en haut de l’écran pendant 3 secondes (« Étape 2/4 · Lecture · 10 min »), pour que les élèves sachent où on en est. La pastille écrit aussi l’étape (« 2/3 · Travail ») et, à la fin, propose le retour aux réglages. « Repère et annonce des étapes » (menu Déroulé) enlève le repère et l’annonce.</li>
+        <li>En bas à gauche, un repère montre les étapes faites et celle qui se déroule . À la fin du déroulé (fin du temps en minuté, ou flèche → sur la dernière étape), il est plein et écrit « Fini », « Fin du déroulé » reste écrit en grand en haut jusqu’au prochain geste, et la pastille reste affichée. À chaque changement d’étape, son nom s’affiche en grand en haut de l’écran pendant 3 secondes (« Étape 2/4 · Lecture · 10 min »), pour que les élèves sachent où on en est. La pastille écrit aussi l’étape (« 2/3 · Travail ») et, à la fin, propose le retour aux réglages. « Repère et annonce des étapes » (menu Déroulé) enlève le repère et l’annonce.</li>
         <li>À la fin d’un déroulé minuté, la dernière étape reste à l’écran et la pastille affiche « Fin du déroulé ».</li>
         <li>Consigne et mode de travail : double-clic (ou <kbd>Entrée</kbd>) pour changer le texte. « Valider » l’enregistre, « Annuler » le laisse tel quel. En plein écran, <kbd>Échap</kbd> annule mais quitte aussi le plein écran : préfère « Annuler ».</li>
         <li><kbd>Échap</kbd> quitte le plein écran. Un second <kbd>Échap</kbd> revient aux réglages.</li>
@@ -3238,7 +3238,7 @@ var Projection = (function () {
     if (etat.ouvert && etat.screen === t.screen) return true;
     etat.ouvert = true; etat.classe = t.classe; etat.screen = t.screen;
     etat.cur = typeof depart === "number" && depart >= 0 && depart < t.screen.etapes.length ? depart : 0;
-    etat.marche = false; etat.fin = false; etat.ecoule = 0; etat.propres = {}; etat.dessin = false; etat.feux = {}; etat.tires = {}; etat.finis = {};
+    etat.marche = false; etat.lance = false; etat.fin = false; etat.ecoule = 0; etat.propres = {}; etat.dessin = false; etat.feux = {}; etat.tires = {}; etat.finis = {};
     etat.des = {}; etat.chronos = {}; etat.coches = {}; etat.votes = {}; etat.points = {}; etat.pages = {};
     C.marquerUsage(t.classe, t.screen); C.sauver();
     grille.innerHTML = "";
@@ -3644,22 +3644,32 @@ var Projection = (function () {
       });
       if (etat.screen.minute && etat.ecoule >= etape().duree * 1000) {
         if (etat.cur < etat.screen.etapes.length - 1) { aller(etat.cur + 1); return; }
-        /* fin du déroulé : la dernière étape reste affichée, le repère se termine et la pastille revient pour l'enseignant·e */
-        etat.ecoule = etape().duree * 1000; etat.marche = false; etat.fin = true;
-        rendrePastille(); rendreRepere(); reveiller(); annoncer("Fin du déroulé.");
-        montrerBandeau("<b>Fin du déroulé</b>", 4000);
+        finirDeroule();
       }
     }
     majTemps();
   }
+  /* fin du déroulé (minuté : à la fin de la dernière durée ; tout mode : → sur la dernière étape).
+     La dernière étape reste affichée ; le repère se termine, « Fin du déroulé » reste écrit en grand jusqu'au
+     prochain geste, et la pastille reste visible avec le retour aux réglages proposé. */
+  function finirDeroule() {
+    if (edition) terminer(true, false);
+    etat.marche = false; etat.fin = true;
+    if (etat.screen.minute) etat.ecoule = etape().duree * 1000;
+    rendrePastille(); rendreRepere(); majTemps(); reveiller(); annoncer("Fin du déroulé.");
+    montrerBandeau("<b>Fin du déroulé</b>", 0);
+  }
   function aller(i) {
-    if (i < 0 || i >= etat.screen.etapes.length || i === etat.cur) return;
+    var n = etat.screen.etapes.length;
+    if (i === n && n > 1 && etat.cur === n - 1) { if (!etat.fin) finirDeroule(); return; }
+    if (i < 0 || i >= n || i === etat.cur) return;
     if (edition) terminer(true, false);   /* changement d'étape (aussi automatique) : le texte en cours est gardé */
     /* les minuteurs propres des widgets d'étape repartent de zéro ; ceux des widgets gardés continuent */
     etape().widgets.forEach(function (w) { delete etat.propres[w.id]; });
     etat.cur = i; etat.ecoule = 0; etat.fin = false;
     effacerToile();
     rendre(); rendrePastille();
+    if (!pastille.classList.contains("off")) reveiller();
     annoncer(libelleEtape() + ".");
     var e = etape();
     montrerBandeau("<b>Étape " + (etat.cur + 1) + "/" + etat.screen.etapes.length + "</b>" + C.esc(e.nom) +
@@ -3673,6 +3683,7 @@ var Projection = (function () {
     if (etat.screen.etapes.length < 2 || !repereVisible()) { bandeau.hidden = true; return; }
     bandeau.innerHTML = html; bandeau.hidden = false;
     bandeau.classList.remove("sort", "entre"); void bandeau.offsetWidth; bandeau.classList.add("entre");
+    if (!ms) return;   /* 0 : reste jusqu'au prochain geste */
     bandeauT = setTimeout(function () {
       bandeau.classList.add("sort");
       bandeauT = setTimeout(function () { bandeau.hidden = true; bandeau.classList.remove("sort", "entre"); }, Reglages.mouvementReduit() ? 0 : 400);
@@ -3682,7 +3693,8 @@ var Projection = (function () {
   function lecture() {
     etat.marche = !etat.marche;
     if (etat.marche && etat.screen.minute && etat.ecoule >= etape().duree * 1000) etat.ecoule = 0;   /* relancer la dernière étape terminée */
-    if (etat.marche) etat.fin = false;
+    if (etat.marche) { etat.lance = true; if (etat.fin) cacherBandeau(); etat.fin = false; }
+    if (!pastille.classList.contains("off")) reveiller();   /* pastille gardée (pas encore lancé, fin) : elle peut de nouveau se cacher */
     dernier = Date.now();
     rendrePastille(); rendreRepere();
     annoncer(etat.marche ? "Lancé." : "En pause.");
@@ -3693,7 +3705,12 @@ var Projection = (function () {
     var n = etat.screen.etapes.length, b = function (k) { return pastille.querySelector('[data-p="' + k + '"]'); };
     b("precedente").hidden = b("suivante").hidden = n < 2;
     b("precedente").setAttribute("aria-disabled", String(etat.cur === 0));
-    b("suivante").setAttribute("aria-disabled", String(etat.cur === n - 1));
+    /* → sur la dernière étape mène à la fin du déroulé */
+    b("suivante").setAttribute("aria-disabled", String(etat.cur === n - 1 && !!etat.fin));
+    var libS = etat.cur === n - 1 ? "Terminer le déroulé" : "Étape suivante";
+    b("suivante").setAttribute("aria-label", libS); b("suivante").title = libS;
+    /* minuté pas encore lancé : la lecture est l'action proposée (la pastille reste visible, voir reveiller) */
+    b("lecture").classList.toggle("propose", etat.screen.minute && !etat.lance && !etat.marche);
     var lib = etat.marche ? "Pause" : etat.fin ? "Relancer la dernière étape" : (etat.screen.minute ? "Lancer le déroulé" : "Lancer les minuteurs");
     /* position, pour l'enseignant·e (les élèves voient le repère) */
     posEtape.innerHTML = n < 2 && !etat.fin ? "" : etat.fin ? "<b>Fin du déroulé</b>" : "<b>" + (etat.cur + 1) + "/" + n + "</b> · " + C.esc(etape().nom);
@@ -3722,7 +3739,8 @@ var Projection = (function () {
     pastille.classList.remove("off"); section.classList.remove("repos");
     clearTimeout(cache);
     cache = setTimeout(function () {
-      if (!etat.ouvert || etat.dessin || pastille.querySelector(":focus-visible")) return;
+      /* reste visible : annotation, clavier dans la pastille, fin du déroulé, minuté ouvert en pause pas encore lancé */
+      if (!etat.ouvert || etat.dessin || etat.fin || (etat.screen.minute && !etat.lance) || pastille.querySelector(":focus-visible")) return;
       pastille.classList.add("off"); section.classList.add("repos");
     }, 2500);
   }
