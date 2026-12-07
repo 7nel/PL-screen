@@ -544,6 +544,17 @@ body[data-vue="projection"] header,body[data-vue="projection"] footer,body[data-
    Grande (2,6 % de la largeur : environ 50 px au beamer en 1920), sur la surface pleine de l'écran. */
 .etape-nue{position:absolute;inset:0;margin:0;display:grid;place-items:center;padding:0 8%;text-align:center;font-family:var(--num);font-weight:600;font-size:6cqw;line-height:1.1;color:var(--ink-2);pointer-events:none;z-index:1}
 .etape-nue[hidden]{display:none}
+/* fin du déroulé, pour les élèves : un voile sur la dernière étape et un grand « C'est fini » ; sous le calque d'annotation et le repère */
+.cloture{position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;
+  background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(.5cqw);backdrop-filter:blur(.5cqw)}
+.cloture[hidden]{display:none}
+.cloture p{margin:0;font-family:var(--num);font-weight:600;font-size:11cqw;line-height:1;letter-spacing:-.02em;color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){
+  .cloture{animation:cloture-voile .8s cubic-bezier(.16,1,.3,1)}
+  .cloture p{animation:cloture-texte 1s cubic-bezier(.16,1,.3,1)}
+  @keyframes cloture-voile{from{opacity:0}}
+  @keyframes cloture-texte{from{opacity:0;transform:translateY(2cqw) scale(.96)}}
+}
 .bandeau{position:absolute;z-index:8;top:1.8cqw;left:50%;transform:translateX(-50%);max-width:86%;padding:.9cqw 2.4cqw;border-radius:999px;
   background:var(--surface);color:var(--ink);box-shadow:0 .3cqw 1.8cqw rgba(0,0,0,.22);font-size:2.6cqw;line-height:1.25;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
@@ -618,8 +629,8 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li>Déroulé minuté : la lecture lance le temps. À la fin d’une étape, la suivante arrive seule.</li>
         <li>Pas à pas : la lecture fait tourner les minuteurs.</li>
         <li><kbd>Espace</kbd> lance ou met en pause, sans montrer la pastille (sauf si le focus est sur un bouton : Espace appuie alors sur ce bouton).</li>
-        <li>En bas, un repère montre les étapes faites et celle qui se déroule. À la fin du déroulé (fin du temps en minuté, ou flèche → sur la dernière étape), il est plein et écrit « Fini », « Fin du déroulé » reste écrit en grand en haut jusqu’au prochain geste, et la pastille reste affichée. À chaque changement d’étape, son nom s’affiche en grand en haut de l’écran pendant 3 secondes (« Étape 2/4 · Lecture · 10 min »), pour que les élèves sachent où on en est. La pastille écrit aussi l’étape (« 2/3 · Travail ») et, à la fin, propose le retour aux réglages. « Repère et annonce des étapes » (menu Déroulé) enlève le repère et l’annonce.</li>
-        <li>À la fin d’un déroulé minuté, la dernière étape reste à l’écran et la pastille affiche « Fin du déroulé ».</li>
+        <li>En bas, un repère montre les étapes faites et celle qui se déroule. À chaque changement d’étape, son nom s’affiche en grand pendant 3 secondes (« Étape 2/4 · Lecture · 10 min »), pour que les élèves sachent où on en est. La pastille écrit aussi l’étape (« 2/3 · Travail »). « Repère et annonce des étapes » (menu Déroulé) enlève le repère, l’annonce et l’écran de fin.</li>
+        <li>Fin du déroulé (fin du temps en minuté, ou flèche → sur la dernière étape) : un voile couvre la dernière étape et « C’est fini » s’écrit en grand pour les élèves. Le repère est plein. La pastille reste affichée, écrit « Fin du déroulé » et propose le retour aux réglages. Le voile reste jusqu’à ce que tu reviennes à une étape (←), relances ou retournes aux réglages.</li>
         <li>Consigne et mode de travail : double-clic (ou <kbd>Entrée</kbd>) pour changer le texte. « Valider » l’enregistre, « Annuler » le laisse tel quel. En plein écran, <kbd>Échap</kbd> annule mais quitte aussi le plein écran : préfère « Annuler ».</li>
         <li><kbd>Échap</kbd> quitte le plein écran. Un second <kbd>Échap</kbd> revient aux réglages.</li>
       </ul>
@@ -725,6 +736,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       <div class="fond" id="fond-p"></div>
       <div class="grille" id="grille-p"></div>
       <p class="etape-nue" id="etape-nue" hidden></p>
+      <div class="cloture" id="cloture" aria-hidden="true" hidden><p>C’est fini</p></div>
       <canvas class="toile" id="toile" aria-label="Calque d’annotation"></canvas>
       <div class="repere" id="repere" aria-hidden="true" hidden></div>
       <div class="bandeau" id="bandeau" aria-hidden="true" hidden></div>
@@ -3232,7 +3244,7 @@ var Projection = (function () {
   var C = Commun, NBSP = C.NBSP;
   var $ = function (id) { return document.getElementById(id); };
   var section = $("projection"), scene = $("scene-p"), grille = $("grille-p"), toile = $("toile"), pastille = $("pastille"), palette = $("palette");
-  var repere = $("repere"), posEtape = $("pos-etape"), etapeNue = $("etape-nue");
+  var repere = $("repere"), posEtape = $("pos-etape"), etapeNue = $("etape-nue"), cloture = $("cloture");
   /* repère du déroulé sur l'écran projeté : préférence de l'ordinateur (pas une donnée du screen), montré par défaut */
   var CLE_REPERE = "pl-screen-repere";
   function repereVisible() { return C.lirePref(CLE_REPERE, "1") !== "0"; }
@@ -3688,14 +3700,14 @@ var Projection = (function () {
     majTemps();
   }
   /* fin du déroulé (minuté : à la fin de la dernière durée ; tout mode : → sur la dernière étape).
-     La dernière étape reste affichée ; le repère se termine, « Fin du déroulé » reste écrit en grand jusqu'au
-     prochain geste, et la pastille reste visible avec le retour aux réglages proposé. */
+     La dernière étape reste derrière un voile avec « C'est fini » (élèves) tant que la fin dure (← , relance, réglages) ;
+     le repère se termine ; la pastille reste visible, écrit « Fin du déroulé » et propose le retour aux réglages. */
   function finirDeroule() {
     if (edition) terminer(true, false);
     etat.marche = false; etat.fin = true;
     if (etat.screen.minute) etat.ecoule = etape().duree * 1000;
+    cacherBandeau();
     rendrePastille(); rendreRepere(); majTemps(); reveiller(); annoncer("Fin du déroulé.");
-    montrerBandeau("<b>Fin du déroulé</b>", 0);
   }
   function aller(i) {
     var n = etat.screen.etapes.length;
@@ -3734,7 +3746,7 @@ var Projection = (function () {
   function lecture() {
     etat.marche = !etat.marche;
     if (etat.marche && etat.screen.minute && etat.ecoule >= etape().duree * 1000) etat.ecoule = 0;   /* relancer la dernière étape terminée */
-    if (etat.marche) { etat.lance = true; if (etat.fin) cacherBandeau(); etat.fin = false; }
+    if (etat.marche) { etat.lance = true; etat.fin = false; }
     if (!pastille.classList.contains("off")) reveiller();   /* pastille gardée (pas encore lancé, fin) : elle peut de nouveau se cacher */
     dernier = Date.now();
     rendrePastille(); rendreRepere();
@@ -3743,6 +3755,8 @@ var Projection = (function () {
 
   /* ----- pastille ----- */
   function rendrePastille() {
+    /* écran de clôture : suit l'état de fin et le réglage « Repère et annonce des étapes » */
+    cloture.hidden = !(etat.fin && repereVisible());
     var n = etat.screen.etapes.length, b = function (k) { return pastille.querySelector('[data-p="' + k + '"]'); };
     b("precedente").hidden = b("suivante").hidden = n < 2;
     b("precedente").setAttribute("aria-disabled", String(etat.cur === 0));

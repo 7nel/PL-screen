@@ -70,13 +70,13 @@ await withChrome(async (p) => {
   T.ok("dernière étape : arrêt (lecture « Relancer la dernière étape »), on reste à l’étape 3", (await p.ev(etapeP)) === "3" && (await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`)) === "Relancer la dernière étape");
   T.ok("fin : repère terminé, pastille « Fin du déroulé » et visible", (await p.ev(`(()=>{const r=document.getElementById("repere");return r.classList.contains("fin") && [...r.querySelectorAll("span")].every(x=>x.classList.contains("fait")) && r.querySelector(".fini")?.textContent==="Fini"})()`)) && (await p.text("#pos-etape")) === "Fin du déroulé" && !(await p.ev(off)));
   T.ok("annonce « Fin du déroulé. »", (await p.text("#annonce-p")) === "Fin du déroulé.");
-  T.ok("fin : bandeau « Fin du déroulé », réglages proposés dans la pastille", (await p.ev(`(()=>{const b=document.getElementById("bandeau");return !b.hidden && b.textContent})()`)) === "Fin du déroulé" && (await p.ev(`(()=>{const r=document.querySelector('[data-p="reglages"]');return r.classList.contains("propose") && r.getAttribute("aria-label")})()`)) === "Retour aux réglages");
+  T.ok("fin : écran « C’est fini » (pas de bandeau), réglages proposés dans la pastille", (await p.ev(`(()=>{const c=document.getElementById("cloture");return !c.hidden && document.getElementById("bandeau").hidden && c.textContent})()`)) === "C’est fini" && (await p.ev(`(()=>{const r=document.querySelector('[data-p="reglages"]');return r.classList.contains("propose") && r.getAttribute("aria-label")})()`)) === "Retour aux réglages");
   const tg = await p.ev(`[...document.querySelectorAll('#grille-p .w.minuteur')].find(e=>e.textContent.includes("durée propre"))?.querySelector("[data-temps]").textContent`);
   T.ok("minuteur gardé (durée propre 1 min) : a tourné ~6 s et continue d’une étape à l’autre", tg === "0:54" || tg === "0:53" || tg === "0:55", tg);
   // Espace : lecture/pause quand le focus est sur l'écran
   await p.ev(`document.getElementById("scene-p").focus()`);
   await p.key(" ", "Space", 32); await sleep(100);
-  T.ok("Espace : relance (Pause proposée), fin effacée", (await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`)) === "Pause" && !(await p.ev(`document.getElementById("repere").classList.contains("fin")`)));
+  T.ok("Espace : relance (Pause proposée), fin et voile effacés", (await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`)) === "Pause" && !(await p.ev(`document.getElementById("repere").classList.contains("fin")`)) && (await p.ev(`document.getElementById("cloture").hidden`)));
   await p.key(" ", "Space", 32); await sleep(100);
   T.ok("Espace : pause", (await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`)) !== "Pause");
   // annotation
@@ -141,9 +141,10 @@ await withChrome(async (p) => {
   await p.right(); await p.right(); await sleep(100);
   T.ok("dernière étape : → s’appelle « Terminer le déroulé »", (await p.ev(`document.querySelector('[data-p="suivante"]').getAttribute("aria-label")`)) === "Terminer le déroulé");
   await p.right(); await sleep(4600);
-  T.ok("→ sur la dernière étape : fin, « Fin du déroulé » encore affiché après 4,6 s, pastille visible", (await p.ev(`document.getElementById("repere").classList.contains("fin")`)) && (await p.ev(`(()=>{const b=document.getElementById("bandeau");return !b.hidden && b.textContent})()`)) === "Fin du déroulé" && !(await p.ev(off)));
+  await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 300, y: 300 }); await p.key("Shift", "ShiftLeft", 16); await sleep(100);
+  T.ok("→ sur la dernière étape : fin, « C’est fini » encore là après 4,6 s, la souris et une touche, pastille visible", (await p.ev(`document.getElementById("repere").classList.contains("fin")`)) && (await p.ev(`!document.getElementById("cloture").hidden`)) && !(await p.ev(off)));
   await p.key("ArrowLeft", "ArrowLeft", 37); await sleep(150);
-  T.ok("← depuis la fin : étape 2, fin effacée, bandeau d’étape", (await p.ev(etapeP)) === "2" && !(await p.ev(`document.getElementById("repere").classList.contains("fin")`)) && ((await p.text("#bandeau")) || "").startsWith("Étape 2/3"));
+  T.ok("← depuis la fin : étape 2, fin et voile effacés, bandeau d’étape", (await p.ev(etapeP)) === "2" && (await p.ev(`document.getElementById("cloture").hidden`)) && !(await p.ev(`document.getElementById("repere").classList.contains("fin")`)) && ((await p.text("#bandeau")) || "").startsWith("Étape 2/3"));
   // 4e critique : Début et Fin, Espace hors de l'écran, rôle des widgets modifiables, horloge à deux chiffres, étape vide
   await p.key("Home", "Home", 36); await sleep(150);
   T.ok("Début : première étape", (await p.ev(etapeP)) === "1");
