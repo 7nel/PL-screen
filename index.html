@@ -102,13 +102,15 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 #btn-theme{display:inline-flex;align-items:center;gap:8px}
 #btn-theme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* ---------- aide intégrée (phase 8) : dialogue natif (Échap ferme, le focus revient au bouton) ---------- */
-.aide{width:min(780px,calc(100vw - 24px));max-height:calc(100vh - 32px);border:none;border-radius:var(--r-panel);padding:0 24px 20px;
+.aide{width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 32px);border:none;border-radius:var(--r-panel);padding:0 24px 20px;
   background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
 .aide::backdrop{background:color-mix(in srgb,var(--ink) 45%,transparent)}
 .aide-tete{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 12px;background:var(--surface);border-bottom:1px solid var(--line)}
 .aide h2{font-family:var(--num);font-weight:600;font-size:24px;margin:0}
 .aide h3{font-family:var(--num);font-weight:600;font-size:20px;margin:22px 0 6px}
-.aide ul,.aide ol{margin:0;padding-left:1.3em;max-width:68ch}
+/* lignes de 60 à 70 signes (charte) : en em, car le « ch » (largeur du 0) laisse passer ~90 signes en Atkinson */
+.aide p,.aide ul,.aide ol{max-width:34em}
+.aide ul,.aide ol{margin:0;padding-left:1.3em}
 .aide li+li{margin-top:6px}
 .aide section{scroll-margin-top:76px}
 .aide .note{margin-top:22px}
@@ -196,7 +198,7 @@ legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
 .radio input{width:20px;height:20px;accent-color:var(--accent);margin:0}
 .doublons{color:var(--warn);font-size:16px;margin:0}
 .vide-accueil{background:var(--surface);border-top:3px solid var(--ink);border-radius:0 0 12px 12px;padding:24px;max-width:60ch}
-.vide-accueil h3{font-family:var(--num);font-weight:600;font-size:22px;margin:0 0 6px}
+.vide-accueil h3{font-family:var(--num);font-weight:600;font-size:24px;margin:0 0 6px}
 .vide-accueil p{margin:0 0 14px;color:var(--ink-2)}
 /* ---------- réglages d'un screen (phase 3) ---------- */
 .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:24px}
@@ -582,9 +584,9 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
     <section id="aide-debut" aria-labelledby="aide-h-debut">
       <h3 id="aide-h-debut">Pour commencer</h3>
       <ol>
-        <li>Crée une classe avec « + Nouvelle classe ».</li>
+        <li>Crée une classe avec « + Nouvelle classe ».</li>
         <li>Ouvre « Classe et élèves ». Écris les prénoms, un par ligne.</li>
-        <li>Crée un screen avec « + Nouveau screen ». Choisis un modèle ou l’écran vide.</li>
+        <li>Crée un screen avec « + Nouveau screen ». Choisis un modèle ou l’écran vide.</li>
         <li>« Régler » prépare l’écran. « Projeter » l’affiche au beamer.</li>
       </ol>
       <p>Le bouton à côté de « Aide » change l’apparence : automatique (comme l’ordinateur), claire ou sombre. L’écran projeté, lui, garde son propre ton : « Écran » (menu Déroulé) le choisit, clair ou sombre, pour chaque screen.</p>
@@ -592,8 +594,8 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
     <section id="aide-reglages" aria-labelledby="aide-h-reglages">
       <h3 id="aide-h-reglages">Régler un screen</h3>
       <ul>
-        <li>Une étape, c’est un écran. La rangée d’étapes est sous les menus. « + Étape » en ajoute une.</li>
-        <li><strong>Widgets</strong> : « + Ajouter un widget » ouvre la liste, rangée en quatre familles (Afficher, Temps, Classe, Ambiance). Choisis aussi l’aspect des widgets de l’étape : opaque, verre, flou ou transparent.</li>
+        <li>Une étape, c’est un écran. La rangée d’étapes est sous les menus. « + Étape » en ajoute une.</li>
+        <li><strong>Widgets</strong> : « + Ajouter un widget » ouvre la liste, rangée en quatre familles (Afficher, Temps, Classe, Ambiance). Choisis aussi l’aspect des widgets de l’étape : opaque, verre, flou ou transparent.</li>
         <li>Clique sur un widget pour le choisir. Glisse-le pour le déplacer. Tire son coin pour l’agrandir.</li>
         <li>Le panneau règle aussi la couleur et la taille du texte. Sous la couleur, il dit si le texte est lisible. « Auto » garde le réglage habituel.</li>
         <li>Si le texte ne tient pas, le widget est encadré en pointillé (« Texte trop long »). Agrandis le widget ou raccourcis le texte.</li>
