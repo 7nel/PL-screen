@@ -52,7 +52,7 @@ Dans les réglages : un widget retiré par erreur se remet avec « Annuler le 
 - Lire depuis le fond de la classe : consigne, minuteur, groupes, tirage.
 - La télécommande change d’étape (touches Page précédente et Page suivante).
 - La pastille se cache après quelques secondes et revient quand on bouge la souris.
-- Le repère des étapes (en bas à gauche) se voit sans gêner ; la barre d’espace lance et met en pause.
+- Le repère des étapes (en bas à gauche) se voit sans gêner ; à la fin du déroulé minuté, il est plein et écrit « Fini ». À chaque changement d’étape, son nom s’affiche en grand en haut pendant 3 secondes. La barre d’espace lance et met en pause.
 - Le fond animé reste discret ; « Figer » l’arrête.
 - Les couleurs du feu se distinguent au beamer.
 - Une vidéo YouTube se lance (connexion de l’école, site en ligne).

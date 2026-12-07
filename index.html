@@ -508,7 +508,7 @@ body[data-vue="projection"] header,body[data-vue="projection"] footer,body[data-
 .pastille.off{opacity:0;pointer-events:none}
 .pastille button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;border:none;background:transparent;color:var(--ink)}
 .pastille button:hover{background:var(--surface-2)}
-.pastille button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.pastille button[aria-pressed="true"],.pastille button.propose{background:var(--accent);color:var(--accent-ink)}
 .pastille button[aria-disabled="true"]{opacity:.35;cursor:default}
 .pastille svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pastille svg.plein{fill:currentColor;stroke:none}
@@ -528,7 +528,21 @@ body[data-vue="projection"] header,body[data-vue="projection"] footer,body[data-
 .repere i{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit}
 .repere .fait i{width:100%}
 .repere .cur{width:4.6cqw;background:color-mix(in srgb,var(--accent) 30%,transparent);box-shadow:inset 0 0 0 1.5px var(--accent)}
-.repere.fin i{background:var(--ink-2)}
+/* fin du déroulé : tous les segments pleins et « Fini » écrit à leur suite, lisible par les élèves */
+.repere .fini{font-family:var(--num);font-weight:600;font-size:max(14px,1.25cqw);line-height:1;color:var(--ink);padding:0 .25cqw 0 .3cqw}
+/* annonce d'étape, pour les élèves : en haut au centre, 3 s au changement d'étape, 4 s à la fin du déroulé.
+   Grande (2,6 % de la largeur : environ 50 px au beamer en 1920), sur la surface pleine de l'écran. */
+.bandeau{position:absolute;z-index:8;top:1.8cqw;left:50%;transform:translateX(-50%);max-width:86%;padding:.9cqw 2.4cqw;border-radius:999px;
+  background:var(--surface);color:var(--ink);box-shadow:0 .3cqw 1.8cqw rgba(0,0,0,.22);font-size:2.6cqw;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.bandeau b{font-family:var(--num);font-weight:600;color:var(--accent);margin-right:.5em}
+.bandeau small{font-size:.75em;color:var(--ink-2);margin-left:.5em}
+@media (prefers-reduced-motion:no-preference){
+  .bandeau{transition:opacity .4s ease-out}
+  .bandeau.entre{animation:bandeau-entre .45s cubic-bezier(.16,1,.3,1)}
+  @keyframes bandeau-entre{from{opacity:0;transform:translate(-50%,-1.2cqw)}}
+}
+.bandeau.sort{opacity:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.pastille{transition:none}}
 footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
@@ -570,7 +584,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li>Si le texte ne tient pas, le widget est encadré en pointillé (« Texte trop long »). Agrandis le widget ou raccourcis le texte.</li>
         <li>Le panneau de droite règle le contenu du widget choisi. « Garder sur toutes les étapes » le laisse à l’écran d’une étape à l’autre.</li>
         <li><strong>Fond</strong> : une couleur, le fond animé ou une image importée.</li>
-        <li><strong>Déroulé</strong> : une ligne pour le screen (titre, minuté ou pas à pas, repère des étapes, modèle), une ligne pour l’étape réglée (nom, durée, place, dupliquer, retirer).</li>
+        <li><strong>Déroulé</strong> : une ligne pour le screen (titre, minuté ou pas à pas, écran clair ou sombre, repère et annonce des étapes, modèle), une ligne pour l’étape réglée (nom, durée, place, dupliquer, retirer).</li>
         <li><strong>Élèves</strong> : les présents du jour, prénoms ou initiales au beamer.</li>
         <li>Au clavier : <kbd>Tab</kbd> choisit un widget, les flèches le déplacent, <kbd>Maj</kbd> + flèches l’agrandissent, <kbd>Suppr</kbd> le retire, <kbd>Échap</kbd> le désélectionne.</li>
         <li>Un widget retiré par erreur : « Annuler le retrait » (en haut, quelques secondes) ou <kbd>Cmd</kbd> + <kbd>Z</kbd> le remet.</li>
@@ -585,7 +599,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li>Déroulé minuté : la lecture lance le temps. À la fin d’une étape, la suivante arrive seule.</li>
         <li>Pas à pas : la lecture fait tourner les minuteurs.</li>
         <li><kbd>Espace</kbd> lance ou met en pause, sans montrer la pastille.</li>
-        <li>En bas à gauche, un repère montre les étapes faites et celle qui se déroule. La pastille écrit aussi l’étape (« 2/3 · Travail »). « Repère des étapes en projection » (menu Déroulé) l’enlève.</li>
+        <li>En bas à gauche, un repère montre les étapes faites et celle qui se déroule ; à la fin du déroulé minuté, il est plein et écrit « Fini ». À chaque changement d’étape, son nom s’affiche en grand en haut de l’écran pendant 3 secondes (« Étape 2/4 · Lecture · 10 min »), pour que les élèves sachent où on en est. La pastille écrit aussi l’étape (« 2/3 · Travail ») et, à la fin, propose le retour aux réglages. « Repère et annonce des étapes en projection » (menu Déroulé) enlève le repère et l’annonce.</li>
         <li>À la fin d’un déroulé minuté, la dernière étape reste à l’écran et la pastille affiche « Fin du déroulé ».</li>
         <li>Consigne et mode de travail : double-clic (ou <kbd>Entrée</kbd>) pour changer le texte. « Valider » l’enregistre, « Annuler » le laisse tel quel. En plein écran, <kbd>Échap</kbd> annule mais quitte aussi le plein écran : préfère « Annuler ».</li>
         <li><kbd>Échap</kbd> quitte le plein écran. Un second <kbd>Échap</kbd> revient aux réglages.</li>
@@ -692,6 +706,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       <div class="grille" id="grille-p"></div>
       <canvas class="toile" id="toile" aria-label="Calque d’annotation"></canvas>
       <div class="repere" id="repere" aria-hidden="true" hidden></div>
+      <div class="bandeau" id="bandeau" aria-hidden="true" hidden></div>
       <div class="pastille" id="pastille" role="toolbar" aria-label="Commandes de projection">
         <button type="button" data-p="reglages" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
         <span class="palette" id="palette" role="group" aria-label="Crayons" hidden></span>
@@ -2963,7 +2978,7 @@ var Reglages = (function () {
         '<label class="lbl" for="d-titre">Titre</label><input type="text" id="d-titre" maxlength="80" value="' + esc(s.titre) + '">' +
         '<label class="lbl" for="d-mode">Déroulé</label><select id="d-mode"><option value="minute"' + (s.minute ? " selected" : "") + '>Minuté (passage automatique)</option><option value="pas"' + (s.minute ? "" : " selected") + ">Pas à pas</option></select>" +
         '<label class="lbl" for="d-ecran">Écran</label><select id="d-ecran"><option value="clair"' + (s.ecran === "sombre" ? "" : " selected") + '>Clair</option><option value="sombre"' + (s.ecran === "sombre" ? " selected" : "") + ">Sombre</option></select>" +
-        '<label class="chk"><input type="checkbox" id="d-repere"' + (C.lirePref("pl-screen-repere", "1") !== "0" ? " checked" : "") + '> Repère des étapes en projection</label>' +
+        '<label class="chk"><input type="checkbox" id="d-repere"' + (C.lirePref("pl-screen-repere", "1") !== "0" ? " checked" : "") + '> Repère et annonce des étapes en projection</label>' +
         '<button type="button" data-o="modele">Enregistrer comme modèle</button></div>' +
         '<div class="ligne" role="group" aria-labelledby="lg-etape"><span class="lg" id="lg-etape">Étape ' + (etat.cur + 1) + " sur " + s.etapes.length + "</span>" +
         '<label class="lbl" for="d-etape">Nom</label><input type="text" id="d-etape" maxlength="80" value="' + esc(e.nom) + '">' +
@@ -3084,7 +3099,7 @@ var Reglages = (function () {
       dire(s.ecran === "sombre" ? "Écran sombre" + NBSP + ": le beamer l’affichera ainsi, quel que soit le thème de l’ordinateur." : "Écran clair" + NBSP + ": le beamer l’affichera ainsi, quel que soit le thème de l’ordinateur.");
     } else if (t.id === "d-repere") {
       C.ecrirePref("pl-screen-repere", t.checked ? "1" : "0");
-      dire(t.checked ? "Le repère des étapes s’affichera en bas à gauche de l’écran projeté." : "Pas de repère des étapes en projection.");
+      dire(t.checked ? "En projection, le repère des étapes s’affichera en bas à gauche, et le nom de chaque nouvelle étape en haut." : "Ni repère ni annonce des étapes en projection.");
     } else if (t.id === "d-duree") {
       t.value = Math.max(1, Math.round(etape().duree / 60));
     } else if (t.id === "e-affichage") {
@@ -3239,7 +3254,7 @@ var Projection = (function () {
     if (!etat.ouvert) return;
     if (edition) terminer(true, false);
     etat.ouvert = false; etat.marche = false; etat.dessin = false;
-    clearInterval(tic); tic = null; clearTimeout(cache);
+    clearInterval(tic); tic = null; clearTimeout(cache); cacherBandeau();
     Object.keys(micros).forEach(couperMicro);
     section.classList.remove("repos", "dessin");
     quitterPleinEcran();
@@ -3304,7 +3319,7 @@ var Projection = (function () {
     repere.classList.toggle("fin", !!etat.fin);
     repere.innerHTML = n < 2 ? "" : etat.screen.etapes.map(function (x, i) {
       return '<span class="' + (i < etat.cur || (i === etat.cur && etat.fin) ? "fait" : "") + (i === etat.cur ? " cur" : "") + '"><i></i></span>';
-    }).join("");
+    }).join("") + (n > 1 && etat.fin ? '<b class="fini">Fini</b>' : "");
     majRepere();
   }
   /* étape en cours : remplie au fil du temps en minuté, pleine en pas à pas */
@@ -3618,6 +3633,7 @@ var Projection = (function () {
         /* fin du déroulé : la dernière étape reste affichée, le repère se termine et la pastille revient pour l'enseignant·e */
         etat.ecoule = etape().duree * 1000; etat.marche = false; etat.fin = true;
         rendrePastille(); rendreRepere(); reveiller(); annoncer("Fin du déroulé.");
+        montrerBandeau("<b>Fin du déroulé</b>", 4000);
       }
     }
     majTemps();
@@ -3631,7 +3647,24 @@ var Projection = (function () {
     effacerToile();
     rendre(); rendrePastille();
     annoncer(libelleEtape() + ".");
+    var e = etape();
+    montrerBandeau("<b>Étape " + (etat.cur + 1) + "/" + etat.screen.etapes.length + "</b>" + C.esc(e.nom) +
+      (etat.screen.minute ? "<small>" + dureeCourte(e.duree) + "</small>" : ""), 3000);
   }
+  /* annonce d'étape pour les élèves (le lecteur d'écran a déjà « annoncer ») ; suit le réglage du repère */
+  var bandeau = $("bandeau"), bandeauT = 0;
+  function dureeCourte(sec) { return sec < 60 ? sec + NBSP + "s" : Math.round(sec / 60) + NBSP + "min"; }
+  function montrerBandeau(html, ms) {
+    clearTimeout(bandeauT);
+    if (etat.screen.etapes.length < 2 || !repereVisible()) { bandeau.hidden = true; return; }
+    bandeau.innerHTML = html; bandeau.hidden = false;
+    bandeau.classList.remove("sort", "entre"); void bandeau.offsetWidth; bandeau.classList.add("entre");
+    bandeauT = setTimeout(function () {
+      bandeau.classList.add("sort");
+      bandeauT = setTimeout(function () { bandeau.hidden = true; bandeau.classList.remove("sort", "entre"); }, Reglages.mouvementReduit() ? 0 : 400);
+    }, ms);
+  }
+  function cacherBandeau() { clearTimeout(bandeauT); bandeau.hidden = true; bandeau.classList.remove("sort", "entre"); }
   function lecture() {
     etat.marche = !etat.marche;
     if (etat.marche && etat.screen.minute && etat.ecoule >= etape().duree * 1000) etat.ecoule = 0;   /* relancer la dernière étape terminée */
@@ -3654,6 +3687,9 @@ var Projection = (function () {
     b("lecture").innerHTML = etat.marche ? ICONE_PAUSE : ICONE_LECTURE;
     b("lecture").setAttribute("aria-label", lib); b("lecture").title = lib;
     b("annoter").setAttribute("aria-pressed", String(etat.dessin));
+    /* fin du déroulé : le retour aux réglages devient l'action proposée */
+    b("reglages").classList.toggle("propose", !!etat.fin);
+    b("reglages").setAttribute("aria-label", etat.fin ? "Retour aux réglages" : "Réglages"); b("reglages").title = etat.fin ? "Retour aux réglages" : "Réglages";
     b("plein").hidden = !!document.fullscreenElement || !document.fullscreenEnabled;
     /* « Figer le fond » : seulement sur une étape à fond animé, et pas si l'ordinateur réduit déjà les animations */
     b("figer").hidden = etape().fond !== "anime" || Reglages.mouvementReduit();

@@ -55,13 +55,16 @@ await withChrome(async (p) => {
   T.ok("lancé : le minuteur d’étape descend", t1 === "0:01", t1);
   await sleep(1400);
   T.ok("fin de durée : passage automatique à l’étape 2", (await p.ev(etapeP)) === "2");
+  // annonce d'étape pour les élèves (critique 2026-12-07)
+  T.ok("bandeau : « Étape 2/3 Deux 2 s », visible", (await p.ev(`(()=>{const b=document.getElementById("bandeau");return !b.hidden && b.textContent})()`)) === "Étape 2/3Deux2\u202fs");
   await sleep(2400);
   T.ok("passage automatique à l’étape 3", (await p.ev(etapeP)) === "3");
   T.ok("étape 3 : fond profond, aspect verre", await p.ev(`document.getElementById("fond-p").dataset.fond==="profond" && document.getElementById("scene-p").dataset.style==="verre"`));
   await sleep(2400);
   T.ok("dernière étape : arrêt (lecture « Relancer la dernière étape »), on reste à l’étape 3", (await p.ev(etapeP)) === "3" && (await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`)) === "Relancer la dernière étape");
-  T.ok("fin : repère terminé, pastille « Fin du déroulé » et visible", (await p.ev(`(()=>{const r=document.getElementById("repere");return r.classList.contains("fin") && [...r.children].every(x=>x.classList.contains("fait"))})()`)) && (await p.text("#pos-etape")) === "Fin du déroulé" && !(await p.ev(off)));
+  T.ok("fin : repère terminé, pastille « Fin du déroulé » et visible", (await p.ev(`(()=>{const r=document.getElementById("repere");return r.classList.contains("fin") && [...r.querySelectorAll("span")].every(x=>x.classList.contains("fait")) && r.querySelector(".fini")?.textContent==="Fini"})()`)) && (await p.text("#pos-etape")) === "Fin du déroulé" && !(await p.ev(off)));
   T.ok("annonce « Fin du déroulé. »", (await p.text("#annonce-p")) === "Fin du déroulé.");
+  T.ok("fin : bandeau « Fin du déroulé », réglages proposés dans la pastille", (await p.ev(`(()=>{const b=document.getElementById("bandeau");return !b.hidden && b.textContent})()`)) === "Fin du déroulé" && (await p.ev(`(()=>{const r=document.querySelector('[data-p="reglages"]');return r.classList.contains("propose") && r.getAttribute("aria-label")})()`)) === "Retour aux réglages");
   const tg = await p.ev(`[...document.querySelectorAll('#grille-p .w.minuteur')].find(e=>e.textContent.includes("durée propre"))?.querySelector("[data-temps]").textContent`);
   T.ok("minuteur gardé (durée propre 1 min) : a tourné ~6 s et continue d’une étape à l’autre", tg === "0:54" || tg === "0:53" || tg === "0:55", tg);
   // Espace : lecture/pause quand le focus est sur l'écran
