@@ -93,14 +93,14 @@ await withChrome(async (p) => {
   T.ok("Échap hors plein écran : réglages, à l’étape projetée (2)", (await p.ev(`!document.getElementById("reglages").hidden && location.hash==="#reglages/${ids[0]}"`)) && (await p.ev(`document.querySelector('[data-etape="1"]').getAttribute("aria-pressed")`)) === "true");
   // depuis les réglages (critique 2026-12-07) : Projeter part toujours de l’étape 1 ; « Projeter cette étape » part de l’étape réglée
   await p.click('[data-etape="0"]');
-  T.ok("étape 1 réglée : pas de « Projeter cette étape »", await p.ev(`document.getElementById("projeter-etape").hidden`));
+  T.ok("étape 1 réglée : pas de « Projeter cette étape »", await p.ev(`getComputedStyle(document.getElementById("projeter-etape")).visibility==="hidden"`));
   await p.click('[data-etape="2"]');
   const pr = await p.ev(`(()=>{const r=document.querySelector('[data-r="projeter"]').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
   await p.mouse(pr.x, pr.y); await sleep(400);
   T.ok("Projeter depuis les réglages (étape 3 réglée) : part de l’étape 1", (await p.ev(etapeP)) === "1");
   await p.click('[data-p="reglages"]'); await sleep(300);
   await p.click('[data-etape="2"]');
-  const pe = await p.ev(`(()=>{const b=document.getElementById("projeter-etape");if(b.hidden)return null;const r=b.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
+  const pe = await p.ev(`(()=>{const b=document.getElementById("projeter-etape");if(getComputedStyle(b).visibility==="hidden")return null;const r=b.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
   T.ok("étape 3 réglée : « Projeter cette étape » proposé", !!pe);
   await p.mouse(pe.x, pe.y); await sleep(400);
   T.ok("Projeter cette étape : étape réglée (3)", (await p.ev(etapeP)) === "3");

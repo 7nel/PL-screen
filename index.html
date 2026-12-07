@@ -205,6 +205,12 @@ legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
 .topbar .where h2:focus{outline:none}
 .topbar .where span{color:var(--ink-2);font-size:16px}
 .topbar .note{min-width:8ch}
+/* message d'état des réglages : largeur fixe et deux lignes au plus, pour que la barre ne bouge pas quand il change
+   (le lecteur d'écran lit le message entier) */
+.topbar .garde-place{visibility:hidden}
+#projeter-etape{margin-left:auto}   /* les deux « Projeter » restent à droite, même renvoyés à la ligne */
+#statut-reglages{flex:0 1 30ch;min-width:16ch;font-size:16px;line-height:1.35;max-height:2.7em;overflow:hidden;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .menu{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line-strong);margin-top:16px}
 .menu button{border:none;border-radius:0;background:none;border-bottom:3px solid transparent;padding:8px 18px;font-weight:700;color:var(--ink-2)}
 .menu button[aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink)}
@@ -677,7 +683,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       <div class="where"><h2 id="titre-screen" tabindex="-1"></h2><span id="classe-screen"></span></div>
       <span id="statut-reglages" class="note" role="status" aria-live="polite"></span>
       <button type="button" id="annuler-retrait" data-r="annuler-retrait" hidden>Annuler le retrait</button>
-      <button type="button" id="projeter-etape" data-r="projeter-etape" hidden>Projeter cette étape</button>
+      <button type="button" id="projeter-etape" data-r="projeter-etape">Projeter cette étape</button>
       <button type="button" class="primary" data-r="projeter">Projeter</button>
     </div>
     <div class="menu" role="tablist" aria-label="Réglages du screen">
@@ -2059,7 +2065,8 @@ var Reglages = (function () {
       return '<button type="button" data-etape="' + i + '" aria-pressed="' + (i === etat.cur) + '">' + esc(e.nom) +
         (s.minute ? "<small>" + Math.round(e.duree / 60) + NBSP + "min</small>" : "") + "</button>";
     }).join("");
-    $("projeter-etape").hidden = etat.cur === 0;
+    /* à l'étape 1, le bouton ferait comme « Projeter » : invisible, mais il garde sa place (la barre ne bouge pas) */
+    $("projeter-etape").classList.toggle("garde-place", etat.cur === 0);
   }
 
   /* ----- scène ----- */
@@ -3098,7 +3105,7 @@ var Reglages = (function () {
       dire(s.minute ? "Déroulé minuté" + NBSP + ": chaque étape passe à la suivante à la fin de sa durée." : "Déroulé pas à pas" + NBSP + ": on passe à l’étape suivante à la main.");
     } else if (t.id === "d-ecran") {
       s.ecran = t.value === "sombre" ? "sombre" : "clair"; sauver(); rendreScene(); apresOnglet("#d-ecran");
-      dire(s.ecran === "sombre" ? "Écran sombre" + NBSP + ": le beamer l’affichera ainsi, quel que soit le thème de l’ordinateur." : "Écran clair" + NBSP + ": le beamer l’affichera ainsi, quel que soit le thème de l’ordinateur.");
+      dire((s.ecran === "sombre" ? "Écran sombre" : "Écran clair") + " au beamer, quel que soit l’ordinateur.");
     } else if (t.id === "d-repere") {
       C.ecrirePref("pl-screen-repere", t.checked ? "1" : "0");
       dire(t.checked ? "En projection, le repère des étapes s’affichera en bas à gauche, et le nom de chaque nouvelle étape en haut." : "Ni repère ni annonce des étapes en projection.");
@@ -3915,6 +3922,8 @@ var Projection = (function () {
     Projection.fermer();
     if (m) history.replaceState(null, "", location.pathname + location.search);
     Commun.montrer("accueil");
+    /* retour des réglages ou de la projection : le message laissé sur l'accueil (« Screen … ajouté ») est périmé */
+    if (precedent) document.getElementById("statut").textContent = "";
     Accueil.rendre(precedent ? Accueil.sel("regler", precedent) : null);
     precedent = "";
   }
