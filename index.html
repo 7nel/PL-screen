@@ -219,6 +219,10 @@ legend{font-size:16px;color:var(--ink-2);padding:0;margin-bottom:4px;width:100%}
 .menu button:hover{background:var(--surface-2)}
 .menu button:focus-visible{outline-offset:-3px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);padding:10px 12px;border-radius:0 0 12px 12px}
+/* barre des onglets : la hauteur de deux lignes au moins, pour que la scène reste à sa place d'un onglet à l'autre ;
+   le contenu en haut. Sous 900 px, le message d'état passe sous le titre : « Projeter » reste sur la ligne du titre */
+@media (min-width:761px){#onglet{min-height:127px;align-content:flex-start}}
+@media (max-width:900px){#statut-reglages{order:9;flex:1 1 100%;min-width:0}}
 .bar .lbl{font-size:16px;color:var(--ink-2)}
 .bar .sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
 .bar input[type=text]{max-width:280px}
@@ -308,7 +312,10 @@ body.fige .fond[data-fond="anime"]::before,body.fige .fond[data-fond="anime"]::a
 .w p{margin:0}
 .w .handle{position:absolute;right:.3cqw;bottom:.3cqw;width:2.2cqw;height:2.2cqw;min-width:22px;min-height:22px;cursor:nwse-resize;
   background:linear-gradient(135deg,transparent 50%,var(--accent) 50%);border-radius:0 0 1cqw 0}
-.badge{position:absolute;top:.4cqw;left:.5cqw;font-size:16px;line-height:1;padding:3px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink);text-shadow:none;z-index:2}
+/* widget gardé (aperçu) : un liseré pointillé toujours visible ; le mot « gardé » seulement au survol ou une fois choisi
+   (posé en permanence, il cachait le libellé ou le contenu des petits widgets) */
+.badge{position:absolute;inset:0;border:2px dashed var(--accent);border-radius:inherit;pointer-events:none;z-index:2;font-size:0;color:transparent}
+.w:hover .badge::after,.w.sel .badge::after,.w:focus-visible .badge::after{content:"gardé";position:absolute;top:.4cqw;right:.5cqw;font:600 clamp(12px,1.1cqw,16px)/1 var(--ui);padding:3px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink)}
 /* aspect des widgets d'une étape */
 .stage[data-style="opaque"] .w{background:var(--wbg);color:var(--wink)}
 .stage[data-style="verre"] .w{background:color-mix(in srgb,var(--surface) 52%,transparent);color:var(--ink);
@@ -615,7 +622,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li>Clique sur un widget pour le choisir. Glisse-le pour le déplacer. Tire son coin pour l’agrandir.</li>
         <li>Le panneau règle aussi la couleur et la taille du texte. Sous la couleur, il dit si le texte est lisible. « Auto » garde le réglage habituel.</li>
         <li>Si le texte ne tient pas, le widget est encadré en pointillé (« Texte trop long »). Agrandis le widget ou raccourcis le texte.</li>
-        <li>Le panneau de droite règle le contenu du widget choisi. « Garder sur toutes les étapes » le laisse à l’écran d’une étape à l’autre.</li>
+        <li>Le panneau de droite règle le contenu du widget choisi. « Garder sur toutes les étapes » le laisse à l’écran d’une étape à l’autre. Dans l’aperçu, un widget gardé a un contour pointillé.</li>
         <li><strong>Fond</strong> : une couleur, le fond animé ou une image importée.</li>
         <li><strong>Déroulé</strong> : une ligne pour le screen (titre, minuté ou pas à pas, écran clair ou sombre, repère et annonce des étapes, modèle), une ligne pour l’étape réglée (nom, durée, place ; « Plus » pour la dupliquer ou la retirer).</li>
         <li><strong>Élèves</strong> : les présents du jour, prénoms ou initiales au beamer.</li>
@@ -3000,13 +3007,14 @@ var Reglages = (function () {
     var e = etape(), s = etat.screen, h = "";
     if (etat.onglet === "widgets") {
       /* ajouter : un seul bouton, qui ouvre les 18 widgets rangés en 4 familles (la scène reste visible dès le premier écran) */
-      h = '<details class="ajout" id="ajout"' + (etat.ajoutOuvert ? " open" : "") + '><summary class="primary">+ Ajouter un widget</summary><div class="familles">' +
+      /* deux lignes, comme Fond et Déroulé (la scène ne saute plus d'un onglet à l'autre) : ajouter, puis l'aspect de l'étape */
+      h = '<div class="ligne"><details class="ajout" id="ajout"' + (etat.ajoutOuvert ? " open" : "") + '><summary class="primary">+ Ajouter un widget</summary><div class="familles">' +
         FAMILLES.map(function (f) {
           return '<div class="famille" role="group" aria-labelledby="fam-' + f.id + '"><h3 id="fam-' + f.id + '">' + f.nom + "</h3>" + f.types.map(function (k) {
             return '<button type="button" data-ajouter="' + k + '">' + NOMS[k] + "</button>";
           }).join("") + "</div>";
-        }).join("") + "</div></details>" +
-        '<span class="sep"></span><span class="lbl" id="lbl-aspect">Aspect de l’étape' + NBSP + ":</span><span class=\"groupe\" role=\"group\" aria-labelledby=\"lbl-aspect\">" +
+        }).join("") + "</div></details></div>" +
+        '<div class="ligne" role="group" aria-labelledby="lg-aspect"><span class="lg" id="lg-aspect">Aspect de l’étape</span><span class="groupe">' +
         STYLES.map(function (x) { return '<button type="button" data-style="' + x.id + '" aria-pressed="' + (e.style === x.id) + '">' + x.nom + "</button>"; }).join("") + "</span>";
       if (e.style === "opaque") {
         /* couleur : un seul sélecteur (4 boutons de plus sur la ligne, c'était trop) ; la pastille montre la couleur choisie, au ton de l'écran */
@@ -3014,6 +3022,7 @@ var Reglages = (function () {
         h += '<label class="lbl" for="w-couleur">Couleur</label><span class="couleur-choix"><span class="puce" data-ecran="' + s.ecran + '" style="background:' + cc.fond + '" aria-hidden="true"></span>' +
           '<select id="w-couleur">' + COULEURS.map(function (x) { return '<option value="' + x.id + '"' + (e.couleur === x.id ? " selected" : "") + ">" + x.nom + "</option>"; }).join("") + "</select></span>";
       }
+      h += "</div>";
     } else if (etat.onglet === "fond") {
       var imgs = Images.liste(), idCourant = idImage(e.fond);
       /* deux lignes, comme le Déroulé : les couleurs (et ce qui vaut pour toutes les étapes), puis les images */

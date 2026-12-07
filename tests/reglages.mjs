@@ -157,6 +157,12 @@ await withChrome(async (p) => {
     await p.ev(`document.querySelector('[data-etape="1"]').click()`);
     await p.ev(`document.querySelector("#grille .w")?.focus()`); await sleep(100);
     T.ok(`${w} px ${scheme} : pas de défilement horizontal`, !(await p.ev("document.documentElement.scrollWidth>innerWidth")));
+    if (w === 1440 && scheme === "light") {
+      const hs = [];
+      for (const o of ["widgets", "fond", "deroule", "eleves"]) { await p.ev(`document.getElementById("onglet-${o}").click()`); await sleep(100); hs.push(await p.ev(`Math.round(document.getElementById("grille").getBoundingClientRect().top)`)); }
+      T.ok("1440 px : la scène ne bouge pas d’un onglet à l’autre", Math.max(...hs) - Math.min(...hs) <= 2, JSON.stringify(hs));
+      await p.ev(`document.getElementById("onglet-widgets").click()`); await sleep(100);
+    }
     if (CAPT) await p.shot(`${CAPT}/reglages-${w}-${scheme}.png`, { full: true });
   }
   await p.goto(U + "?t#reglages/" + sid, { w: 500, h: 900, wait: 700 });
