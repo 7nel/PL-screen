@@ -71,7 +71,7 @@ Les champs `id`, `creee`, `utilise`, `modifie` sont facultatifs. L’outil les c
 | `duree` | En **secondes**, de 0 à 86400. Utile en minuté et pour le minuteur « durée de l’étape ». Ex. 10 minutes = `600`. |
 | `fond` | Voir la partie 5. Défaut `"sable"`. |
 | `style` | Aspect des widgets : `"opaque"` (défaut, le plus lisible), `"verre"`, `"flou"`, `"transparent"`. |
-| `couleur` | Couleur des widgets en aspect opaque : `"clair"` (défaut), `"sauge"`, `"profond"`, `"encre"`. |
+| `couleur` | Couleur des widgets en aspect opaque : `"clair"` (défaut ; « Neutre » dans l’outil : la surface de l’écran, claire ou sombre selon `ecran`), `"sauge"`, `"profond"`, `"encre"`. |
 | `widgets` | Liste de widgets. |
 
 **Widget**

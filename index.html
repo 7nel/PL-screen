@@ -1980,7 +1980,7 @@ var Reglages = (function () {
     return ph ? ph.nom : id ? (im ? im.nom : "Image introuvable") : (parId(FONDS, fond) || FONDS[0]).nom;
   }
   var STYLES = [{ id: "opaque", nom: "Opaque" }, { id: "verre", nom: "Verre" }, { id: "flou", nom: "Flou" }, { id: "transparent", nom: "Transparent" }];
-  var COULEURS = [{ id: "clair", nom: "Clair", fond: "var(--surface)", encre: "var(--ink)" }, { id: "sauge", nom: "Sauge", fond: "var(--accent-soft)", encre: "var(--ink)" },
+  var COULEURS = [{ id: "clair", nom: "Neutre", fond: "var(--surface)", encre: "var(--ink)" }, { id: "sauge", nom: "Sauge", fond: "var(--accent-soft)", encre: "var(--ink)" },
     { id: "profond", nom: "Profond", fond: "var(--deep)", encre: "var(--on-deep)" }, { id: "encre", nom: "Encre", fond: "var(--ink)", encre: "var(--bg)" }];
   /* couleur et taille du texte d'un widget (fieldset « Texte ») ; « auto » = comportement par défaut, rien d'autre n'est enregistré.
      Noir doux et blanc cassé ne changent pas avec le thème (pour les images) ; sauge, profond et orange suivent le thème. */
@@ -2964,7 +2964,7 @@ var Reglages = (function () {
         STYLES.map(function (x) { return '<button type="button" data-style="' + x.id + '" aria-pressed="' + (e.style === x.id) + '">' + x.nom + "</button>"; }).join("") + "</span>";
       if (e.style === "opaque") {
         h += '<span class="lbl">Couleur' + NBSP + ":</span><span class=\"groupe\">" + COULEURS.map(function (x) {
-          return '<button type="button" data-couleur="' + x.id + '" aria-pressed="' + (e.couleur === x.id) + '"><span class="puce" style="background:' + x.fond + '" aria-hidden="true"></span>' + x.nom + "</button>";
+          return '<button type="button" data-couleur="' + x.id + '" aria-pressed="' + (e.couleur === x.id) + '"><span class="puce" data-ecran="' + s.ecran + '" style="background:' + x.fond + '" aria-hidden="true"></span>' + x.nom + "</button>";
         }).join("") + "</span>";
       }
     } else if (etat.onglet === "fond") {
