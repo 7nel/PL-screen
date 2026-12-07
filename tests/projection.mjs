@@ -111,6 +111,13 @@ await withChrome(async (p) => {
   // clavier dans la pastille
   await p.ev(`document.querySelector('[data-p="reglages"]').focus()`); await p.tab(); await sleep(50);
   T.ok("Tab : focus visible dans la pastille, qui reste affichée", await p.ev(`document.getElementById("pastille").contains(document.activeElement)`));
+  // ton de l'écran projeté (critique 2026-12-07) : propre au screen, indépendant du thème de l'ordinateur
+  const bgP = `getComputedStyle(document.getElementById("scene-p")).getPropertyValue("--bg").trim()`;
+  await p.goto(U + "?t#projection/" + ids[0], { scheme: "dark", wait: 800 });
+  T.ok("ordinateur en sombre, screen clair : l’écran projeté reste clair", (await p.ev(bgP)) === "#f4f0e8" && (await p.ev(`getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()`)) === "#1e2220");
+  await p.ev(`(()=>{const D=${D};const d=D.charger();d.classes[0].screens[1].ecran="sombre";D.enregistrer(d)})()`);
+  await p.goto(U + "?u#projection/" + ids[1], { scheme: "light", wait: 800 });
+  T.ok("ordinateur en clair, screen sombre : l’écran projeté est sombre", (await p.ev(bgP)) === "#1e2220");
   T.ok("0 erreur console", p.errors.length === 0, JSON.stringify(p.errors));
   for (const [w, h] of [[1440, 900], [500, 900]]) for (const scheme of ["light", "dark"]) {
     await p.goto(U + "?c#projection/" + ids[0], { w, h, scheme, wait: 800 });

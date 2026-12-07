@@ -64,6 +64,32 @@
   --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.35);
   color-scheme:dark;
 }
+/* Écran projeté : son propre ton, choisi par screen (« Écran clair » ou « Écran sombre », clair par défaut),
+   indépendant du thème de l'interface et de l'ordinateur : le beamer montre demain ce qu'il montrait hier.
+   Posé sur .stage (aperçu et projection), les vignettes des modèles et les teintes du menu Fond.
+   Les variables dérivées sont redéclarées : calculées sur :root, elles ne suivraient pas. Mêmes valeurs que plus haut. */
+[data-ecran="clair"]{
+  --bg:#f4f0e8;--surface:#fffdf9;--surface-2:#e9e4d9;--line:#dcd6c8;--line-strong:#c4bdad;--line-ctl:#7a8077;
+  --ink:#253433;--ink-2:#52635f;--accent:#2f6f63;--accent-ink:#ffffff;
+  --warn:#8f520f;--danger:#a03a2a;
+  --deep:color-mix(in srgb,var(--accent) 62%,var(--ink));--on-deep:var(--bg);
+  --shadow:0 1px 2px rgba(37,52,51,.06),0 10px 24px rgba(37,52,51,.08);
+  color-scheme:light;
+}
+[data-ecran="sombre"]{
+  --bg:#1e2220;--surface:#282d2a;--surface-2:#2d332f;--line:#3b423d;--line-strong:#505a53;--line-ctl:#778179;
+  --ink:#f0ede6;--ink-2:#b3b6ab;--accent:#6fbfae;--accent-ink:#1e2220;
+  --warn:#e6b366;--danger:#eb9b8b;
+  --deep:color-mix(in srgb,var(--accent) 45%,var(--bg));--on-deep:var(--ink);
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+[data-ecran]{
+  --accent-soft:color-mix(in srgb,var(--accent) 16%,var(--surface));
+  --warn-soft:color-mix(in srgb,var(--warn) 16%,var(--surface));
+  --danger-soft:color-mix(in srgb,var(--danger) 14%,var(--surface));
+  --ok:var(--accent);
+}
 
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -532,7 +558,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li>Crée un screen avec « + Nouveau screen ». Choisis un modèle ou l’écran vide.</li>
         <li>« Régler » prépare l’écran. « Projeter » l’affiche au beamer.</li>
       </ol>
-      <p>Le bouton à côté de « Aide » change l’apparence : automatique (comme l’ordinateur), claire ou sombre.</p>
+      <p>Le bouton à côté de « Aide » change l’apparence : automatique (comme l’ordinateur), claire ou sombre. L’écran projeté, lui, garde son propre ton : « Écran » (menu Déroulé) le choisit, clair ou sombre, pour chaque screen.</p>
     </section>
     <section id="aide-reglages" aria-labelledby="aide-h-reglages">
       <h3 id="aide-h-reglages">Régler un screen</h3>
@@ -691,7 +717,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
    Format (version FORMAT), clé CLE_DONNEES :
    { version, modifie, classes: [classe], modeles: [modele] }
    classe  : { id, nom, eleves: ["prénom", …], affichage: "prenoms" | "initiales", archivee, creee, utilisee, screens: [screen] }
-   screen  : { id, titre, minute (vrai = passage automatique), gardes: [widget], etapes: [etape], archive, creee, utilise }
+   screen  : { id, titre, minute (vrai = passage automatique), ecran ("clair" | "sombre" : ton de l'écran projeté, clair par défaut), gardes: [widget], etapes: [etape], archive, creee, utilise }
              « gardes » : widgets gardés sur toutes les étapes (jamais reconstruits au changement d'étape).
    etape   : { id, nom, duree (secondes), fond, style, couleur, widgets: [widget] }
    widget  : { id, type, x, y, w, h (grille 12 × 8), z (plan), reglages: {…} }
@@ -797,6 +823,7 @@ var Donnees = (function () {
       id: idUnique(v.id, "s"),
       titre: texte(v.titre, "Nouveau screen", 80),
       minute: v.minute === true,
+      ecran: v.ecran === "sombre" ? "sombre" : "clair",
       gardes: liste(v.gardes).map(normWidget),
       etapes: etapes,
       archive: v.archive === true,
@@ -1626,7 +1653,7 @@ var Accueil = (function () {
     var e = sc && sc.etapes && sc.etapes[0]; if (!e) return "";
     var f = String(e.fond || "sable"), ph = /^photo:([a-z]+)$/.exec(f);
     var ws = (e.widgets || []).concat(sc.gardes || []);
-    return '<span class="vign" aria-hidden="true" data-fond="' + (ph ? "photo" : /^img:/.test(f) ? "img" : esc(f)) + '"' +
+    return '<span class="vign" aria-hidden="true" data-ecran="' + (sc.ecran === "sombre" ? "sombre" : "clair") + '" data-fond="' + (ph ? "photo" : /^img:/.test(f) ? "img" : esc(f)) + '"' +
       (ph ? ' style="background-image:url(fonds/' + ph[1] + '-mini.jpg)"' : "") + ">" + ws.map(function (w) {
         return '<i style="left:' + (w.x / 12 * 100).toFixed(2) + "%;top:" + (w.y / 8 * 100).toFixed(2) + "%;width:" + (w.w / 12 * 100).toFixed(2) + "%;height:" + (w.h / 8 * 100).toFixed(2) + '%"></i>';
       }).join("") + "</span>";
@@ -2362,6 +2389,7 @@ var Reglages = (function () {
     el.setAttribute("aria-label", resumeW(w) + (trouverW(w.id) && trouverW(w.id).garde ? ", gardé sur toutes les étapes" : "") + ", " + libellePos(w));
   }
   function rendreScene() {
+    scene.dataset.ecran = etat.screen.ecran;
     habiller(scene, $("fond"), etape());
     var focusId = document.activeElement && document.activeElement.classList.contains("w") ? document.activeElement.dataset.id : null;
     grille.innerHTML = "";
@@ -2911,7 +2939,7 @@ var Reglages = (function () {
     } else if (etat.onglet === "fond") {
       var imgs = Images.liste(), idCourant = idImage(e.fond);
       h = '<span class="lbl">Fond de l’étape' + NBSP + ":</span><span class=\"groupe\">" + FONDS.map(function (x) {
-        return '<button type="button" data-fond="' + x.id + '" aria-pressed="' + (e.fond === x.id) + '"><span class="teinte" data-teinte="' + x.id + '" aria-hidden="true"></span>' + x.nom + "</button>";
+        return '<button type="button" data-fond="' + x.id + '" aria-pressed="' + (e.fond === x.id) + '"><span class="teinte" data-teinte="' + x.id + '" data-ecran="' + s.ecran + '" aria-hidden="true"></span>' + x.nom + "</button>";
       }).join("") + "</span>" +
         (e.fond === "anime" ? (mouvementReduit()
           ? '<span class="note">Animation arrêtée' + NBSP + ": l’ordinateur demande de réduire les animations.</span>"
@@ -2934,6 +2962,7 @@ var Reglages = (function () {
       h = '<div class="ligne" role="group" aria-labelledby="lg-screen"><span class="lg" id="lg-screen">Screen</span>' +
         '<label class="lbl" for="d-titre">Titre</label><input type="text" id="d-titre" maxlength="80" value="' + esc(s.titre) + '">' +
         '<label class="lbl" for="d-mode">Déroulé</label><select id="d-mode"><option value="minute"' + (s.minute ? " selected" : "") + '>Minuté (passage automatique)</option><option value="pas"' + (s.minute ? "" : " selected") + ">Pas à pas</option></select>" +
+        '<label class="lbl" for="d-ecran">Écran</label><select id="d-ecran"><option value="clair"' + (s.ecran === "sombre" ? "" : " selected") + '>Clair</option><option value="sombre"' + (s.ecran === "sombre" ? " selected" : "") + ">Sombre</option></select>" +
         '<label class="chk"><input type="checkbox" id="d-repere"' + (C.lirePref("pl-screen-repere", "1") !== "0" ? " checked" : "") + '> Repère des étapes en projection</label>' +
         '<button type="button" data-o="modele">Enregistrer comme modèle</button></div>' +
         '<div class="ligne" role="group" aria-labelledby="lg-etape"><span class="lg" id="lg-etape">Étape ' + (etat.cur + 1) + " sur " + s.etapes.length + "</span>" +
@@ -3050,6 +3079,9 @@ var Reglages = (function () {
     if (t.id === "d-mode") {
       s.minute = t.value === "minute"; sauver(); rendreEntete(); rendreEtapes(); rendreScene(); apresOnglet("#d-mode");
       dire(s.minute ? "Déroulé minuté" + NBSP + ": chaque étape passe à la suivante à la fin de sa durée." : "Déroulé pas à pas" + NBSP + ": on passe à l’étape suivante à la main.");
+    } else if (t.id === "d-ecran") {
+      s.ecran = t.value === "sombre" ? "sombre" : "clair"; sauver(); rendreScene(); apresOnglet("#d-ecran");
+      dire(s.ecran === "sombre" ? "Écran sombre" + NBSP + ": le beamer l’affichera ainsi, quel que soit le thème de l’ordinateur." : "Écran clair" + NBSP + ": le beamer l’affichera ainsi, quel que soit le thème de l’ordinateur.");
     } else if (t.id === "d-repere") {
       C.ecrirePref("pl-screen-repere", t.checked ? "1" : "0");
       dire(t.checked ? "Le repère des étapes s’affichera en bas à gauche de l’écran projeté." : "Pas de repère des étapes en projection.");
@@ -3224,6 +3256,7 @@ var Projection = (function () {
   /* ----- rendu : on garde les éléments existants (jamais déplacés), on retire ceux qui ne sont plus affichés ----- */
   function rendre() {
     var e = etape(), vis = affiches(), voulus = {};
+    scene.dataset.ecran = etat.screen.ecran;
     Reglages.habiller(scene, $("fond-p"), e);
     vis.forEach(function (x) { voulus[x.w.id] = true; });
     Array.prototype.slice.call(grille.children).forEach(function (el) {
@@ -3683,7 +3716,7 @@ var Projection = (function () {
   });
 
   /* ----- annotation : calque libre, non enregistré, effacé au changement d'étape ----- */
-  function couleurStylo() { return getComputedStyle(document.documentElement).getPropertyValue("--" + etat.stylo).trim() || "#253433"; }
+  function couleurStylo() { return getComputedStyle(scene).getPropertyValue("--" + etat.stylo).trim() || "#253433"; }
   /* toile (annotation) ou planche : la surface suit la taille affichée ; le dessin déjà fait est gardé, étiré */
   function retailler(cv, vider) {
     var r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1, ancien = null, c2 = cv.getContext("2d");

@@ -108,6 +108,11 @@ await withChrome(async (p) => {
   T.ok("Retirer l’étape (2 clics)", (await p.ev(lire("s.etapes.length"))) === 4);
   await p.ev(`(()=>{const s=document.getElementById("d-mode");s.value="pas";s.dispatchEvent(new Event("change",{bubbles:true}))})()`); await sleep(400);
   T.ok("pas à pas : durées masquées", (await p.ev(lire("s.minute"))) === false && !(await p.ev(`!!document.getElementById("d-duree")`)));
+  // ton de l'écran projeté (critique 2026-12-07) : propre au screen, clair par défaut
+  T.ok("Écran : clair par défaut, posé sur l’aperçu", (await p.ev(lire("s.ecran"))) === "clair" && (await p.ev(`document.getElementById("scene").dataset.ecran`)) === "clair");
+  await p.ev(`(()=>{const s=document.getElementById("d-ecran");s.value="sombre";s.dispatchEvent(new Event("change",{bubbles:true}))})()`); await sleep(400);
+  T.ok("Écran sombre : enregistré, aperçu sombre", (await p.ev(lire("s.ecran"))) === "sombre" && (await p.ev(`getComputedStyle(document.getElementById("scene")).getPropertyValue("--bg").trim()`)) === "#1e2220");
+  await p.ev(`(()=>{const s=document.getElementById("d-ecran");s.value="clair";s.dispatchEvent(new Event("change",{bubbles:true}))})()`); await sleep(400);
   await p.ev(`document.querySelector('[data-o="modele"]').click()`); await sleep(400);
   T.ok("Enregistrer comme modèle", (await p.ev(`${D}.charger().modeles.map(m=>m.nom).join()`)) === "Lundi matin");
   // élèves

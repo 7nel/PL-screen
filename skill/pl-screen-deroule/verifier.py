@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vérifie un fichier d'import PL-screen' (spécification d'import version 3).
+"""Vérifie un fichier d'import PL-screen' (spécification d'import version 4).
 Usage : python3 verifier.py fichier.json
 Affiche les erreurs (le fichier sera refusé ou corrigé par l'outil) et les avertissements (à relire).
 Ne détecte pas les prénoms d'élèves : relis le fichier pour cela."""
@@ -100,6 +100,7 @@ def screen(lieu, s):
     if not isinstance(s, dict):
         erreurs.append(f"{lieu} : screen manquant"); return
     longueur(lieu + " titre", s.get("titre"), 80); typo(lieu + " titre", s.get("titre"))
+    if s.get("ecran", "clair") not in ("clair", "sombre"): erreurs.append(f"{lieu} : ecran {s.get('ecran')!r} inconnu (clair ou sombre)")
     etapes = s.get("etapes") or []
     if not etapes: erreurs.append(f"{lieu} : aucune étape")
     total = 0

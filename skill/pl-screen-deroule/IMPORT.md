@@ -1,6 +1,6 @@
 # Préparer un screen PL-screen’ avec une IA
 
-**Spécification d’import, version 3** (fichier 1, format 1) · 4 décembre 2026 · pour PL-screen’ : <https://7nel.github.io/PL-screen/>
+**Spécification d’import, version 4** (fichier 1, format 1) · 7 décembre 2026 · pour PL-screen’ : <https://7nel.github.io/PL-screen/>
 
 Ce document décrit le fichier que PL-screen’ sait importer. Il sert à une IA (Claude ou une autre) qui prépare le déroulé d’une séance pour un·e enseignant·e. Il sert aussi à vérifier un fichier écrit à la main.
 
@@ -59,6 +59,7 @@ Les champs `id`, `creee`, `utilise`, `modifie` sont facultatifs. L’outil les c
 |---|---|
 | `titre` | Texte, 80 signes au plus. |
 | `minute` | `true` = minuté (passage automatique), `false` = pas à pas. |
+| `ecran` | Facultatif. `"clair"` (défaut) ou `"sombre"` : le ton de l’écran projeté, le même quel que soit le thème de l’ordinateur. Laisse-le de côté, sauf demande. |
 | `gardes` | Widgets affichés sur **toutes** les étapes, au même endroit (une horloge, par exemple). Liste, souvent vide. |
 | `etapes` | Liste d’étapes, au moins une. Une étape = un écran. |
 
@@ -469,3 +470,4 @@ Séance fictive de 45 minutes sur les fractions, en déroulé minuté (5 + 10 + 
 - Version 1 (4 décembre 2026) : première version (format 1, fichier 1 ; 10 widgets, 23 autocollants, 3 photos).
 - Version 2 (4 décembre 2026) : 7 widgets de plus (`des`, `chrono`, `liste`, `sondage`, `image`, `score`, `son`). Format et fichier inchangés (1). Une version de PL-screen’ antérieure à ces widgets les lirait comme des consignes vides : recharger la page de l’outil avant d’importer.
 - Version 3 (4 décembre 2026) : widget `pdf` (document de la bibliothèque, choisi par l’enseignant·e) et champ `documents` des sauvegardes, à laisser absent. Format et fichier inchangés (1).
+- Version 4 (7 décembre 2026) : champ facultatif `ecran` du screen (`"clair"` ou `"sombre"`, défaut `"clair"`). Format et fichier inchangés (1) ; une version antérieure de l’outil ignore le champ.

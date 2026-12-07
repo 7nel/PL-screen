@@ -65,7 +65,7 @@ stickers/        # s01.png à s23.png : autocollants de Pauline (512 × 512, PNG
 fonds/           # photos proposées en fond (lac, cactus, route) : <id>.jpg 2560 px max et <id>-mini.jpg 480 px, réencodées sans métadonnées
 lib/pdfjs/       # PDF.js (Mozilla, Apache 2.0) : pdf.min.mjs, pdf.worker.min.mjs, LICENSE
 tests/           # tests Chrome sans fenêtre (node), hors cache du service worker
-IMPORT.md        # spécification d'import pour une IA (version 3) : format, widgets, mise en page, questions, vérification, exemple
+IMPORT.md        # spécification d'import pour une IA (version 4) : format, widgets, mise en page, questions, vérification, exemple
 skill/           # skill Claude pl-screen-deroule (SKILL.md, copie d'IMPORT.md, verifier.py) et son archive pl-screen-deroule.zip
 README.md, LICENSE, CLAUDE.md
 ```

@@ -1,7 +1,7 @@
 // Cache hors ligne : PL-screen’ fonctionne en classe sans réseau après une première visite.
 // Pour publier une nouvelle version : change le numéro de CACHE ci-dessous.
 // Seuls les fichiers du dépôt sont mis en cache : les autres origines (YouTube) ne passent jamais par ce cache.
-const CACHE = "plscreen-v6";
+const CACHE = "plscreen-v7";
 const SHELL = ["./", "index.html", "manifest.json", "icon-32.png", "icon-180.png", "icon-512.png", "icon-maskable-512.png",
   "fonts/atkinson-400.woff2", "fonts/atkinson-400-i.woff2", "fonts/atkinson-700.woff2", "fonts/lexend.woff2",
   "stickers/s01.png", "stickers/s02.png", "stickers/s03.png", "stickers/s04.png", "stickers/s05.png", "stickers/s06.png",
