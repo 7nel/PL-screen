@@ -599,7 +599,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       <ol>
         <li>Crée une classe avec « + Nouvelle classe ».</li>
         <li>Ouvre « Classe et élèves ». Écris les prénoms, un par ligne.</li>
-        <li>Crée un screen avec « + Nouveau screen ». Choisis un modèle ou l’écran vide : il s’ouvre aussitôt dans les réglages.</li>
+        <li>Crée un screen avec « + Nouveau screen ». Choisis un modèle ou l’écran vide : il s’ouvre aussitôt dans les réglages, onglet Déroulé, titre prêt à être remplacé.</li>
         <li>« Régler » prépare l’écran. « Projeter » l’affiche au beamer.</li>
       </ol>
       <p>Le bouton à côté de « Aide » change l’apparence : automatique (comme l’ordinateur), claire ou sombre. L’écran projeté, lui, garde son propre ton : « Écran » (menu Déroulé) le choisit, clair ou sombre, pour chaque screen.</p>
@@ -1844,7 +1844,8 @@ var Accueil = (function () {
         s = Donnees.copieScreen(source.screen);
         c.screens.push(s); marquerUsage(c, s); vue.ouvert[c.id] = ""; sauver();
         rendre(sel("regler", s.id));
-        /* le screen créé s'ouvre dans les réglages : c'est là qu'on l'adapte (← Accueil y revient, focus sur Régler) */
+        /* le screen créé s'ouvre dans les réglages, onglet Déroulé, titre à remplacer (← Accueil y revient, focus sur Régler) */
+        Reglages.accueillir(s.id, source.nom);
         location.hash = "#reglages/" + s.id;
         break;
       case "supprimer-modele":
@@ -2075,9 +2076,18 @@ var Reglages = (function () {
     C.marquerUsage(t.classe, t.screen); sauver();
     C.montrer("reglages", t.screen.titre);
     tout();
-    $("titre-screen").focus();
+    if (nouveau && nouveau.id === t.screen.id) {
+      /* screen tout juste créé depuis un modèle : on propose de le nommer (deux « Séance minutée » se confondraient) */
+      var m = nouveau.modele; nouveau = null;
+      C.sauverMaintenant();   /* sinon « Enregistré », 300 ms plus tard, effacerait le message */
+      choisirOnglet("deroule");
+      var ti = $("d-titre"); ti.focus(); ti.select();
+      dire("Créé depuis le modèle " + guil(m) + ". Donne-lui un nom.");
+    } else $("titre-screen").focus();
     return true;
   }
+  var nouveau = null;
+  function accueillir(id, modele) { nouveau = { id: id, modele: modele }; }
   function idOuvert() { return etat.screen ? etat.screen.id : ""; }
 
   function tout() { rendreEntete(); rendreEtapes(); rendreOnglet(); rendreScene(); rendrePanneau(); }
@@ -3222,7 +3232,7 @@ var Reglages = (function () {
     if (document.body.dataset.vue === "reglages") $("statut-reglages").textContent = ok ? "Enregistré" : (Donnees.etat.lectureSeule ? "Non enregistré (lecture seule)" : "Non enregistré");
   });
 
-  return { ouvrir: ouvrir, idOuvert: idOuvert, apercu: apercu, habiller: habiller, resume: resumeW,
+  return { ouvrir: ouvrir, accueillir: accueillir, idOuvert: idOuvert, apercu: apercu, habiller: habiller, resume: resumeW,
     minuteurPropre: minuteurPropre, dureePropre: dureePropre, heure: heure, dateJour: dateJour,
     ajuster: ajuster, toutAjuster: toutAjuster, habillerW: habillerW, presents: presents, nomAffiche: nomAffiche, idYoutube: idYoutube,
     FEUX: FEUX, feuDepart: feuDepart, estFige: estFige, figer: figer, mouvementReduit: mouvementReduit,
