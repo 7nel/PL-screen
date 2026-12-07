@@ -25,6 +25,14 @@ await withChrome(async (p) => {
   let r = await p.ev(lire(`(()=>{const w=s.etapes[0].widgets[2];return {t:w.type,x:w.x,y:w.y,w:w.w,h:w.h,z:w.z,src:w.reglages.source,f:document.activeElement.dataset.id===w.id}})()`));
   T.ok("ajouter un minuteur : première place libre (x=7, y=2), choisi et focus", r.t === "minuteur" && r.x === 7 && r.y === 2 && r.w === 5 && r.h === 3 && r.f && r.src === "etape", JSON.stringify(r));
   T.ok("panneau du widget affiché", (await p.text("#panneau h3")) === "Minuteur");
+  // 4e critique : changer de widget remet le panneau en haut
+  const defile = await p.ev(`(()=>{const pa=document.getElementById("panneau");pa.scrollTop=pa.scrollHeight;return pa.scrollTop})()`);
+  await p.ev(`document.querySelector('#panneau [data-p="deselect"]').click()`); await sleep(200);
+  await p.ev(`document.querySelector('#panneau [data-choisir]').click()`); await sleep(300);
+  T.ok("autre widget choisi : panneau remis en haut", defile > 0 && (await p.ev(`document.getElementById("panneau").scrollTop`)) === 0, defile);
+  await p.ev(`document.querySelector('#panneau [data-p="deselect"]').click()`); await sleep(200);
+  await p.ev(`document.querySelector('#panneau [data-choisir]').click()`); await sleep(300);
+  await p.ev(lire(`document.querySelector('#grille .w[data-id="'+s.etapes[0].widgets[2].id+'"]').focus()`)); await sleep(100);
   // clavier
   await p.right(); await sleep(400);
   T.ok("flèche droite au bord : reste à x = 7", (await p.ev(lire("s.etapes[0].widgets[2].x"))) === 7);

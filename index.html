@@ -542,6 +542,8 @@ body[data-vue="projection"] header,body[data-vue="projection"] footer,body[data-
 .repere .fini{font-family:var(--num);font-weight:600;font-size:max(16px,1.7cqw);line-height:1;color:var(--ink);padding:0 .25cqw 0 .3cqw}
 /* annonce d'étape, pour les élèves : en haut au centre, 3 s au changement d'étape, 4 s à la fin du déroulé.
    Grande (2,6 % de la largeur : environ 50 px au beamer en 1920), sur la surface pleine de l'écran. */
+.etape-nue{position:absolute;inset:0;margin:0;display:grid;place-items:center;padding:0 8%;text-align:center;font-family:var(--num);font-weight:600;font-size:6cqw;line-height:1.1;color:var(--ink-2);pointer-events:none;z-index:1}
+.etape-nue[hidden]{display:none}
 .bandeau{position:absolute;z-index:8;top:1.8cqw;left:50%;transform:translateX(-50%);max-width:86%;padding:.9cqw 2.4cqw;border-radius:999px;
   background:var(--surface);color:var(--ink);box-shadow:0 .3cqw 1.8cqw rgba(0,0,0,.22);font-size:2.6cqw;line-height:1.25;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
@@ -611,12 +613,12 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       <h3 id="aide-h-projection">Projeter</h3>
       <ul>
         <li>« Projeter » passe en plein écran, à partir de la première étape. Dans les réglages, « Projeter cette étape » part de l’étape réglée (utile pour vérifier une étape ou reprendre après une pause).</li>
-        <li>Les flèches ou la télécommande changent d’étape.</li>
+        <li>Les flèches ou la télécommande changent d’étape. <kbd>Début</kbd> et <kbd>Fin</kbd> vont à la première et à la dernière étape. Une étape sans widget affiche son nom au milieu de l’écran.</li>
         <li>Bouge la souris : la pastille apparaît en bas à droite. Elle donne les réglages, le crayon, les étapes et la lecture. Un déroulé minuté s’ouvre en pause : la pastille reste alors affichée, lecture en vert, jusqu’au premier lancement.</li>
         <li>Déroulé minuté : la lecture lance le temps. À la fin d’une étape, la suivante arrive seule.</li>
         <li>Pas à pas : la lecture fait tourner les minuteurs.</li>
-        <li><kbd>Espace</kbd> lance ou met en pause, sans montrer la pastille.</li>
-        <li>En bas à gauche, un repère montre les étapes faites et celle qui se déroule . À la fin du déroulé (fin du temps en minuté, ou flèche → sur la dernière étape), il est plein et écrit « Fini », « Fin du déroulé » reste écrit en grand en haut jusqu’au prochain geste, et la pastille reste affichée. À chaque changement d’étape, son nom s’affiche en grand en haut de l’écran pendant 3 secondes (« Étape 2/4 · Lecture · 10 min »), pour que les élèves sachent où on en est. La pastille écrit aussi l’étape (« 2/3 · Travail ») et, à la fin, propose le retour aux réglages. « Repère et annonce des étapes » (menu Déroulé) enlève le repère et l’annonce.</li>
+        <li><kbd>Espace</kbd> lance ou met en pause, sans montrer la pastille (sauf si le focus est sur un bouton : Espace appuie alors sur ce bouton).</li>
+        <li>En bas, un repère montre les étapes faites et celle qui se déroule. À la fin du déroulé (fin du temps en minuté, ou flèche → sur la dernière étape), il est plein et écrit « Fini », « Fin du déroulé » reste écrit en grand en haut jusqu’au prochain geste, et la pastille reste affichée. À chaque changement d’étape, son nom s’affiche en grand en haut de l’écran pendant 3 secondes (« Étape 2/4 · Lecture · 10 min »), pour que les élèves sachent où on en est. La pastille écrit aussi l’étape (« 2/3 · Travail ») et, à la fin, propose le retour aux réglages. « Repère et annonce des étapes » (menu Déroulé) enlève le repère et l’annonce.</li>
         <li>À la fin d’un déroulé minuté, la dernière étape reste à l’écran et la pastille affiche « Fin du déroulé ».</li>
         <li>Consigne et mode de travail : double-clic (ou <kbd>Entrée</kbd>) pour changer le texte. « Valider » l’enregistre, « Annuler » le laisse tel quel. En plein écran, <kbd>Échap</kbd> annule mais quitte aussi le plein écran : préfère « Annuler ».</li>
         <li><kbd>Échap</kbd> quitte le plein écran. Un second <kbd>Échap</kbd> revient aux réglages.</li>
@@ -722,6 +724,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
     <div class="stage" id="scene-p" tabindex="-1" role="region" aria-roledescription="écran projeté" aria-label="Écran projeté">
       <div class="fond" id="fond-p"></div>
       <div class="grille" id="grille-p"></div>
+      <p class="etape-nue" id="etape-nue" hidden></p>
       <canvas class="toile" id="toile" aria-label="Calque d’annotation"></canvas>
       <div class="repere" id="repere" aria-hidden="true" hidden></div>
       <div class="bandeau" id="bandeau" aria-hidden="true" hidden></div>
@@ -733,7 +736,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <button type="button" data-p="plein" aria-label="Plein écran" title="Plein écran" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
         <span class="pos-etape" id="pos-etape"></span>
         <button type="button" data-p="precedente" aria-label="Étape précédente" title="Étape précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-        <button type="button" data-p="lecture" aria-label="Lancer" title="Lancer"></button>
+        <button type="button" data-p="lecture" aria-label="Lancer" title="Lancer" aria-keyshortcuts="Space"></button>
         <button type="button" data-p="suivante" aria-label="Étape suivante" title="Étape suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
     </div>
@@ -2310,7 +2313,7 @@ var Reglages = (function () {
   /* un minuteur compte sa propre durée s'il le demande, ou si le déroulé est pas à pas (pas de durée d'étape) */
   function minuteurPropre(w, s) { return (w.reglages || {}).source === "propre" || !s.minute; }
   function dureePropre(w) { var m = Math.round(Number((w.reglages || {}).minutes)); return (isFinite(m) && m >= 1 ? Math.min(m, 180) : 5) * 60; }
-  function heure() { var d = new Date(); return d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2); }
+  function heure() { var d = new Date(); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
   function dateJour() {
     var t;
     try { t = new Date().toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long" }); }
@@ -2839,8 +2842,12 @@ var Reglages = (function () {
         location.protocol === "file:" ? "Importer un PDF demande le site en ligne ou un petit serveur local." : "Le PDF n’a pas pu être importé.");
     });
   }
+  var clePanneau = "";
   function rendrePanneau() {
     var e = etape(), t = etat.sel && trouverW(etat.sel), h;
+    /* autre widget ou autre étape : le panneau repart du haut (sinon on arrive au milieu des réglages) */
+    var cle = (t ? etat.sel : "") + "|" + etat.cur;
+    if (cle !== clePanneau) { clePanneau = cle; panneau.scrollTop = 0; }
     if (!t) {
       var l = affiches().slice().reverse();
       h = '<h3 id="panneau-titre" tabindex="-1">Étape ' + (etat.cur + 1) + NBSP + ": " + esc(e.nom) + "</h3>" +
@@ -3224,7 +3231,7 @@ var Projection = (function () {
   var C = Commun, NBSP = C.NBSP;
   var $ = function (id) { return document.getElementById(id); };
   var section = $("projection"), scene = $("scene-p"), grille = $("grille-p"), toile = $("toile"), pastille = $("pastille"), palette = $("palette");
-  var repere = $("repere"), posEtape = $("pos-etape");
+  var repere = $("repere"), posEtape = $("pos-etape"), etapeNue = $("etape-nue");
   /* repère du déroulé sur l'écran projeté : préférence de l'ordinateur (pas une donnée du screen), montré par défaut */
   var CLE_REPERE = "pl-screen-repere";
   function repereVisible() { return C.lirePref(CLE_REPERE, "1") !== "0"; }
@@ -3330,7 +3337,7 @@ var Projection = (function () {
         /* feu et tirage : tout le widget est un bouton (clic, Entrée, Espace) */
         if (x.w.type === "feu" || x.w.type === "tirage" || x.w.type === "des" || x.w.type === "chrono") { el.setAttribute("role", "button"); el.tabIndex = 0; }
         /* consigne et mode de travail : modifiables (double-clic, ou Entrée quand le widget a le focus) */
-        else if (EDITABLE[x.w.type]) el.tabIndex = 0;
+        else if (EDITABLE[x.w.type]) { el.setAttribute("role", "group"); el.setAttribute("aria-roledescription", "widget"); el.tabIndex = 0; }
         el.innerHTML = Reglages.apercu(x.w, etat.screen, e, etat.classe, true);
         Reglages.habillerW(el, x.w);
         if (x.w.type === "feu" && etat.feux[x.w.id] != null) majFeu(el, etat.feux[x.w.id]);
@@ -3348,6 +3355,9 @@ var Projection = (function () {
     Reglages.toutAjuster(grille);
     nouveaux.forEach(function (el) { var cv = el.querySelector("canvas"); if (cv) initPlanche(cv); });
     scene.setAttribute("aria-label", "Écran projeté, " + libelleEtape());
+    /* étape sans widget : son nom au milieu, plutôt qu'un fond nu */
+    etapeNue.hidden = vis.length > 0;
+    etapeNue.textContent = vis.length ? "" : e.nom;
     rendreRepere();
     majTemps();
   }
@@ -3746,7 +3756,7 @@ var Projection = (function () {
     posEtape.innerHTML = n < 2 && !etat.fin ? "" : etat.fin ? "<b>Fin du déroulé</b>" : "<b>" + (etat.cur + 1) + "/" + n + "</b> · " + C.esc(etape().nom);
     posEtape.title = etat.fin ? "Fin du déroulé" : libelleEtape();
     b("lecture").innerHTML = etat.marche ? ICONE_PAUSE : ICONE_LECTURE;
-    b("lecture").setAttribute("aria-label", lib); b("lecture").title = lib;
+    b("lecture").setAttribute("aria-label", lib); b("lecture").title = lib + " (Espace)";
     b("annoter").setAttribute("aria-pressed", String(etat.dessin));
     /* fin du déroulé : le retour aux réglages devient l'action proposée */
     b("reglages").classList.toggle("propose", !!etat.fin);
@@ -3802,9 +3812,11 @@ var Projection = (function () {
     if (edition || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;   /* les flèches servent à écrire */
     if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); aller(etat.cur + 1); }
     else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); aller(etat.cur - 1); }
+    else if (e.key === "Home") { e.preventDefault(); aller(0); }
+    else if (e.key === "End") { e.preventDefault(); aller(etat.screen.etapes.length - 1); }
     else if (e.key === "Escape" && !document.fullscreenElement) { e.preventDefault(); versReglages(); }
-    /* Espace : lecture/pause, seulement quand le focus est sur l'écran (un widget-bouton garde son Espace) */
-    else if (e.key === " " && (e.target === scene || e.target === document.body)) { e.preventDefault(); lecture(); }
+    /* Espace : lecture/pause partout, sauf sur un contrôle qui a son propre Espace (bouton de la pastille, widget-bouton) */
+    else if (e.key === " " && !(e.target.closest && e.target.closest("button,a,summary,[role=button],[contenteditable]"))) { e.preventDefault(); lecture(); }
   });
   document.addEventListener("fullscreenchange", function () { if (etat.ouvert) { rendrePastille(); redimensionnerToile(false); } });
   window.addEventListener("resize", function () {

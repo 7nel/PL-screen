@@ -17,7 +17,8 @@ await withChrome(async (p) => {
       {nom:"Deux",duree:2,widgets:[W("consigne",0,0,6,4,{titre:"Étape deux"})]},
       {nom:"Trois",duree:2,fond:"profond",style:"verre",widgets:[W("mode",0,0,4,2,{texte:"Silence"})]}]});
     const s2=D.copieScreen({titre:"Pas à pas",minute:false,gardes:[],etapes:[{nom:"Seule",duree:600,widgets:[W("minuteur",0,0,5,3,{minutes:1})]}]});
-    c.screens.push(s,s2);d.classes.push(c);D.enregistrer(d)})()`);
+    const s3=D.copieScreen({titre:"Vide",minute:false,gardes:[],etapes:[{nom:"Récréation",duree:600,widgets:[]},{nom:"Après",duree:600,widgets:[W("consigne",0,0,6,4,{titre:"Reprise"})]}]});
+    c.screens.push(s,s2,s3);d.classes.push(c);D.enregistrer(d)})()`);
   await p.goto(U + "?p", { wait: 900 });
   const ids = await p.ev(`${D}.charger().classes[0].screens.map(s=>s.id)`);
   // vrai clic souris sur « Projeter ». Chrome sans fenêtre refuse tout plein écran (« not granted ») :
@@ -143,6 +144,23 @@ await withChrome(async (p) => {
   T.ok("→ sur la dernière étape : fin, « Fin du déroulé » encore affiché après 4,6 s, pastille visible", (await p.ev(`document.getElementById("repere").classList.contains("fin")`)) && (await p.ev(`(()=>{const b=document.getElementById("bandeau");return !b.hidden && b.textContent})()`)) === "Fin du déroulé" && !(await p.ev(off)));
   await p.key("ArrowLeft", "ArrowLeft", 37); await sleep(150);
   T.ok("← depuis la fin : étape 2, fin effacée, bandeau d’étape", (await p.ev(etapeP)) === "2" && !(await p.ev(`document.getElementById("repere").classList.contains("fin")`)) && ((await p.text("#bandeau")) || "").startsWith("Étape 2/3"));
+  // 4e critique : Début et Fin, Espace hors de l'écran, rôle des widgets modifiables, horloge à deux chiffres, étape vide
+  await p.key("Home", "Home", 36); await sleep(150);
+  T.ok("Début : première étape", (await p.ev(etapeP)) === "1");
+  await p.key("End", "End", 35); await sleep(150);
+  T.ok("Fin : dernière étape", (await p.ev(etapeP)) === "3");
+  T.ok("mode de travail projeté : role group, roledescription widget", await p.ev(`(()=>{const w=document.querySelector('#grille-p .w.mode');return w.getAttribute("role")==="group" && w.getAttribute("aria-roledescription")==="widget"})()`));
+  await p.ev(`document.querySelector('#grille-p .w.mode').focus()`);
+  await p.key(" ", "Space", 32); await sleep(100);
+  const lancee = await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`);
+  await p.key(" ", "Space", 32); await sleep(100);
+  T.ok("Espace avec le focus sur un widget modifiable : lecture puis pause", lancee === "Pause" && (await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`)) !== "Pause", lancee);
+  T.ok("lecture : raccourci Espace au survol", (await p.ev(`document.querySelector('[data-p="lecture"]').title`)).endsWith("(Espace)"));
+  T.ok("horloge : heures sur deux chiffres", /^\d\d:\d\d$/.test(await p.ev(`document.querySelector('#grille-p [data-heure]').textContent.trim()`)));
+  await p.goto(U + "?v#projection/" + ids[2], { wait: 800 });
+  T.ok("étape sans widget : son nom au milieu", (await p.ev(`(()=>{const e=document.getElementById("etape-nue");return !e.hidden && e.textContent})()`)) === "Récréation");
+  await p.right(); await sleep(150);
+  T.ok("étape avec widget : nom du milieu caché", await p.ev(`document.getElementById("etape-nue").hidden`));
   T.ok("0 erreur console", p.errors.length === 0, JSON.stringify(p.errors));
   for (const [w, h] of [[1440, 900], [500, 900]]) for (const scheme of ["light", "dark"]) {
     await p.goto(U + "?c#projection/" + ids[0], { w, h, scheme, wait: 800 });
