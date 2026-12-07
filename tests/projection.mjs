@@ -33,6 +33,7 @@ await withChrome(async (p) => {
   T.ok("lecture : « Lancer le déroulé »", (await p.ev(`document.querySelector('[data-p="lecture"]').getAttribute("aria-label")`)) === "Lancer le déroulé");
   // repère du déroulé (critique 2026-12-04) : un segment par étape, étape en cours marquée ; position écrite dans la pastille
   T.ok("repère : 3 segments, le 1er en cours, visible", (await p.ev(`(()=>{const r=document.getElementById("repere");return !r.hidden && r.children.length===3 && r.children[0].classList.contains("cur")})()`)));
+  T.ok("repère : coin bas gauche occupé (minuteur gardé) → placé au centre", (await p.ev(`document.getElementById("repere").dataset.place`)) === "c");
   T.ok("pastille : « 1/3 · Un »", (await p.text("#pos-etape")) === "1/3 · Un", await p.text("#pos-etape"));
   // minuté ouvert en pause (critique 2026-12-07, 3e passage) : la pastille reste visible tant qu'on n'a pas lancé
   await sleep(2900);
@@ -59,6 +60,7 @@ await withChrome(async (p) => {
   await sleep(1400);
   T.ok("fin de durée : passage automatique à l’étape 2", (await p.ev(etapeP)) === "2");
   // annonce d'étape pour les élèves (critique 2026-12-07)
+  T.ok("bandeau : haut et bas du centre occupés → compact, en haut", (await p.ev(`(()=>{const b=document.getElementById("bandeau");return b.classList.contains("compact") && b.dataset.place})()`)) === "haut");
   T.ok("bandeau : « Étape 2/3 Deux 2 s », visible", (await p.ev(`(()=>{const b=document.getElementById("bandeau");return !b.hidden && b.textContent})()`)) === "Étape 2/3Deux2\u202fs");
   await sleep(2400);
   T.ok("passage automatique à l’étape 3", (await p.ev(etapeP)) === "3");

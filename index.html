@@ -530,12 +530,12 @@ body[data-vue="projection"] header,body[data-vue="projection"] footer,body[data-
    Étapes passées pleines, étape en cours remplie au fil du temps (minuté) ou pleine (pas à pas). */
 .repere{position:absolute;z-index:8;left:1.2cqw;bottom:1.2cqw;display:flex;gap:.45cqw;align-items:center;padding:.55cqw .7cqw;border-radius:999px;pointer-events:none;
   background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(0,0,0,.14)}
-.repere span{width:2.6cqw;height:max(6px,.5cqw);border-radius:999px;background:color-mix(in srgb,var(--ink) 22%,transparent);overflow:hidden;display:block}
+.repere span{width:3.2cqw;height:max(8px,.9cqw);border-radius:999px;background:color-mix(in srgb,var(--ink) 22%,transparent);overflow:hidden;display:block}
 .repere i{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit}
 .repere .fait i{width:100%}
-.repere .cur{width:4.6cqw;background:color-mix(in srgb,var(--accent) 30%,transparent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.repere .cur{width:5.6cqw;background:color-mix(in srgb,var(--accent) 30%,transparent);box-shadow:inset 0 0 0 1.5px var(--accent)}
 /* fin du déroulé : tous les segments pleins et « Fini » écrit à leur suite, lisible par les élèves */
-.repere .fini{font-family:var(--num);font-weight:600;font-size:max(14px,1.25cqw);line-height:1;color:var(--ink);padding:0 .25cqw 0 .3cqw}
+.repere .fini{font-family:var(--num);font-weight:600;font-size:max(16px,1.7cqw);line-height:1;color:var(--ink);padding:0 .25cqw 0 .3cqw}
 /* annonce d'étape, pour les élèves : en haut au centre, 3 s au changement d'étape, 4 s à la fin du déroulé.
    Grande (2,6 % de la largeur : environ 50 px au beamer en 1920), sur la surface pleine de l'écran. */
 .bandeau{position:absolute;z-index:8;top:1.8cqw;left:50%;transform:translateX(-50%);max-width:86%;padding:.9cqw 2.4cqw;border-radius:999px;
@@ -549,6 +549,13 @@ body[data-vue="projection"] header,body[data-vue="projection"] footer,body[data-
   @keyframes bandeau-entre{from{opacity:0;transform:translate(-50%,-1.2cqw)}}
 }
 .bandeau.sort{opacity:0}
+/* placés là où aucun widget ne se trouve (placerRepere, montrerBandeau) : le repère en bas, à gauche, au centre ou à droite ;
+   le bandeau en haut ou en bas au centre, plus compact si les deux sont occupés */
+.repere[data-place="c"]{left:50%;transform:translateX(-50%)}
+.repere[data-place="d"]{left:auto;right:1.2cqw}
+#projection:not(.repos) .repere[data-place="d"]{bottom:calc(1.2cqw + 60px)}   /* à droite : au-dessus de la pastille quand elle est là */
+.bandeau[data-place="bas"]{top:auto;bottom:1.8cqw}
+.bandeau.compact{font-size:1.8cqw;padding:.6cqw 1.6cqw;top:1cqw}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.pastille{transition:none}}
 footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
@@ -3230,6 +3237,10 @@ var Projection = (function () {
     return l.map(function (x, i) { x.i = i; return x; }).sort(function (a, b) { return a.w.z - b.w.z || a.i - b.i; });
   }
   function libelleEtape() { return "Étape " + (etat.cur + 1) + " sur " + etat.screen.etapes.length + NBSP + ": " + etape().nom; }
+  /* une rangée de la grille (0 à 7) est-elle libre entre les colonnes c0 et c1 ? */
+  function libre(rangee, c0, c1) {
+    return !affiches().some(function (x) { var w = x.w; return w.y <= rangee && rangee < w.y + w.h && w.x <= c1 && c0 < w.x + w.w; });
+  }
 
   /* ----- ouverture, fermeture ----- */
   function ouvrir(id, depart) {
@@ -3329,6 +3340,8 @@ var Projection = (function () {
   /* un segment par étape ; seulement s'il y a plusieurs étapes */
   function rendreRepere() {
     var n = etat.screen.etapes.length;
+    /* en bas, du côté où la dernière rangée est libre (à gauche par défaut) */
+    repere.dataset.place = libre(7, 0, 2) ? "g" : libre(7, 4, 7) ? "c" : libre(7, 9, 11) ? "d" : "g";
     repere.hidden = n < 2 || !repereVisible();
     repere.classList.toggle("fin", !!etat.fin);
     repere.innerHTML = n < 2 ? "" : etat.screen.etapes.map(function (x, i) {
@@ -3681,6 +3694,9 @@ var Projection = (function () {
   function montrerBandeau(html, ms) {
     clearTimeout(bandeauT);
     if (etat.screen.etapes.length < 2 || !repereVisible()) { bandeau.hidden = true; return; }
+    var haut = libre(0, 3, 8), bas = libre(7, 3, 8);
+    bandeau.dataset.place = haut || !bas ? "haut" : "bas";
+    bandeau.classList.toggle("compact", !haut && !bas);
     bandeau.innerHTML = html; bandeau.hidden = false;
     bandeau.classList.remove("sort", "entre"); void bandeau.offsetWidth; bandeau.classList.add("entre");
     if (!ms) return;   /* 0 : reste jusqu'au prochain geste */
