@@ -150,6 +150,7 @@ await withChrome(async (p) => {
   T.ok("Début : première étape", (await p.ev(etapeP)) === "1");
   await p.key("End", "End", 35); await sleep(150);
   T.ok("Fin : dernière étape", (await p.ev(etapeP)) === "3");
+  T.ok("horloge projetée : groupe nommé", await p.ev(`(()=>{const w=document.querySelector('#grille-p .w.horloge');return w.getAttribute("role")==="group" && !!w.getAttribute("aria-label")})()`));
   T.ok("mode de travail projeté : role group, roledescription widget", await p.ev(`(()=>{const w=document.querySelector('#grille-p .w.mode');return w.getAttribute("role")==="group" && w.getAttribute("aria-roledescription")==="widget"})()`));
   await p.ev(`document.querySelector('#grille-p .w.mode').focus()`);
   await p.key(" ", "Space", 32); await sleep(100);

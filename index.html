@@ -624,7 +624,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
         <li>Si le texte ne tient pas, le widget est encadré en pointillé (« Texte trop long »). Agrandis le widget ou raccourcis le texte.</li>
         <li>Le panneau de droite règle le contenu du widget choisi. « Garder sur toutes les étapes » le laisse à l’écran d’une étape à l’autre. Dans l’aperçu, un widget gardé a un contour pointillé.</li>
         <li><strong>Fond</strong> : une couleur, le fond animé ou une image importée.</li>
-        <li><strong>Déroulé</strong> : une ligne pour le screen (titre, minuté ou pas à pas, écran clair ou sombre, repère et annonce des étapes, modèle), une ligne pour l’étape réglée (nom, durée, place ; « Plus » pour la dupliquer ou la retirer).</li>
+        <li><strong>Déroulé</strong> : une ligne pour le screen (titre, minuté ou pas à pas, écran clair ou sombre, repère et annonce des étapes, modèle), une ligne pour l’étape réglée (nom, durée, place ; « Plus » pour la dupliquer ou la retirer). En minuté, la durée totale s’affiche sous le titre du screen et sur l’accueil.</li>
         <li><strong>Élèves</strong> : les présents du jour, prénoms ou initiales au beamer.</li>
         <li>Au clavier : <kbd>Tab</kbd> choisit un widget, les flèches le déplacent, <kbd>Maj</kbd> + flèches l’agrandissent, <kbd>Suppr</kbd> le retire, <kbd>Échap</kbd> le désélectionne.</li>
         <li>Un widget retiré par erreur : « Annuler le retrait » (en haut, quelques secondes) ou <kbd>Cmd</kbd> + <kbd>Z</kbd> le remet.</li>
@@ -1156,7 +1156,12 @@ var Commun = (function () {
     return null;
   }
   function marquerUsage(c, s) { var t = Date.now(); c.utilisee = t; if (s) s.utilise = t; }
-  function metaScreen(s) { return (s.minute ? "Minuté" : "Pas à pas") + " · " + pluriel(s.etapes.length, "étape"); }
+  /* durée totale d'un déroulé minuté (« 45 min », « 1 h 15 ») : on la voit avant de projeter */
+  function dureeTotale(s) {
+    var m = Math.round(s.etapes.reduce(function (t, e) { return t + (e.duree || 0); }, 0) / 60);
+    return m < 60 ? m + NBSP + "min" : Math.floor(m / 60) + NBSP + "h" + (m % 60 ? NBSP + ("0" + (m % 60)).slice(-2) : "");
+  }
+  function metaScreen(s) { return (s.minute ? "Minuté" : "Pas à pas") + " · " + pluriel(s.etapes.length, "étape") + (s.minute ? " · " + dureeTotale(s) : ""); }
 
   /* une seule vue visible : l'accueil, les réglages ou la projection d'un screen */
   function montrer(vue, titre) {
@@ -1180,7 +1185,7 @@ var Commun = (function () {
     NBSP: NBSP, donnees: donnees, lirePref: lirePref, ecrirePref: ecrirePref, esc: esc, plat: plat, pluriel: pluriel, guil: guil,
     sauver: sauver, sauverMaintenant: sauverMaintenant, apresSauvegarde: function (f) { apres = f; },
     afficherAlerte: afficherAlerte, dire: dire, trouverClasse: trouverClasse, trouverScreen: trouverScreen,
-    marquerUsage: marquerUsage, metaScreen: metaScreen, montrer: montrer
+    marquerUsage: marquerUsage, metaScreen: metaScreen, dureeTotale: dureeTotale, montrer: montrer
   };
 })();
 
@@ -2112,11 +2117,12 @@ var Reglages = (function () {
   function tout() { rendreEntete(); rendreEtapes(); rendreOnglet(); rendreScene(); rendrePanneau(); }
   function rendreEntete() {
     $("titre-screen").textContent = etat.screen.titre;
-    $("classe-screen").textContent = etat.classe.nom + " · " + (etat.screen.minute ? "minuté (passage automatique)" : "pas à pas");
+    $("classe-screen").textContent = etat.classe.nom + " · " + (etat.screen.minute ? "minuté, " + C.dureeTotale(etat.screen) + " en tout" : "pas à pas");
     document.title = etat.screen.titre + " · PL-screen’";
   }
   function rendreEtapes() {
     var s = etat.screen;
+    rendreEntete();   /* la durée totale suit les étapes */
     $("liste-etapes").innerHTML = s.etapes.map(function (e, i) {
       return '<button type="button" data-etape="' + i + '" aria-pressed="' + (i === etat.cur) + '" aria-label="Étape ' + (i + 1) + " sur " + s.etapes.length + NBSP + ": " + esc(e.nom) + (s.minute ? ", " + Math.round(e.duree / 60) + NBSP + "min" : "") + '">' + esc(e.nom) +
         (s.minute ? "<small>" + Math.round(e.duree / 60) + NBSP + "min</small>" : "") + "</button>";
@@ -3184,7 +3190,7 @@ var Reglages = (function () {
       dire((s.ecran === "sombre" ? "Écran sombre" : "Écran clair") + " au beamer, quel que soit l’ordinateur.");
     } else if (t.id === "d-repere") {
       C.ecrirePref("pl-screen-repere", t.checked ? "1" : "0");
-      dire(t.checked ? "En projection, le repère des étapes s’affichera en bas à gauche, et le nom de chaque nouvelle étape en haut." : "Ni repère ni annonce des étapes en projection.");
+      dire(t.checked ? "En projection" + NBSP + ": repère des étapes en bas, nom de chaque nouvelle étape en grand, et «" + NBSP + "C’est fini" + NBSP + "» à la fin." : "Ni repère, ni annonce des étapes, ni écran de fin en projection.");
     } else if (t.id === "d-duree") {
       t.value = Math.max(1, Math.round(etape().duree / 60));
     } else if (t.id === "e-affichage") {
@@ -3383,6 +3389,8 @@ var Projection = (function () {
         if (x.w.type === "feu" || x.w.type === "tirage" || x.w.type === "des" || x.w.type === "chrono") { el.setAttribute("role", "button"); el.tabIndex = 0; }
         /* consigne et mode de travail : modifiables (double-clic, ou Entrée quand le widget a le focus) */
         else if (EDITABLE[x.w.type]) { el.setAttribute("role", "group"); el.setAttribute("aria-roledescription", "widget"); el.tabIndex = 0; }
+        /* les autres (minuteur, horloge, sondage…) : un groupe nommé, que le lecteur d'écran annonce (aria-label posé par libeller) */
+        else { el.setAttribute("role", "group"); el.setAttribute("aria-roledescription", "widget"); }
         el.innerHTML = Reglages.apercu(x.w, etat.screen, e, etat.classe, true);
         Reglages.habillerW(el, x.w);
         if (x.w.type === "feu" && etat.feux[x.w.id] != null) majFeu(el, etat.feux[x.w.id]);

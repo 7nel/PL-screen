@@ -32,8 +32,10 @@ await withChrome(async (p) => {
   T.ok("screen créé depuis « Séance minutée » : réglages ouverts, Bilan sur fond fixe", r.t === "Séance minutée" && r.m && r.e === 3 && r.w === 3 && r.h && r.reg && r.bilan === "chaud", JSON.stringify(r));
   r = await p.ev(`({o:document.getElementById("onglet-deroule").getAttribute("aria-selected"),f:document.activeElement.id,sel:document.activeElement.selectionStart===0&&document.activeElement.selectionEnd===document.activeElement.value.length,m:document.getElementById("statut-reglages").textContent})`);
   T.ok("à l'arrivée : onglet Déroulé, titre sélectionné, « Créé depuis le modèle … Donne-lui un nom. »", r.o === "true" && r.f === "d-titre" && r.sel && /Créé depuis le modèle .*Séance minutée.*Donne-lui un nom\./.test(r.m), JSON.stringify(r));
+  T.ok("réglages : durée totale dans l’en-tête (30 min en tout)", ((await p.text("#classe-screen")) || "").includes("minuté, 30\u202fmin en tout"), await p.text("#classe-screen"));
   await p.ev(`history.back()`); await sleep(500);
   T.ok("retour : accueil, focus sur Régler du screen créé", await p.ev(`!document.getElementById("accueil").hidden && document.activeElement.dataset.a==="regler"`));
+  T.ok("accueil : « Minuté · 3 étapes · 30 min »", ((await p.text("#liste")) || "").includes("Minuté · 3 étapes · 30\u202fmin"));
   await p.ev(`${btn("ouvrir-modeles")}.click()`); await p.ev(`document.querySelector('button[data-modele="appui"]').click()`); await sleep(400);
   await p.ev(`history.back()`); await sleep(500);
   T.ok("deuxième screen (horloge gardée)", await p.ev(`${D}.charger().classes[0].screens[1].gardes[0].type==="horloge"`));

@@ -52,7 +52,7 @@ Dans les réglages : un widget retiré par erreur se remet avec « Annuler le 
 - Lire depuis le fond de la classe : consigne, minuteur, groupes, tirage.
 - La télécommande change d’étape (touches Page précédente et Page suivante).
 - La pastille se cache après quelques secondes et revient quand on bouge la souris.
-- Le repère des étapes (en bas) se voit sans gêner. À chaque changement d’étape, son nom s’affiche en grand en haut pendant 3 secondes. À la fin du déroulé (fin du temps en minuté, ou flèche → sur la dernière étape), un voile couvre la dernière étape avec « C’est fini » en grand pour les élèves, le repère est plein et la pastille propose le retour aux réglages. Le voile reste jusqu’à ←, une relance ou le retour aux réglages. Un déroulé minuté s’ouvre en pause : la pastille reste affichée jusqu’au premier lancement. La barre d’espace lance et met en pause.
+- Le repère des étapes (en bas) se voit sans gêner. Un déroulé minuté affiche sa durée totale sur l’accueil et sous le titre de ses réglages. À chaque changement d’étape, son nom s’affiche en grand en haut pendant 3 secondes. À la fin du déroulé (fin du temps en minuté, ou flèche → sur la dernière étape), un voile couvre la dernière étape avec « C’est fini » en grand pour les élèves, le repère est plein et la pastille propose le retour aux réglages. Le voile reste jusqu’à ←, une relance ou le retour aux réglages. Un déroulé minuté s’ouvre en pause : la pastille reste affichée jusqu’au premier lancement. La barre d’espace lance et met en pause.
 - Le fond animé reste discret ; « Figer » l’arrête.
 - Les couleurs du feu se distinguent au beamer.
 - Une vidéo YouTube se lance (connexion de l’école, site en ligne).
