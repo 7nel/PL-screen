@@ -588,7 +588,7 @@ footer{margin-top:40px;font-size:16px;color:var(--ink-2)}
       <ol>
         <li>Crée une classe avec « + Nouvelle classe ».</li>
         <li>Ouvre « Classe et élèves ». Écris les prénoms, un par ligne.</li>
-        <li>Crée un screen avec « + Nouveau screen ». Choisis un modèle ou l’écran vide.</li>
+        <li>Crée un screen avec « + Nouveau screen ». Choisis un modèle ou l’écran vide : il s’ouvre aussitôt dans les réglages.</li>
         <li>« Régler » prépare l’écran. « Projeter » l’affiche au beamer.</li>
       </ol>
       <p>Le bouton à côté de « Aide » change l’apparence : automatique (comme l’ordinateur), claire ou sombre. L’écran projeté, lui, garde son propre ton : « Écran » (menu Déroulé) le choisit, clair ou sombre, pour chaque screen.</p>
@@ -1054,7 +1054,7 @@ var MODELES_FOURNIS = (function () {
       screen: { titre: "Séance minutée", minute: true, gardes: [], etapes: [
         E("Accueil", 300, "sauge", "opaque", [W("consigne", 0, 0, 7, 5, { titre: "En arrivant", lignes: ["Installe-toi.", "Sors ton matériel."] }), W("horloge", 7, 0, 5, 2)]),
         E("Travail", 1200, "sable", "opaque", [W("consigne", 0, 0, 6, 5, { titre: "Exercice", lignes: ["Lis l’énoncé.", "Réponds seul·e."] }), W("minuteur", 6, 0, 6, 3, { source: "etape" }), W("mode", 6, 3, 6, 2, { texte: "Seul·e" })]),
-        E("Bilan", 300, "anime", "verre", [W("consigne", 0, 0, 8, 4, { titre: "Ce que je retiens", lignes: ["Une chose apprise."] }), W("autocollant", 8, 4, 3, 3, { image: "s04" })])] } },
+        E("Bilan", 300, "chaud", "opaque", [W("consigne", 0, 0, 8, 4, { titre: "Ce que je retiens", lignes: ["Une chose apprise."] }), W("autocollant", 8, 4, 3, 3, { image: "s04" })])] } },
     { id: "groupes", nom: "Travail en groupes", description: "Groupes, minuteur, mise en commun",
       screen: { titre: "Travail en groupes", minute: true, gardes: [], etapes: [
         E("En groupes", 900, "sable", "opaque", [W("consigne", 0, 0, 6, 4, { titre: "La situation", lignes: ["Lisez la situation.", "Répondez ensemble."] }), W("groupes", 6, 0, 6, 4), W("minuteur", 0, 4, 6, 4, { source: "etape" }), W("mode", 6, 4, 6, 4, { texte: "En groupe" })]),
@@ -1832,7 +1832,8 @@ var Accueil = (function () {
         s = Donnees.copieScreen(source.screen);
         c.screens.push(s); marquerUsage(c, s); vue.ouvert[c.id] = ""; sauver();
         rendre(sel("regler", s.id));
-        dire("Screen " + guil(s.titre) + " ajouté à " + c.nom + ".");
+        /* le screen créé s'ouvre dans les réglages : c'est là qu'on l'adapte (← Accueil y revient, focus sur Régler) */
+        location.hash = "#reglages/" + s.id;
         break;
       case "supprimer-modele":
         donnees.modeles = donnees.modeles.filter(function (m) { return m.id !== id; }); sauver();

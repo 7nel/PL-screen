@@ -26,9 +26,12 @@ await withChrome(async (p) => {
   await p.ev(`${btn("ouvrir-modeles")}.click()`); await sleep(100);
   T.ok("7 modèles fournis proposés", (await p.ev(`document.querySelectorAll('button[data-a="creer"]').length`)) === 7);
   await p.ev(`document.querySelector('button[data-modele="minutee"]').click()`); await sleep(400);
-  let r = await p.ev(`(()=>{const s=${D}.charger().classes[0].screens[0];return {t:s.titre,m:s.minute,e:s.etapes.length,w:s.etapes[1].widgets.length,f:document.activeElement.dataset.a}})()`);
-  T.ok("screen créé depuis « Séance minutée », focus sur Régler", r.t === "Séance minutée" && r.m && r.e === 3 && r.w === 3 && r.f === "regler", JSON.stringify(r));
+  let r = await p.ev(`(()=>{const s=${D}.charger().classes[0].screens[0];return {t:s.titre,m:s.minute,e:s.etapes.length,w:s.etapes[1].widgets.length,bilan:s.etapes[2].fond,h:location.hash===("#reglages/"+s.id),reg:!document.getElementById("reglages").hidden}})()`);
+  T.ok("screen créé depuis « Séance minutée » : réglages ouverts, Bilan sur fond fixe", r.t === "Séance minutée" && r.m && r.e === 3 && r.w === 3 && r.h && r.reg && r.bilan === "chaud", JSON.stringify(r));
+  await p.ev(`history.back()`); await sleep(500);
+  T.ok("retour : accueil, focus sur Régler du screen créé", await p.ev(`!document.getElementById("accueil").hidden && document.activeElement.dataset.a==="regler"`));
   await p.ev(`${btn("ouvrir-modeles")}.click()`); await p.ev(`document.querySelector('button[data-modele="appui"]').click()`); await sleep(400);
+  await p.ev(`history.back()`); await sleep(500);
   T.ok("deuxième screen (horloge gardée)", await p.ev(`${D}.charger().classes[0].screens[1].gardes[0].type==="horloge"`));
   // dupliquer
   await p.ev(`${btn("plus")}.click()`); await sleep(50);
